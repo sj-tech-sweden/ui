@@ -1,0 +1,15 @@
+# AGENTS.md
+
+- This is the home of the design for Stockwire Rental, Stagewire and HyperDeck Tools. Their guidelines
+  send every design change here, and ask to move design components here whenever possible.
+- To take in a component from an app, make it general: text, data and actions come in through props,
+  slots and events. If two apps have their own version, make one that covers both.
+- After a release, update the apps so that they use the new version and drop their own copy.
+- This package holds only the look: tokens, fonts, icons, logos and, later, shared Vue components for
+  Quasar. Keep out anything that knows about one app, calls an API or holds translations.
+- `tokens/tokens.json` is the source. Never edit `css/tokens.css`, `css/tailwind.css`, `brand.json` or
+  `tokens/tokens.penpot.json` by hand: run `npm run build`.
+- Run `npm run check` before a change is done.
+- Three apps depend on the names. Removing or renaming one is a breaking change (`!` in the commit).
+- Nothing may load from the internet: the apps run offline and on closed networks.
+- Conventional Commits (`feat(tokens): add a border colour`). Deliver changes as pull requests.
