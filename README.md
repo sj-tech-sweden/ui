@@ -17,7 +17,8 @@ npm install @sj-tech-sweden/ui
 | `@sj-tech-sweden/ui/fonts.css` | Raleway, bundled so that nothing loads from the internet |
 | `@sj-tech-sweden/ui/icons.css` | Material icons as CSS classes, for pages without an icon font |
 | `@sj-tech-sweden/ui/brand.json` | The `framework.config.brand` colours for Quasar |
-| `@sj-tech-sweden/ui/tailwind.css` | A Tailwind 4 theme with the same colours (dark only) |
+| `@sj-tech-sweden/ui/quasar.css` | Readable brand and status text for Quasar's light mode |
+| `@sj-tech-sweden/ui/tailwind.css` | A Tailwind 4 theme with the same colours, dark or light (`data-theme="light"` on `<html>`) |
 | `@sj-tech-sweden/ui/tokens.json` | The source values in W3C Design Tokens format |
 | `@sj-tech-sweden/ui/assets/*` | Logo, logo mark and cable motif as SVG |
 
@@ -26,7 +27,7 @@ npm install @sj-tech-sweden/ui
 **Quasar** (`quasar.config.js`): put the shared CSS before the app's own.
 
 ```js
-css: ['~@sj-tech-sweden/ui/fonts.css', '~@sj-tech-sweden/ui/tokens.css', 'app.css'],
+css: ['~@sj-tech-sweden/ui/fonts.css', '~@sj-tech-sweden/ui/tokens.css', '~@sj-tech-sweden/ui/quasar.css', 'app.css'],
 framework: { config: { brand: require('@sj-tech-sweden/ui/brand.json') } },
 ```
 
@@ -37,6 +38,13 @@ framework: { config: { brand: require('@sj-tech-sweden/ui/brand.json') } },
 @import "@sj-tech-sweden/ui/tailwind.css";
 @import "@sj-tech-sweden/ui/icons.css" layer(components);
 ```
+
+## Light and dark
+
+All apps share one light and one dark theme. For text in a brand or status colour, use
+`--ec-text-brand`, `--ec-text-success`, `--ec-text-warning` and `--ec-text-danger`: they are darker in
+the light theme. `--ec-primary`, `--ec-warning` and `--ec-danger` are for surfaces such as buttons and
+banners, and are the same in both.
 
 ## Change a value
 

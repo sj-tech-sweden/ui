@@ -63,6 +63,10 @@ body.body--dark {
   --ec-drawer-text: #B8CCC4;
   --ec-text: #E9F1EE;
   --ec-text-secondary: #A8BAB1;
+  --ec-text-brand: #35A853;
+  --ec-text-success: #43C36B;
+  --ec-text-warning: #F7B84B;
+  --ec-text-danger: #E65656;
 }
 
 /* Light theme */
@@ -75,5 +79,9 @@ body.body--light {
   --ec-drawer-bg: #F6FAF6;
   --ec-drawer-text: #2F3A3A;
   --ec-text: #111827;
-  --ec-text-secondary: #586E6E;
+  --ec-text-secondary: #475652;
+  --ec-text-brand: #29713A;
+  --ec-text-success: #29713A;
+  --ec-text-warning: #805000;
+  --ec-text-danger: #B02C2C;
 }
