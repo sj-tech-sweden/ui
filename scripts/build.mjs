@@ -89,7 +89,7 @@ const brand = {
 // browsers. The shades in between are tints of the same colours that only Tailwind pages use.
 const low = (color) => color.toLowerCase()
 const tailwindCss = `/* ${note}
-   The Tailwind 4 theme for apps without Quasar. It is dark only. */
+   The Tailwind 4 theme for apps without Quasar. Dark, or light with data-theme="light" on <html>. */
 @theme {
   --font-sans: ${fonts(v('font', 'body'))};
   --font-heading: ${fonts(v('font', 'heading'))};
@@ -140,6 +140,41 @@ const tailwindCss = `/* ${note}
   --color-rose-950: #2b1214;
 
   --color-sky-500: ${low(v('color.profile', 'primary-blue'))};
+
+  /* Behind an open dialog, the same in both themes */
+  --color-scrim: ${low(v('surface', '900'))};
+}
+
+/* Light theme. The steps keep their role: 100 is the strongest text and 950 the page behind the
+   panels. */
+:root[data-theme="light"] {
+  --color-slate-100: ${low(v('theme.light', 'text'))};
+  --color-slate-200: #1f2b2b;
+  --color-slate-300: ${low(v('theme.light', 'drawer-text'))};
+  --color-slate-400: #475652;
+  --color-slate-500: #586863;
+  --color-slate-600: #93a39b;
+  --color-slate-700: #cbd8d0;
+  --color-slate-800: #dce6df;
+  --color-slate-900: ${low(v('theme.light', 'surface'))};
+  --color-slate-950: #f3f9f3;
+
+  --color-brand-300: #1f5829;
+  --color-brand-400: #29713a;
+  --color-brand-950: #bfe3c8;
+  --color-emerald-300: #23612d;
+  --color-emerald-400: #29713a;
+
+  --color-amber-300: #744800;
+  --color-amber-400: #805000;
+
+  --color-red-300: #9c2323;
+  --color-red-900: #fbdcdc;
+  --color-rose-200: #7f1d1d;
+  --color-rose-300: #9c2323;
+  --color-rose-400: #b02c2c;
+  --color-rose-500: #c23a3a;
+  --color-rose-950: #fbdcdc;
 }
 `
 

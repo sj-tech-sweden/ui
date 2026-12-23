@@ -17,7 +17,7 @@ npm install @sj-tech-sweden/ui
 | `@sj-tech-sweden/ui/fonts.css` | Raleway, bundled so that nothing loads from the internet |
 | `@sj-tech-sweden/ui/icons.css` | Material icons as CSS classes, for pages without an icon font |
 | `@sj-tech-sweden/ui/brand.json` | The `framework.config.brand` colours for Quasar |
-| `@sj-tech-sweden/ui/tailwind.css` | A Tailwind 4 theme with the same colours (dark only) |
+| `@sj-tech-sweden/ui/tailwind.css` | A Tailwind 4 theme with the same colours, dark or light (`data-theme="light"` on `<html>`) |
 | `@sj-tech-sweden/ui/tokens.json` | The source values in W3C Design Tokens format |
 | `@sj-tech-sweden/ui/assets/*` | Logo, logo mark and cable motif as SVG |
 
