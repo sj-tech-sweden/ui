@@ -1,0 +1,53 @@
+/* Made from tokens/tokens.json by scripts/build.mjs. Do not edit.
+   The Tailwind 4 theme for apps without Quasar. It is dark only. */
+@theme {
+  --font-sans: "Myriad Pro", "Myriad Roman", Arial, sans-serif;
+  --font-heading: "Raleway", Arial, sans-serif;
+
+  --radius-md: 4px;
+  --radius-lg: 4px;
+
+  /* Surfaces, borders and text */
+  --color-slate-100: #e9f1ee;
+  --color-slate-200: #d3dfda;
+  --color-slate-300: #b8ccc4;
+  --color-slate-400: #a8bab1;
+  --color-slate-500: #8a9d95;
+  --color-slate-600: #5f736b;
+  --color-slate-700: #31424b;
+  --color-slate-800: #243138;
+  --color-slate-900: #182228;
+  --color-slate-950: #0c1114;
+
+  /* Main actions and what is selected */
+  --color-brand-300: #7fcf95;
+  --color-brand-400: #35a853;
+  --color-brand-500: #2d9148;
+  --color-brand-600: #3f873f;
+  --color-brand-950: #12251a;
+
+  /* Working as it should */
+  --color-emerald-300: #7fcf95;
+  --color-emerald-400: #35a853;
+  --color-emerald-500: #35a853;
+  --color-emerald-600: #3f873f;
+
+  --color-amber-300: #fbd38a;
+  --color-amber-400: #f7b84b;
+  --color-amber-500: #f7b84b;
+  --color-amber-600: #c98a1d;
+
+  /* Recording, errors and deleting */
+  --color-red-300: #f5a3a3;
+  --color-red-500: #e65656;
+  --color-red-600: #cc4242;
+  --color-red-900: #5a1f1f;
+  --color-rose-200: #fbd5d5;
+  --color-rose-300: #f5a3a3;
+  --color-rose-400: #ee7b7b;
+  --color-rose-500: #e65656;
+  --color-rose-600: #cc4242;
+  --color-rose-950: #2b1214;
+
+  --color-sky-500: #4f80ff;
+}

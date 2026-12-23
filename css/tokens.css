@@ -1,0 +1,79 @@
+/* Made from tokens/tokens.json by scripts/build.mjs. Do not edit. */
+:root {
+  --ec-primary: #3F873F;
+  --ec-primary-600: #2D9148;
+  --ec-accent: #35A853;
+  --ec-profile-blue: #4F80FF;
+
+  --ec-success: #3F873F;
+  --ec-warning: #F7B84B;
+  --ec-danger: #E65656;
+  --ec-info: #3F873F;
+
+  --ec-surface-900: #0C1114;
+  --ec-surface-800: #11181D;
+  --ec-surface-700: #182228;
+
+  --ec-text-primary: #E9F1EE;
+  --ec-text-secondary: #A8BAB1;
+  --ec-border-subtle: #243138;
+
+  --ec-font-heading: "Raleway", Arial, sans-serif;
+  --ec-font-body: "Myriad Pro", "Myriad Roman", Arial, sans-serif;
+  --ec-font-numeric: "Myriad Pro", "Myriad Roman", Arial, sans-serif;
+  --ec-font-regular: 400;
+  --ec-font-semibold: 600;
+  --ec-font-bold: 700;
+  --ec-size-xs: 0.75rem;
+  --ec-size-sm: 0.875rem;
+  --ec-size-base: 1rem;
+  --ec-size-lg: 1.1rem;
+  --ec-size-xl: 1.25rem;
+  --ec-size-2xl: 1.5rem;
+  --ec-size-3xl: 2rem;
+
+  --ec-space-xs: 4px;
+  --ec-space-sm: 8px;
+  --ec-space-md: 16px;
+  --ec-space-lg: 24px;
+  --ec-space-xl: 32px;
+  --ec-space-2xl: 48px;
+
+  --ec-radius-sm: 4px;
+  --ec-radius-md: 8px;
+  --ec-radius-lg: 12px;
+  --ec-radius-xl: 16px;
+
+  --ec-shadow-card: 0 1px 0 rgba(0, 0, 0, 0.25);
+  --ec-shadow-elevated: 0 4px 12px rgba(0, 0, 0, 0.35);
+
+  --ec-duration-fast: 150ms;
+  --ec-duration-base: 250ms;
+  --ec-duration-slow: 350ms;
+}
+
+/* Dark theme. Quasar puts its class on <body>; some pages have it on <html>. */
+html.q-dark,
+body.q-dark,
+html.body--dark,
+body.body--dark {
+  --ec-bg: radial-gradient(circle at top left, #14222a 0%, #0c1114 55%, #090d10 100%);
+  --ec-surface: #182228;
+  --ec-drawer-bg: #11181D;
+  --ec-drawer-text: #B8CCC4;
+  --ec-text: #E9F1EE;
+  --ec-text-secondary: #A8BAB1;
+}
+
+/* Light theme */
+html:not(.q-dark):not(.body--dark),
+body:not(.q-dark):not(.body--dark),
+html.body--light,
+body.body--light {
+  --ec-bg: linear-gradient(90deg, #f7fcf7, #f3f9f3 40%);
+  --ec-surface: #FFFFFF;
+  --ec-drawer-bg: #F6FAF6;
+  --ec-drawer-text: #2F3A3A;
+  --ec-text: #111827;
+  --ec-text-secondary: #586E6E;
+}

@@ -1,0 +1,9 @@
+/* Raleway (SIL Open Font License, see fonts/raleway-OFL.txt), bundled so that the apps load nothing
+   from the internet. Latin subset: it covers English and Swedish. */
+@font-face {
+  font-family: "Raleway";
+  src: url("../fonts/raleway-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
