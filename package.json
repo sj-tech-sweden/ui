@@ -1,6 +1,6 @@
 {
   "name": "@sj-tech-sweden/ui",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Shared design system for Stockwire Rental, Stagewire and HyperDeck Tools",
   "license": "MIT",
   "type": "module",
@@ -8,7 +8,13 @@
     "type": "git",
     "url": "git+https://github.com/sj-tech-sweden/ui.git"
   },
-  "files": ["assets/*.svg", "brand.json", "css", "fonts", "tokens"],
+  "files": [
+    "assets/*.svg",
+    "brand.json",
+    "css",
+    "fonts",
+    "tokens"
+  ],
   "exports": {
     "./brand.json": "./brand.json",
     "./tokens.css": "./css/tokens.css",
@@ -19,7 +25,9 @@
     "./tokens.json": "./tokens/tokens.json",
     "./assets/*": "./assets/*"
   },
-  "sideEffects": ["**/*.css"],
+  "sideEffects": [
+    "**/*.css"
+  ],
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check && node scripts/contrast.mjs"
