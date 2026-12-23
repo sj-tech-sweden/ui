@@ -179,6 +179,26 @@
         "text-secondary": {
           "$type": "color",
           "$value": "#A8BAB1"
+        },
+        "page": {
+          "$type": "color",
+          "$value": "#0C1114"
+        },
+        "text-brand": {
+          "$type": "color",
+          "$value": "#35A853"
+        },
+        "text-success": {
+          "$type": "color",
+          "$value": "#43C36B"
+        },
+        "text-warning": {
+          "$type": "color",
+          "$value": "#F7B84B"
+        },
+        "text-danger": {
+          "$type": "color",
+          "$value": "#E65656"
         }
       },
       "light": {
@@ -200,7 +220,27 @@
         },
         "text-secondary": {
           "$type": "color",
-          "$value": "#586E6E"
+          "$value": "#475652"
+        },
+        "page": {
+          "$type": "color",
+          "$value": "#F3F9F3"
+        },
+        "text-brand": {
+          "$type": "color",
+          "$value": "#29713A"
+        },
+        "text-success": {
+          "$type": "color",
+          "$value": "#29713A"
+        },
+        "text-warning": {
+          "$type": "color",
+          "$value": "#805000"
+        },
+        "text-danger": {
+          "$type": "color",
+          "$value": "#B02C2C"
         }
       }
     }

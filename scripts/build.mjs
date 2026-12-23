@@ -15,12 +15,17 @@ const shadow = (s) => `${s.x} ${s.y} ${s.blur}${s.spread === '0px' ? '' : ` ${s.
 const group = (name, prefix, format = (x) => x) =>
   Object.keys(t[name]).filter((key) => !key.startsWith('$')).map((key) => `  --ec-${prefix}-${key}: ${format(v(name, key))};`)
 
+// Text in a brand or status colour. The light theme needs darker ones to be readable.
+const statusText = (name) => ['brand', 'success', 'warning', 'danger']
+  .map((kind) => `  --ec-text-${kind}: ${v(`theme.${name}`, `text-${kind}`)};`).join('\n')
+
 const theme = (name) => `  --ec-bg: ${v(`theme.${name}`, 'background')};
   --ec-surface: ${v(`theme.${name}`, 'surface')};
   --ec-drawer-bg: ${v(`theme.${name}`, 'drawer-bg')};
   --ec-drawer-text: ${v(`theme.${name}`, 'drawer-text')};
   --ec-text: ${v(`theme.${name}`, 'text')};
-  --ec-text-secondary: ${v(`theme.${name}`, 'text-secondary')};`
+  --ec-text-secondary: ${v(`theme.${name}`, 'text-secondary')};
+${statusText(name)}`
 
 const note = 'Made from tokens/tokens.json by scripts/build.mjs. Do not edit.'
 
@@ -151,28 +156,28 @@ const tailwindCss = `/* ${note}
   --color-slate-100: ${low(v('theme.light', 'text'))};
   --color-slate-200: #1f2b2b;
   --color-slate-300: ${low(v('theme.light', 'drawer-text'))};
-  --color-slate-400: #475652;
+  --color-slate-400: ${low(v('theme.light', 'text-secondary'))};
   --color-slate-500: #586863;
   --color-slate-600: #93a39b;
   --color-slate-700: #cbd8d0;
   --color-slate-800: #dce6df;
   --color-slate-900: ${low(v('theme.light', 'surface'))};
-  --color-slate-950: #f3f9f3;
+  --color-slate-950: ${low(v('theme.light', 'page'))};
 
   --color-brand-300: #1f5829;
-  --color-brand-400: #29713a;
+  --color-brand-400: ${low(v('theme.light', 'text-brand'))};
   --color-brand-950: #bfe3c8;
   --color-emerald-300: #23612d;
-  --color-emerald-400: #29713a;
+  --color-emerald-400: ${low(v('theme.light', 'text-success'))};
 
   --color-amber-300: #744800;
-  --color-amber-400: #805000;
+  --color-amber-400: ${low(v('theme.light', 'text-warning'))};
 
   --color-red-300: #9c2323;
   --color-red-900: #fbdcdc;
   --color-rose-200: #7f1d1d;
   --color-rose-300: #9c2323;
-  --color-rose-400: #b02c2c;
+  --color-rose-400: ${low(v('theme.light', 'text-danger'))};
   --color-rose-500: #c23a3a;
   --color-rose-950: #fbdcdc;
 }
@@ -184,10 +189,26 @@ const strip = (node) => Object.fromEntries(Object.entries(node)
   .map(([key, value]) => [key, value && typeof value === 'object' && !Array.isArray(value) ? strip(value) : value]))
 const { shadow: _shadow, motion: _motion, ...forPenpot } = t
 
+const quasarCss = `/* ${note}
+   Quasar writes its brand colours as text too (text-warning, color="negative" on an icon or a flat
+   button). On a light surface they are too pale, so the light theme uses the darker text colours. */
+body.body--light .text-primary { color: var(--ec-text-brand) !important; }
+body.body--light .text-accent { color: var(--ec-text-brand) !important; }
+body.body--light .text-positive { color: var(--ec-text-success) !important; }
+body.body--light .text-warning { color: var(--ec-text-warning) !important; }
+body.body--light .text-negative { color: var(--ec-text-danger) !important; }
+
+/* Green and dark surfaces look the same in both themes, so text on them keeps the bright colours. */
+body.body--light :is(.bg-primary, .bg-dark, .bg-black, .q-tooltip, .q-notification) {
+${statusText('dark')}
+}
+`
+
 const json = (data) => `${JSON.stringify(data, null, 2)}\n`
 const files = {
   'css/tokens.css': tokensCss,
   'css/tailwind.css': tailwindCss,
+  'css/quasar.css': quasarCss,
   'brand.json': json(brand),
   'tokens/tokens.penpot.json': json({ stockwire: strip(forPenpot) }),
 }

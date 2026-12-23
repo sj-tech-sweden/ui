@@ -7,7 +7,7 @@
 - After a release, update the apps so that they use the new version and drop their own copy.
 - This package holds only the look: tokens, fonts, icons, logos and, later, shared Vue components for
   Quasar. Keep out anything that knows about one app, calls an API or holds translations.
-- `tokens/tokens.json` is the source. Never edit `css/tokens.css`, `css/tailwind.css`, `brand.json` or
+- `tokens/tokens.json` is the source. Never edit `css/tokens.css`, `css/quasar.css`, `css/tailwind.css`, `brand.json` or
   `tokens/tokens.penpot.json` by hand: run `npm run build`.
 - Run `npm run check` before a change is done.
 - Three apps depend on the names. Removing or renaming one is a breaking change (`!` in the commit).
