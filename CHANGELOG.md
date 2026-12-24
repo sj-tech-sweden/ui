@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.0](https://github.com/sj-tech-sweden/ui/compare/v0.3.0...v0.4.0) (2026-12-24)
+
+
+### Features
+
+* **vue:** add a search picker, a date range and a file field ([#10](https://github.com/sj-tech-sweden/ui/issues/10)) ([dfb42bb](https://github.com/sj-tech-sweden/ui/commit/dfb42bbe52a2ae3d9489aaa8cd9edcfe712c7ed2))
+* **vue:** add dialogs and colour fields ([#8](https://github.com/sj-tech-sweden/ui/issues/8)) ([d39a54b](https://github.com/sj-tech-sweden/ui/commit/d39a54bd63b51340d882618d6f41afc9c54251b8))
+
 ## [0.3.0](https://github.com/sj-tech-sweden/ui/compare/v0.2.0...v0.3.0) (2026-12-24)
 
 
