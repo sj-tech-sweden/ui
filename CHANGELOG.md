@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/sj-tech-sweden/ui/compare/v0.6.0...v0.6.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **vue:** keep the focus in the field when an answer is refused ([#17](https://github.com/sj-tech-sweden/ui/issues/17)) ([e848202](https://github.com/sj-tech-sweden/ui/commit/e8482027c9d258d94cc81b098ed93d88888abb7b))
+
 ## [0.6.0](https://github.com/sj-tech-sweden/ui/compare/v0.5.0...v0.6.0) (2026-12-24)
 
 
