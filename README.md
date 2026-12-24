@@ -18,6 +18,7 @@ npm install @sj-tech-sweden/ui
 | `@sj-tech-sweden/ui/icons.css` | Material icons as CSS classes, for pages without an icon font |
 | `@sj-tech-sweden/ui/brand.json` | The `framework.config.brand` colours for Quasar |
 | `@sj-tech-sweden/ui/quasar.css` | Readable brand and status text for Quasar's light mode |
+| `@sj-tech-sweden/ui/base.css` | The look of Quasar's own parts: page, text, cards, side menu, tables, menus and fields |
 | `@sj-tech-sweden/ui/components.css` | The look of the shared Vue components |
 | `@sj-tech-sweden/ui/vue/*` | Shared Vue components for Quasar, see below |
 | `@sj-tech-sweden/ui/tailwind.css` | A Tailwind 4 theme with the same colours, dark or light (`data-theme="light"` on `<html>`) |
@@ -29,7 +30,7 @@ npm install @sj-tech-sweden/ui
 **Quasar** (`quasar.config.js`): put the shared CSS before the app's own.
 
 ```js
-css: ['~@sj-tech-sweden/ui/fonts.css', '~@sj-tech-sweden/ui/tokens.css', '~@sj-tech-sweden/ui/quasar.css', '~@sj-tech-sweden/ui/components.css', 'app.css'],
+css: ['~@sj-tech-sweden/ui/fonts.css', '~@sj-tech-sweden/ui/tokens.css', '~@sj-tech-sweden/ui/quasar.css', '~@sj-tech-sweden/ui/base.css', '~@sj-tech-sweden/ui/components.css', 'app.css'],
 framework: { config: { brand: require('@sj-tech-sweden/ui/brand.json') } },
 ```
 
@@ -52,6 +53,7 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | Component | What it is | Props | Slots and events |
 | --- | --- | --- | --- |
 | `EcHeader` | The bar at the top of the app, in the surface colour | `title`, `logo`, `menuLabel` | default (buttons), `title`, `below` · `menu` |
+| `EcSideMenu` | The pages of the app, in groups or as icons only, for a `q-drawer` | `items`, `path`, `title`, `mini`, `v-model:expanded` | `navigate` |
 | `EcThemeSwitch` | Header button for light, dark or auto | `v-model`, `label`, `labels` | |
 | `EcThemeOptions` | The same choice as items for an existing menu | `v-model`, `labels` | |
 | `EcAuthPage` | Card in the middle of the page: login, setup, invitations | `title`, `subtitle`, `logo`, `logoAlt`, `image` | default (form), `subtitle` |
@@ -75,8 +77,9 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 `EcDialog` and the fields pass all other props on to the Quasar component. The comments in each
 file say what `labels` holds.
 
-For cards, add the class `ec-card` to a `q-card`, `ec-card--inset` for a card inside another card, and
-`ec-card-title` to its title.
+With `base.css` every `q-card` looks like `ec-card`. Use `ec-card--inset` for a card inside another card, and
+`ec-card-title` for its title. `ec-sticky-header` keeps the column names of a scrolling table in view, and
+`ec-tap` makes a small round button big enough for a finger.
 
 Run `npm run demo` to see every component, and change the theme at the top.
 

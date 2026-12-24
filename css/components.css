@@ -34,6 +34,34 @@ body.body--dark .ec-header :is(.text-primary, .text-positive) { color: var(--ec-
   gap: var(--ec-space-xs);
 }
 
+/* ── Side menu ── */
+.ec-side-menu .q-item__label.ec-side-menu__title {
+  font-size: var(--ec-size-xs);
+  font-weight: var(--ec-font-bold);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ec-text-brand);
+}
+
+.ec-side-menu .q-item {
+  min-height: 44px;
+  margin: 2px var(--ec-space-sm);
+  padding: var(--ec-space-xs) var(--ec-space-sm);
+  border-radius: var(--ec-radius-md);
+  color: var(--ec-drawer-text);
+}
+
+.ec-side-menu .q-item__section--avatar { min-width: 40px; }
+.ec-side-menu .q-item__section--avatar .q-icon { color: var(--ec-text-brand); }
+.ec-side-menu .ec-side-menu__child { padding-left: var(--ec-space-lg); }
+.ec-side-menu__separator { margin: var(--ec-space-xs) var(--ec-space-md); }
+
+.ec-side-menu .q-item--active {
+  background: rgba(63, 135, 63, 0.16);
+  color: var(--ec-text);
+  font-weight: var(--ec-font-semibold);
+}
+
 /* ── Login card, also for setup, invitations and passwords ── */
 .ec-auth-page {
   padding: var(--ec-space-md);

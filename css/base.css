@@ -1,0 +1,136 @@
+/* The look of Quasar's own parts: page, text, cards, side menu, tables, menus and fields. Load it
+   after tokens.css and quasar.css, and before components.css. The rules are weak on purpose, so
+   that a class such as bg-warning or an app's own class still wins. */
+
+/* ── Page and text ── */
+html, body, body.body--dark, body.body--light {
+  background: var(--ec-bg);
+  color: var(--ec-text);
+}
+
+body { font-family: var(--ec-font-body); }
+
+h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6,
+.q-toolbar__title, .q-dialog__title, .q-table__title {
+  font-family: var(--ec-font-heading);
+  font-variant-numeric: lining-nums; /* Raleway's own digits are uneven in height */
+  font-weight: var(--ec-font-semibold);
+}
+
+/* Labels are written as they should be read. */
+.q-btn, .q-tab { text-transform: none; }
+
+.ec-text-success { color: var(--ec-text-success) !important; }
+.ec-text-warning { color: var(--ec-text-warning) !important; }
+.ec-text-danger { color: var(--ec-text-danger) !important; }
+.ec-text-info { color: var(--ec-text-info) !important; }
+.ec-text-muted { color: var(--ec-text-secondary) !important; }
+
+/* Keep the content clear of the camera cutout of a phone. */
+.q-page-container {
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+/* ── Cards, menus and panels ── */
+.q-dark { background: var(--ec-surface-700); }
+
+.q-card, .q-menu, .q-stepper, .q-table__card {
+  background: var(--ec-surface);
+  color: var(--ec-text);
+}
+
+.q-tab-panels { background: transparent; color: inherit; }
+
+.q-card, .q-stepper, .q-table__card {
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  box-shadow: var(--ec-shadow-card);
+}
+
+:is(.q-card, .q-stepper)[class*="--flat"], .q-table--flat { box-shadow: none; }
+
+.q-menu, .q-dialog__inner--minimized > .q-card { box-shadow: var(--ec-shadow-elevated); }
+.q-menu { border: 1px solid var(--ec-border); }
+/* A card that is the content of a foldable row is no card of its own. */
+.q-expansion-item__content > .q-card { border: 0; }
+
+.q-dialog__inner > .q-card { border-radius: var(--ec-radius-md); }
+
+/* A dialog often has a width for a desktop in its style. On a phone it gets the width there is. */
+@media (max-width: 599px) {
+  .q-dialog__inner--minimized > .q-card {
+    width: 100%;
+    min-width: 0 !important;
+    max-width: 100% !important;
+  }
+}
+
+.q-separator { background: var(--ec-border); }
+
+/* The body in front is there to win from Quasar's rules for the dark theme. */
+body .q-list.q-list--bordered,
+body .q-list.q-list--separator > .q-item-type + .q-item-type,
+body .q-list.q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-item-type { border-color: var(--ec-border); }
+
+
+/* Quasar's pale backgrounds are made for dark text. In the dark theme they become a tint, unless the
+   element has a text colour of its own. */
+body.body--dark :is(.bg-grey-1, .bg-grey-2, .bg-grey-3):not([class*="text-"]) { background: rgba(255, 255, 255, 0.08) !important; }
+body.body--dark :is(.bg-amber-1, .bg-orange-1, .bg-orange-2):not([class*="text-"]) { background: rgba(247, 184, 75, 0.2) !important; }
+body.body--dark .bg-green-1:not([class*="text-"]) { background: rgba(63, 135, 63, 0.25) !important; }
+body.body--dark .bg-red-1:not([class*="text-"]) { background: rgba(230, 86, 86, 0.2) !important; }
+body.body--dark .bg-blue-1:not([class*="text-"]) { background: rgba(79, 128, 255, 0.2) !important; }
+
+/* ── Side menu ── */
+.q-drawer {
+  background: var(--ec-drawer-bg);
+  color: var(--ec-drawer-text);
+}
+
+body .q-drawer.q-drawer--bordered { border-color: var(--ec-border); }
+
+/* ── Tables ── */
+.q-table__card :is(thead, tr, th, td, .q-table__top, .q-table__bottom),
+.q-table--dark:is(.q-table--vertical-separator, .q-table--cell-separator) > .q-table__top { border-color: var(--ec-border); }
+
+.q-table th {
+  font-size: var(--ec-size-xs);
+  font-weight: var(--ec-font-semibold);
+  color: var(--ec-text-secondary);
+}
+
+.q-table tbody td { font-size: var(--ec-size-sm); }
+.q-table__bottom { color: var(--ec-text-secondary); }
+
+/* Already in a card, so it needs no frame of its own. */
+.q-card .q-table__card { box-shadow: none; }
+.q-card .q-table__card:not(.q-table--bordered) { border: 0; }
+
+/* A table that scrolls on its own keeps its column names in view. Give it a max-height. */
+.ec-sticky-header thead tr th {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  background: var(--ec-surface);
+}
+
+/* ── Fields ── */
+.q-field:not(.q-field--dark) :is(.q-field__native, .q-field__input, .q-field__prefix, .q-field__suffix) { color: var(--ec-text); }
+.q-field:not(.q-field--dark, .q-field--highlighted) .q-field__label,
+.q-field:not(.q-field--dark, .q-field--error) .q-field__bottom,
+.q-field:not(.q-field--dark) .q-field__marginal { color: var(--ec-text-secondary); }
+
+/* ── Touch ── */
+/* Small round buttons get a size that a finger can hit. Colour dots may be smaller. */
+.q-btn.ec-tap { min-width: 40px; min-height: 40px; }
+.q-btn.ec-tap--dot { min-width: 32px; min-height: 32px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

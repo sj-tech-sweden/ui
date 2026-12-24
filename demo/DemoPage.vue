@@ -29,6 +29,7 @@
       title="My app"
       :logo="logo"
       menu-label="Menu"
+      @menu="$q.screen.lt.md ? menu = !menu : mini = !mini"
     >
       <ec-theme-switch
         v-model="theme"
@@ -36,6 +37,22 @@
         :labels="{ light: 'Light', dark: 'Dark', auto: 'Follow device' }"
       />
     </ec-header>
+
+    <q-drawer
+      v-model="menu"
+      bordered
+      :mini="mini"
+      :width="260"
+    >
+      <ec-side-menu
+        v-model:expanded="expanded"
+        :items="pages"
+        :path="path"
+        :mini="mini"
+        title="Pages"
+        @navigate="path = $event.to"
+      />
+    </q-drawer>
 
     <q-page-container>
       <q-page class="demo-page">
@@ -50,6 +67,41 @@
             @click="login = true"
           />
         </ec-page-header>
+
+        <demo-section title="Quasar's own parts, with base.css">
+          <q-table
+            flat
+            dense
+            title="Table"
+            :rows="venues"
+            :columns="[{ name: 'label', label: 'Venue', field: 'label', align: 'left', sortable: true }, { name: 'caption', label: 'Place', field: 'caption', align: 'left' }]"
+            row-key="value"
+          />
+          <div class="demo-line q-mt-md">
+            <q-input
+              v-model="name"
+              dense
+              outlined
+              label="A field"
+              hint="With a hint"
+            />
+            <q-btn label="A menu">
+              <q-menu>
+                <q-list separator>
+                  <q-item clickable>
+                    <q-item-section>Copy</q-item-section>
+                  </q-item>
+                  <q-item clickable>
+                    <q-item-section>Delete</q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu>
+            </q-btn>
+            <div class="bg-amber-1 q-pa-sm">
+              A pale background
+            </div>
+          </div>
+        </demo-section>
 
         <demo-section title="EcMetricCard">
           <div class="demo-grid">
@@ -310,7 +362,7 @@
 <script setup>
 // Shows every shared component with made-up content. It is not part of the npm package.
 import { ref, watch } from 'vue'
-import { ClosePopup as vClosePopup, QBtn, QCard, QInput, QLayout, QPage, QPageContainer, useQuasar } from 'quasar'
+import { ClosePopup as vClosePopup, QBtn, QCard, QDrawer, QInput, QItem, QItemSection, QLayout, QList, QMenu, QPage, QPageContainer, QTable, useQuasar } from 'quasar'
 import logo from '../assets/logo-mark.svg'
 import EcAsyncBtn from '../vue/EcAsyncBtn.vue'
 import EcAuthPage from '../vue/EcAuthPage.vue'
@@ -328,6 +380,7 @@ import EcMetricCard from '../vue/EcMetricCard.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
 import EcPageHeader from '../vue/EcPageHeader.vue'
 import EcSelect from '../vue/EcSelect.vue'
+import EcSideMenu from '../vue/EcSideMenu.vue'
 import EcStatusChip from '../vue/EcStatusChip.vue'
 import EcThemeSwitch from '../vue/EcThemeSwitch.vue'
 import { tones } from '../vue/tones.js'
@@ -338,6 +391,19 @@ const theme = ref($q.dark.mode === 'auto' ? 'auto' : $q.dark.isActive ? 'dark' :
 watch(theme, (mode) => $q.dark.set(mode === 'auto' ? 'auto' : mode === 'dark'))
 
 const login = ref(false)
+const menu = ref(!$q.screen.lt.md)
+const mini = ref(false)
+const path = ref('/jobs/1')
+const expanded = ref({ stock: true })
+const pages = [
+  { to: '/', label: 'Home', icon: 'home', separator: true },
+  { to: '/jobs', label: 'Jobs', icon: 'event_note' },
+  { key: 'stock', label: 'Stock', icon: 'inventory_2', children: [
+    { to: '/products', label: 'Products', icon: 'category' },
+    { to: '/scan', label: 'Scan', icon: 'qr_code_scanner' },
+  ] },
+  { to: '/settings', label: 'Settings', icon: 'tune' },
+]
 const name = ref('')
 const amount = ref(100)
 const length = ref(235)
@@ -381,7 +447,6 @@ async function save() {
 </script>
 
 <style>
-body { background: var(--ec-bg); color: var(--ec-text); }
 .demo-page { max-width: 1000px; margin: 0 auto; padding: var(--ec-space-md); }
 .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--ec-space-md); }
 .demo-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ec-space-sm); }
