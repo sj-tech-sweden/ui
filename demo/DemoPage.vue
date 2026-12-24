@@ -156,6 +156,42 @@
           </div>
         </demo-section>
 
+        <demo-section title="EcSelect, EcDateRange, EcFileField">
+          <div class="demo-grid">
+            <ec-select
+              v-model="venue"
+              label="Venue"
+              clearable
+              empty-label="No venue fits"
+              :options="venues"
+              :new-label="(text) => `Create “${text}”`"
+              @create="createVenue"
+            />
+            <ec-select
+              v-model="tags"
+              label="Tags"
+              multiple
+              allow-new
+              empty-label="No tag fits"
+              :options="['Audio', 'Light', 'Video', 'Rigging']"
+              :new-label="(text) => `Add “${text}”`"
+            />
+            <ec-date-range
+              v-model:from="from"
+              v-model:to="to"
+              :labels="{ ...dateLabels, from: 'From', to: 'To', invalidTo: 'Before the start' }"
+            />
+            <ec-file-field
+              v-model="file"
+              label="Picture"
+              icon="image"
+              accept="image/*"
+              :max-size="1000000"
+              :labels="{ type: 'This is not a picture', size: 'At most 1 MB' }"
+            />
+          </div>
+        </demo-section>
+
         <demo-section title="EcDialog, EcConfirmDialog">
           <div class="demo-line">
             <q-btn
@@ -283,12 +319,15 @@ import EcColorField from '../vue/EcColorField.vue'
 import EcColorPicker from '../vue/EcColorPicker.vue'
 import EcConfirmDialog from '../vue/EcConfirmDialog.vue'
 import EcDateField from '../vue/EcDateField.vue'
+import EcDateRange from '../vue/EcDateRange.vue'
 import EcDialog from '../vue/EcDialog.vue'
 import EcEmptyState from '../vue/EcEmptyState.vue'
+import EcFileField from '../vue/EcFileField.vue'
 import EcHeader from '../vue/EcHeader.vue'
 import EcMetricCard from '../vue/EcMetricCard.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
 import EcPageHeader from '../vue/EcPageHeader.vue'
+import EcSelect from '../vue/EcSelect.vue'
 import EcStatusChip from '../vue/EcStatusChip.vue'
 import EcThemeSwitch from '../vue/EcThemeSwitch.vue'
 import { tones } from '../vue/tones.js'
@@ -306,6 +345,21 @@ const day = ref('2026-12-24')
 const moment = ref('2026-12-24T18:30')
 const numberLabels = { help: 'You can type a sum here', invalid: 'Not a number', range: ({ min }) => `At least ${min}` }
 const dateLabels = { pick: 'Open the calendar', invalid: 'Not a date', done: 'OK' }
+
+const venues = ref([
+  { label: 'Malmö Arena', value: 1, caption: 'Hyllie, Malmö' },
+  { label: 'Konserthuset', value: 2, caption: 'Hötorget, Stockholm' },
+  { label: 'Scandinavium', value: 3, caption: 'Göteborg' },
+])
+const venue = ref(2)
+function createVenue(label) {
+  venue.value = venues.value.length + 1
+  venues.value.push({ label, value: venue.value })
+}
+const tags = ref(['Audio'])
+const from = ref('2026-12-24')
+const to = ref('2026-12-27')
+const file = ref(null)
 
 const color = ref('#3f873f')
 const presets = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa']
