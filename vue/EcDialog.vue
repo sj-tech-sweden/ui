@@ -1,0 +1,77 @@
+<template>
+  <q-dialog
+    :model-value="modelValue"
+    :aria-label="title"
+    @update:model-value="(open) => emit('update:modelValue', open)"
+  >
+    <q-card
+      class="ec-dialog"
+      :class="`ec-dialog--${size}`"
+    >
+      <component
+        :is="form ? QForm : 'div'"
+        class="ec-dialog__content"
+        v-on="form ? { submit: () => emit('submit') } : {}"
+      >
+        <div class="ec-dialog__head">
+          <q-icon
+            v-if="icon"
+            :name="icon"
+            size="24px"
+            class="ec-dialog__icon"
+          />
+          <div class="ec-dialog__text">
+            <h2 class="ec-dialog__title">
+              {{ title }}
+            </h2>
+            <div
+              v-if="subtitle"
+              class="ec-dialog__subtitle"
+            >
+              {{ subtitle }}
+            </div>
+          </div>
+          <slot name="title" />
+          <q-btn
+            v-if="closeLabel"
+            v-close-popup
+            flat
+            dense
+            round
+            icon="close"
+            :aria-label="closeLabel"
+          />
+        </div>
+        <div class="ec-dialog__body">
+          <slot />
+        </div>
+        <div
+          v-if="$slots.actions"
+          class="ec-dialog__actions"
+        >
+          <slot name="actions" />
+        </div>
+      </component>
+    </q-card>
+  </q-dialog>
+</template>
+
+<script setup>
+// A dialog with a title, content that scrolls, and buttons that stay in view. All other q-dialog props,
+// such as `persistent`, pass through.
+import { ClosePopup as vClosePopup, QBtn, QCard, QDialog, QForm, QIcon } from 'quasar'
+
+defineProps({
+  modelValue: Boolean,
+  title: { type: String, required: true },
+  subtitle: { type: String, default: '' },
+  icon: { type: String, default: '' },
+  // Shows a close button at the top
+  closeLabel: { type: String, default: '' },
+  // How wide it is: 'sm' (420 px), 'md' (560), 'lg' (760) or 'xl' (1100). Never wider than the screen.
+  size: { type: String, default: 'md', validator: (size) => ['sm', 'md', 'lg', 'xl'].includes(size) },
+  // Makes the dialog a form: a button with type="submit", or Enter, checks the fields and gives `submit`
+  form: Boolean,
+})
+const emit = defineEmits(['update:modelValue', 'submit'])
+</script>

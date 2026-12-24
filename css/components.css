@@ -296,3 +296,110 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   padding: 0 var(--ec-space-sm) var(--ec-space-sm);
   text-align: right;
 }
+
+/* ── Dialog ── */
+.q-card.ec-dialog {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  box-shadow: var(--ec-shadow-elevated);
+}
+
+/* Quasar limits the width of a dialog to 560px, so this is set for the dialog too. */
+.q-dialog__inner--minimized > .ec-dialog--sm { width: 420px; max-width: 100%; }
+.q-dialog__inner--minimized > .ec-dialog--md { width: 560px; max-width: 100%; }
+.q-dialog__inner--minimized > .ec-dialog--lg { width: 760px; max-width: 100%; }
+.q-dialog__inner--minimized > .ec-dialog--xl { width: 1100px; max-width: 100%; }
+
+.ec-dialog__content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.ec-dialog__head {
+  display: flex;
+  align-items: center;
+  gap: var(--ec-space-sm);
+  padding: var(--ec-space-md) var(--ec-space-md) var(--ec-space-sm);
+}
+
+.ec-dialog__icon { color: var(--ec-text-brand); }
+
+.ec-dialog__text {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.ec-dialog__title {
+  margin: 0;
+  font-family: var(--ec-font-heading);
+  font-size: var(--ec-size-xl);
+  font-variant-numeric: lining-nums;
+  font-weight: var(--ec-font-semibold);
+  line-height: 1.3;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+}
+
+.ec-dialog__subtitle {
+  font-size: var(--ec-size-sm);
+  color: var(--ec-text-secondary);
+}
+
+.ec-dialog__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: var(--ec-space-sm) var(--ec-space-md) var(--ec-space-md);
+  overflow-y: auto;
+}
+
+.ec-dialog__message { white-space: pre-line; }
+
+.ec-dialog__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--ec-space-sm);
+  padding: var(--ec-space-sm) var(--ec-space-md);
+  border-top: 1px solid var(--ec-border);
+}
+
+/* ── Colours ── */
+.ec-color-picker {
+  width: 250px;
+  background: var(--ec-surface);
+  color: var(--ec-text);
+}
+
+.ec-color-picker .q-color-picker { width: 100%; max-width: none; background: transparent; }
+
+.ec-color-picker__presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--ec-space-sm);
+  padding: var(--ec-space-sm);
+}
+
+.ec-color-picker__preset {
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid rgba(128, 128, 128, 0.6);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.ec-color-picker__preset:is(:focus-visible, [aria-pressed="true"]) { outline: 2px solid var(--ec-text-brand); outline-offset: 2px; }
+
+.ec-color-field__swatch {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(128, 128, 128, 0.6);
+  border-radius: var(--ec-radius-sm);
+}
