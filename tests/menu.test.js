@@ -17,6 +17,12 @@ it('EcSideMenu marks the page that is open, also on a page below it', () => {
   expect(active(show({ path: '/jobsheet' }))).toEqual([])
 })
 
+it('EcSideMenu marks a closed group that holds the open page', () => {
+  const marked = (expanded) => show({ path: '/scan', expanded }).find('.ec-side-menu__group--here').exists()
+  expect(marked({})).toBe(true)
+  expect(marked({ stock: true })).toBe(false)
+})
+
 it('EcSideMenu tells which page was chosen and which groups are open', async () => {
   const menu = show({ title: 'Pages', expanded: { other: true } })
   expect(menu.text()).toContain('Pages')

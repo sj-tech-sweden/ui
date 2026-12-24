@@ -17,6 +17,9 @@ h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-
   font-weight: var(--ec-font-semibold);
 }
 
+/* A plain link. One with a class, such as a button, has a look of its own. */
+a:not([class]) { color: var(--ec-text-brand); }
+
 /* Labels are written as they should be read. */
 .q-btn, .q-tab { text-transform: none; }
 

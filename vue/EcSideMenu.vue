@@ -20,6 +20,7 @@
         :label="entry.label"
         :icon="entry.icon"
         :model-value="!!expanded[entry.key]"
+        :header-class="{ 'ec-side-menu__group--here': !expanded[entry.key] && entry.children.some(isActive) }"
         @update:model-value="emit('update:expanded', { ...expanded, [entry.key]: $event })"
       >
         <ec-side-menu-item

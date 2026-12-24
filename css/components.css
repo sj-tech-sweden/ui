@@ -56,7 +56,8 @@ body.body--dark .ec-header :is(.text-primary, .text-positive) { color: var(--ec-
 .ec-side-menu .ec-side-menu__child { padding-left: var(--ec-space-lg); }
 .ec-side-menu__separator { margin: var(--ec-space-xs) var(--ec-space-md); }
 
-.ec-side-menu .q-item--active {
+/* The open page, or the closed group that holds it */
+.ec-side-menu :is(.q-item--active, .ec-side-menu__group--here) {
   background: rgba(63, 135, 63, 0.16);
   color: var(--ec-text);
   font-weight: var(--ec-font-semibold);
