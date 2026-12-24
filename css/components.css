@@ -411,6 +411,72 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   border-top: 1px solid var(--ec-border);
 }
 
+/* ── Table with columns that can be chosen ── */
+.ec-table__tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--ec-space-sm);
+  margin-bottom: var(--ec-space-xs);
+}
+
+.ec-table__chooser { min-width: 220px; }
+
+.ec-table td {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.q-table .ec-table__th {
+  position: relative;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The column with checkboxes. EcTable.vue counts with the same width. */
+:is(.ec-table, .ec-table__floating) .q-table th.q-table--col-auto-width { width: 48px; }
+
+.ec-table__handle {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+
+.ec-table__handle::after {
+  content: "";
+  position: absolute;
+  top: 25%;
+  right: 4px;
+  bottom: 25%;
+  width: 2px;
+  background: currentColor;
+  opacity: 0.2;
+}
+
+.ec-table__th:hover .ec-table__handle::after,
+.ec-table__handle:focus-visible::after { opacity: 0.8; }
+
+.ec-table__handle:focus-visible { outline: 2px solid var(--ec-text-brand); outline-offset: -2px; }
+
+/* Under the app header (2000) and dialogs. */
+.ec-table__floating {
+  position: fixed;
+  z-index: 1500;
+  overflow: hidden;
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  box-shadow: var(--ec-shadow-elevated);
+}
+
+.ec-table__floating .q-table { height: 100%; }
+
 /* ── Scanner ── */
 .ec-scan {
   display: grid;

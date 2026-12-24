@@ -1,0 +1,320 @@
+<template>
+  <q-table
+    v-if="plain"
+    v-bind="$attrs"
+    :columns="columns"
+  >
+    <template
+      v-for="name in passedSlots"
+      #[name]="scope"
+    >
+      <slot
+        :name="name"
+        v-bind="scope || {}"
+      />
+    </template>
+  </q-table>
+  <div
+    v-else
+    ref="root"
+    class="ec-table"
+  >
+    <div
+      v-if="labels.columns || $slots.toolbar"
+      class="ec-table__tools"
+    >
+      <slot name="toolbar" />
+      <q-btn
+        v-if="labels.columns"
+        flat
+        dense
+        icon="view_column"
+        :label="labels.columns"
+        :data-testid="testId('columns')"
+      >
+        <q-menu>
+          <q-list
+            dense
+            class="ec-table__chooser"
+          >
+            <q-item-label
+              v-if="labels.hint"
+              header
+            >
+              {{ labels.hint }}
+            </q-item-label>
+            <q-item
+              v-for="column in all"
+              :key="column.name"
+              tag="label"
+              :disable="column.required"
+            >
+              <q-item-section side>
+                <q-checkbox
+                  :model-value="isVisible(column, layout)"
+                  :disable="column.required"
+                  dense
+                  :data-testid="testId(`col-toggle-${column.name}`)"
+                  @update:model-value="(on) => show(column.name, on)"
+                />
+              </q-item-section>
+              <q-item-section>{{ nameOf(column) }}</q-item-section>
+            </q-item>
+            <q-separator />
+            <q-item
+              v-close-popup
+              clickable
+              :data-testid="testId('columns-reset')"
+              @click="reset"
+            >
+              <q-item-section avatar>
+                <q-icon name="restart_alt" />
+              </q-item-section>
+              <q-item-section>{{ labels.reset }}</q-item-section>
+            </q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
+    </div>
+    <q-table
+      ref="table"
+      v-bind="$attrs"
+      :columns="shown"
+      :table-style="tableStyle"
+    >
+      <template #header-cell="scope">
+        <q-th
+          :props="scope"
+          class="ec-table__th"
+        >
+          {{ scope.col.label }}
+          <ec-column-handle
+            v-if="scope.col.resizable"
+            :width="widths[scope.col.name]"
+            :label="labels.resize(nameOf(scope.col))"
+            :data-testid="testId(`col-resize-${scope.col.name}`)"
+            @resize="(width, done) => resize(scope.col, width, done)"
+          />
+        </q-th>
+      </template>
+      <template
+        v-for="name in passedSlots"
+        #[name]="scope"
+      >
+        <slot
+          :name="name"
+          v-bind="scope || {}"
+        />
+      </template>
+    </q-table>
+
+    <!-- A copy of the column names, under the app header while the table's own have scrolled away. It is
+         in <body>, where nothing around the table can cut it off. -->
+    <Teleport to="body">
+      <div
+        v-if="floating"
+        class="ec-table__floating"
+        :style="floating.style"
+        :data-testid="testId('floating-header')"
+      >
+        <table
+          class="q-table"
+          :style="[tableStyle, { marginLeft: `${-floating.scrolled}px` }]"
+        >
+          <thead>
+            <tr>
+              <th
+                v-if="selecting"
+                class="q-table--col-auto-width"
+              />
+              <th
+                v-for="column in shown"
+                :key="column.name"
+                :class="[`text-${column.align}`, 'ec-table__th', floating.classes[column.name]]"
+                :style="column.headerStyle"
+                @click="sort(column)"
+              >
+                {{ column.label }}
+                <q-icon
+                  v-if="column.sortable"
+                  name="arrow_upward"
+                  class="q-table__sort-icon"
+                  :class="`q-table__sort-icon--${column.align}`"
+                />
+                <ec-column-handle
+                  v-if="column.resizable"
+                  :width="widths[column.name]"
+                  :label="labels.resize(nameOf(column))"
+                  :data-testid="testId(`fcol-resize-${column.name}`)"
+                  @resize="(width, done) => resize(column, width, done)"
+                />
+              </th>
+            </tr>
+          </thead>
+        </table>
+      </div>
+    </Teleport>
+  </div>
+</template>
+
+<script setup>
+// A q-table where the user chooses the columns and their widths. The column names stay in view when the
+// page scrolls past them. On a phone, and with `grid`, it is a plain q-table. Everything that q-table
+// takes, its slots too, goes on to it. See columns.js for what a column can have.
+import { ClosePopup as vClosePopup, QBtn, QCheckbox, QIcon, QItem, QItemLabel, QItemSection, QList, QMenu, QSeparator, QTable, QTh, useQuasar } from 'quasar'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useSlots, watch } from 'vue'
+import { clampWidth, computeWidths, emptyLayout, isVisible, loadLayout, saveLayout, withDefaults } from './columns.js'
+import EcColumnHandle from './EcColumnHandle.vue'
+
+defineOptions({ inheritAttrs: false })
+const props = defineProps({
+  columns: { type: Array, required: true },
+  // Where the browser keeps the choice. Make it different for each table, and for each user.
+  storageKey: { type: String, required: true },
+  // { columns, hint, reset, resize: (name) => text }, and { actions } for a column without a label.
+  // Without `columns` there is no button for choosing columns.
+  labels: { type: Object, required: true },
+  // Gives the parts a data-testid that starts with this
+  testPrefix: { type: String, default: '' },
+})
+const attrs = useAttrs()
+const slots = useSlots()
+const $q = useQuasar()
+
+const plain = computed(() => $q.screen.lt.sm || attrs.grid === '' || !!attrs.grid)
+const passedSlots = computed(() => Object.keys(slots).filter((name) => !['header-cell', 'toolbar'].includes(name)))
+const testId = (part) => (props.testPrefix ? `${props.testPrefix}-${part}` : undefined)
+const nameOf = (column) => column.chooserLabel || column.label || props.labels[column.name] || column.name
+
+// ── What the user chose ──
+const layout = ref(loadLayout(props.storageKey))
+watch(() => props.storageKey, (key) => { layout.value = loadLayout(key) })
+const all = computed(() => props.columns.map(withDefaults))
+const visible = computed(() => all.value.filter((column) => isVisible(column, layout.value)))
+
+function save(change) {
+  layout.value = { ...layout.value, ...change }
+  saveLayout(props.storageKey, layout.value)
+}
+
+function show(name, on) {
+  save({
+    known: all.value.map((column) => column.name),
+    visible: all.value.filter((column) => (column.name === name ? on : isVisible(column, layout.value))).map((column) => column.name),
+  })
+}
+
+function reset() {
+  layout.value = emptyLayout()
+  saveLayout(props.storageKey, null)
+}
+
+// No width means the automatic one. While the pointer moves it is not saved yet.
+function resize(column, width, done) {
+  const { [column.name]: _, ...others } = layout.value.widths
+  const next = { widths: width === null ? others : { ...others, [column.name]: clampWidth(column, width) } }
+  if (done) save(next)
+  else layout.value = { ...layout.value, ...next }
+}
+
+// ── Widths ──
+const root = ref(null)
+const table = ref(null)
+const space = ref(0)
+const selecting = computed(() => !!attrs.selection && attrs.selection !== 'none')
+const checkboxWidth = computed(() => (selecting.value ? 48 : 0)) // the same as in components.css
+const widths = computed(() => computeWidths(visible.value, layout.value.widths, space.value - checkboxWidth.value))
+const tableStyle = computed(() => ({
+  tableLayout: 'fixed',
+  width: `${Object.values(widths.value).reduce((sum, width) => sum + width, checkboxWidth.value)}px`,
+  minWidth: '100%',
+}))
+const joined = (...styles) => styles.filter(Boolean).join(';')
+const shown = computed(() => visible.value.map((column) => {
+  const width = `width:${widths.value[column.name]}px`
+  const { style, headerStyle } = column
+  return {
+    align: 'right',
+    ...column,
+    style: typeof style === 'function' ? (row) => joined(style(row), width) : joined(style, width),
+    headerStyle: joined(headerStyle, width),
+  }
+}))
+
+// ── The copy of the column names ──
+const floating = shallowRef(null)
+const scroller = () => root.value?.querySelector('.q-table__middle')
+let frame = 0
+
+function topOfView() {
+  const appHeader = document.querySelector('.q-header')?.getBoundingClientRect().bottom ?? 0
+  for (let box = root.value.parentElement; box && box !== document.body; box = box.parentElement) {
+    if (box.scrollHeight > box.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(box).overflowY)) {
+      return Math.max(appHeader, box.getBoundingClientRect().top)
+    }
+  }
+  return Math.max(appHeader, 0)
+}
+
+function update() {
+  frame = 0
+  const middle = scroller()
+  const head = middle?.querySelector('thead')
+  if (!head) {
+    floating.value = null
+    return
+  }
+  space.value = middle.clientWidth
+  const names = head.getBoundingClientRect()
+  const body = middle.getBoundingClientRect()
+  const top = topOfView()
+  // A table in a hidden tab has no size.
+  if (!body.height || names.bottom > top + 1 || body.bottom <= top) {
+    floating.value = null
+    return
+  }
+  const cells = [...head.querySelectorAll('.ec-table__th')]
+  floating.value = {
+    // At the end of the table it leaves together with it.
+    style: { top: `${Math.min(top, body.bottom - names.height)}px`, left: `${body.left}px`, width: `${middle.clientWidth}px`, height: `${names.height}px` },
+    scrolled: middle.scrollLeft,
+    classes: Object.fromEntries(shown.value.map(({ name }, i) => [name, cells[i]?.className])),
+  }
+}
+const updateSoon = () => { frame ||= requestAnimationFrame(update) }
+
+async function sort(column) {
+  if (!column.sortable) return
+  table.value.sort(column.name)
+  await nextTick()
+  updateSoon()
+}
+
+let sizes
+watch(table, () => {
+  sizes?.disconnect()
+  const middle = scroller()
+  if (middle) {
+    space.value = middle.clientWidth
+    sizes?.observe(middle)
+  }
+}, { flush: 'post' })
+watch(shown, updateSoon, { flush: 'post' })
+
+onMounted(() => {
+  if (globalThis.ResizeObserver) {
+    sizes = new ResizeObserver(updateSoon)
+    if (scroller()) sizes.observe(scroller())
+  }
+  // Capture also hears the table itself and every box around it that scrolls.
+  window.addEventListener('scroll', updateSoon, { passive: true, capture: true })
+  window.addEventListener('resize', updateSoon, { passive: true })
+  update()
+})
+onBeforeUnmount(() => {
+  sizes?.disconnect()
+  cancelAnimationFrame(frame)
+  window.removeEventListener('scroll', updateSoon, { capture: true })
+  window.removeEventListener('resize', updateSoon)
+})
+</script>
