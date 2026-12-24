@@ -41,7 +41,7 @@
 <script setup>
 // Pick a colour: ready-made ones, or any colour. The value is '#rrggbb' in lowercase, or null. It is sent
 // when the user lets go, not for every step on the way.
-import { computed, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { QBtn, QColor } from 'quasar'
 import { toHex } from './hex.js'
 
@@ -57,10 +57,14 @@ const emit = defineEmits(['update:modelValue'])
 const current = computed(() => toHex(props.modelValue))
 // What is shown while the user drags
 const draft = ref(null)
-watch(current, () => { draft.value = null })
+let settled = null
+watch(current, () => { draft.value = settled = null })
 
 function pick(color) {
   const hex = toHex(color)
+  settled = draft.value
   if (hex && hex !== current.value) emit('update:modelValue', hex)
 }
+// The menu can close in the middle of a drag, and then the user never lets go.
+onBeforeUnmount(() => draft.value !== settled && pick(draft.value))
 </script>

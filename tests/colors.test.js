@@ -26,8 +26,19 @@ it('EcColorPicker sends a preset, a finished colour or nothing', async () => {
   expect(picker.emitted('update:modelValue')).toEqual([['#00ff00'], ['#0000ff'], [null]])
 })
 
+it('EcColorPicker keeps a colour when it is closed in the middle of a drag', () => {
+  const sent = []
+  const picker = mount(EcColorPicker, { props: { modelValue: '#ff0000', 'onUpdate:modelValue': (hex) => sent.push(hex) }, global: { plugins: [[Quasar, {}]] } })
+  const color = picker.getComponent(QColor)
+  color.vm.$emit('update:modelValue', '#0000ff')
+  color.vm.$emit('change', '#0000ff')
+  color.vm.$emit('update:modelValue', '#00ff00')
+  picker.unmount()
+  expect(sent).toEqual(['#0000ff', '#00ff00'])
+})
+
 it('EcColorField sends whole colours, and a short one when the field is left', async () => {
-  const { type, leave, sent, input } = field(EcColorField, '#112233', { labels })
+  const { type, leave, sent, input } = field(EcColorField, '#112233', { labels, clearable: true })
   await type('#abc')
   expect(sent).toEqual([])
   await type('#abcdef')
@@ -45,4 +56,12 @@ it('EcColorField says when it is not a colour, and keeps the value', async () =>
   await leave()
   expect(page.text()).toContain('Not a colour')
   expect(sent).toEqual([])
+})
+
+it('EcColorField gets its colour back when it is left empty, unless it is clearable', async () => {
+  const { type, leave, sent, input } = field(EcColorField, '#112233', { labels })
+  await type('')
+  await leave()
+  expect(sent).toEqual([])
+  expect(input.element.value).toBe('#112233')
 })
