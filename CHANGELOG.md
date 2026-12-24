@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.3.0](https://github.com/sj-tech-sweden/ui/compare/v0.2.0...v0.3.0) (2026-12-24)
+
+
+### Features
+
+* **vue:** add a shared header, theme switch, login card and page header ([#5](https://github.com/sj-tech-sweden/ui/issues/5)) ([90b7c8b](https://github.com/sj-tech-sweden/ui/commit/90b7c8bb5e2577da69a7a1b3db6cd9550d6a5822))
+* **vue:** add cards, banners, chips, empty states and fields ([#7](https://github.com/sj-tech-sweden/ui/issues/7)) ([003d374](https://github.com/sj-tech-sweden/ui/commit/003d3742bf524ea64d98a2ac33c5a2de64f23521))
+
 ## [0.2.0](https://github.com/sj-tech-sweden/ui/compare/v0.1.0...v0.2.0) (2026-12-23)
 
 
