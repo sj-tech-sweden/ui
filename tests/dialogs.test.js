@@ -107,6 +107,7 @@ async function write(text) {
 }
 async function press() {
   find('input').dispatchEvent(new Event('change', { bubbles: true }))
+  button('OK').focus()
   button('OK').click()
   await wait(400)
 }
@@ -131,6 +132,7 @@ it('EcPromptDialog gives a number, also from a sum, and never one that was refus
   await press()
   expect(ok).not.toHaveBeenCalled()
   expect(find('form').textContent).toContain('Between 0 and 12')
+  expect(document.activeElement).toBe(find('input'))
   await write('4+6')
   await press()
   expect(ok).toHaveBeenCalledWith(10)

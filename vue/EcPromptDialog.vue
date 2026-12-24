@@ -125,7 +125,12 @@ async function confirm() {
   touched.value = true
   // A number field works out its sum, or refuses it, when it is left.
   await nextTick()
-  if (busy.value || !valid.value || (!props.optional && empty.value) || form.value.querySelector('.q-field--error')) return
+  if (busy.value) return
+  if (!valid.value || (!props.optional && empty.value) || form.value.querySelector('.q-field--error')) {
+    // Enter has moved the focus to the button. What is typed next belongs in the field.
+    form.value.querySelector('.ec-dialog__field input')?.focus()
+    return
+  }
   busy.value = true
   try {
     await props.action?.(value.value)
