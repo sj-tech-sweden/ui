@@ -1,8 +1,9 @@
 <template>
   <q-input
+    ref="field"
     :model-value="text"
     dense
-    outlined
+    :outlined="!plain"
     hide-bottom-space
     inputmode="decimal"
     autocomplete="off"
@@ -14,10 +15,17 @@
     @blur="commit"
     @change="commit"
     @keydown.enter="commit"
+    @keydown.up="nudge($event, 1)"
+    @keydown.down="nudge($event, -1)"
   >
-    <template #append>
+    <slot />
+    <template
+      v-if="$slots.append || !narrow"
+      #append
+    >
       <slot name="append" />
       <q-icon
+        v-if="!narrow"
         name="calculate"
         size="xs"
         class="ec-field-icon"
@@ -35,19 +43,23 @@
 
 <script setup>
 // A number field that also takes a sum: type 120+30 or (300-45)/2 and leave the field, or press Enter,
-// to get the result. +50 adds 50 to what was there. A text that is not a number stays in the field with
-// a message, and the value is left alone. All other q-input props pass through.
-import { computed, ref, watch } from 'vue'
+// to get the result. +50 adds 50 to what was there, and the arrow keys go up and down by `step`. A text that
+// is not a number, or is out of range, stays in the field with a message, and the value is what it was before.
+// All other q-input props pass through.
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { QIcon, QInput, QTooltip } from 'quasar'
 import { calculate, isCalculation } from './calculate.js'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
   modelValue: { type: [Number, String], default: null },
-  // { help, invalid, range }: that it takes a sum, "Not a number", and ({ min, max }) => "Between … and …"
+  // { help, invalid, range }: that it takes a sum, "Not a number", and ({ min, max }) => "Between … and …".
+  // min or max is infinite when there is no limit on that side.
   labels: { type: Object, required: true },
   min: { type: Number, default: -Infinity },
   max: { type: Number, default: Infinity },
+  // How far an arrow key goes
+  step: { type: Number, default: 1 },
   // Rounds the result to a whole number
   integer: Boolean,
   decimals: { type: Number, default: 3 },
@@ -64,14 +76,33 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue', 'commit'])
 
+// The other looks of a q-input win over the outline, such as `borderless` in a table cell.
+const attrs = useAttrs()
+const on = (name) => attrs[name] === '' || Boolean(attrs[name])
+const plain = computed(() => ['borderless', 'filled', 'standout'].some(on))
+
+// The calculator needs room next to the number and the label.
+const field = ref(null)
+const narrow = ref(false)
+let observer
+onMounted(() => {
+  if (typeof ResizeObserver === 'undefined') return
+  observer = new ResizeObserver(([{ contentRect }]) => { narrow.value = contentRect.width > 0 && contentRect.width < 140 })
+  observer.observe(field.value.$el)
+})
+onBeforeUnmount(() => observer?.disconnect())
+
 const show = (value) => String(value ?? '')
 const text = ref(show(props.modelValue))
 const problem = ref('')
 // Leaving the field gives both `change` and `blur`. The first one counts: `blur` can come after the
 // click on a save button.
 let edited = false
+// The value when the user started to type
+let before = null
+let answering = false
 
-const work = (value) => calculate(value, { current: props.modelValue, units: props.units, decimals: props.integer ? 0 : props.decimals })
+const work = (value) => calculate(value, { current: edited ? before : props.modelValue, units: props.units, decimals: props.integer ? 0 : props.decimals })
 const inRange = (value) => value >= props.min && value <= props.max
 
 const preview = computed(() => {
@@ -80,35 +111,52 @@ const preview = computed(() => {
 })
 
 watch(() => props.modelValue, (value) => {
-  // What is being typed can already stand for this value. Changing 1.0 to 1 would make 1.05 into 15.
-  if (value !== null && value !== '' && !isCalculation(text.value) && work(text.value) === Number(value)) return
+  // The answer to what is being typed. Changing 1.0 to 1 would make 1.05 into 15.
+  if (answering) return
+  // Any other change is about something else, such as another row in the same field.
+  edited = false
   text.value = show(value)
   problem.value = ''
-  edited = false
 })
 
+function send(value) {
+  if (value !== (props.modelValue ?? null)) emit('update:modelValue', value)
+}
+
 function type(value) {
+  if (!edited) before = props.modelValue ?? null
+  edited = true
   text.value = show(value)
   problem.value = ''
-  edited = true
-  if (!props.live || isCalculation(text.value)) return
-  if (!text.value.trim()) {
-    if (props.nullable) emit('update:modelValue', null)
-    return
-  }
-  const number = work(text.value)
-  if (number !== null && inRange(number)) emit('update:modelValue', number)
+  if (!props.live) return
+  if (!text.value.trim()) return answer(props.nullable ? null : before)
+  // On the way to 600 there is a 60. It must not stay behind when 600 is too much.
+  const number = isCalculation(text.value) ? null : work(text.value)
+  answer(number !== null && inRange(number) ? number : before)
+}
+function answer(value) {
+  answering = true
+  send(value)
+  nextTick(() => { answering = false })
+}
+
+function nudge(event, way) {
+  if (props.step <= 0 || on('readonly') || on('disable')) return
+  event.preventDefault()
+  const from = text.value.trim() ? work(text.value) : 0
+  if (from === null) return
+  type(work(String(Math.min(props.max, Math.max(props.min, from + way * props.step)))))
 }
 
 function commit() {
   if (!edited) return
-  edited = false
   const empty = !text.value.trim()
+  const value = empty ? null : work(text.value)
+  edited = false
   if (empty && !props.nullable) {
-    text.value = show(props.modelValue)
+    text.value = show(before)
     return
   }
-  const value = empty ? null : work(text.value)
   if (!empty && value === null) {
     problem.value = props.labels.invalid
     return
@@ -118,7 +166,7 @@ function commit() {
     return
   }
   text.value = show(value)
-  emit('update:modelValue', value)
+  send(value)
   emit('commit', value)
 }
 </script>

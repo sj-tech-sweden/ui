@@ -61,7 +61,7 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcStatusChip` | The state of one thing | `label`, `tone`, `icon` | default (label) |
 | `EcMetricCard` | One number with its name | `label`, `value`, `caption`, `icon`, `tone`, `clickable` | default · `click` |
 | `EcAsyncBtn` | A `q-btn` that ignores more presses until `action` is done | `action`, `loading` | default |
-| `EcNumberField` | A number field that takes a sum, such as 120+30 | `v-model`, `labels`, `min`, `max`, `integer`, `decimals`, `units`, `nullable`, `live`, `hint` | `append` · `commit` |
+| `EcNumberField` | A number field that takes a sum, such as 120+30 | `v-model`, `labels`, `min`, `max`, `step`, `integer`, `decimals`, `units`, `nullable`, `live`, `hint` | default, `append` · `commit` |
 | `EcDateField` | A date, or a date and time, typed or picked | `v-model`, `labels`, `time`, `options` | |
 | `EcDateRange` | A start and an end that can't be before it | `v-model:from`, `v-model:to`, `labels`, `options` | |
 | `EcSelect` | Choose from a list by typing a part of the name, and add what is missing | `v-model`, `options`, `emptyLabel`, `multiple`, `newLabel`, `allowNew`, `remote`, `loading` | `prepend`, `append`, `before`, `after` · `create`, `search` |
