@@ -411,6 +411,43 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   border-top: 1px solid var(--ec-border);
 }
 
+/* ── Scanner ── */
+.ec-scan {
+  display: grid;
+  gap: var(--ec-space-md);
+}
+
+.ec-scan__modes {
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-sm);
+}
+
+.ec-scan__camera {
+  overflow: hidden;
+  max-height: 260px;
+  border-radius: var(--ec-radius-md);
+  background: #000;
+}
+
+.ec-scan__camera video {
+  display: block;
+  width: 100%;
+  max-height: 260px;
+  object-fit: cover;
+}
+
+.ec-scan__help { font-size: var(--ec-size-sm); color: var(--ec-text-secondary); }
+
+.ec-scan__nfc {
+  display: grid;
+  justify-items: center;
+  gap: var(--ec-space-sm);
+  padding: var(--ec-space-md);
+  text-align: center;
+}
+
+.ec-scan__nfc .q-icon { color: var(--ec-text-brand); }
+
 /* ── Colours ── */
 .ec-color-picker {
   width: 250px;
