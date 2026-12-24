@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/sj-tech-sweden/ui/compare/v0.4.1...v0.5.0) (2026-12-24)
+
+
+### Features
+
+* **vue:** add arrow keys and a table look to the number field ([#13](https://github.com/sj-tech-sweden/ui/issues/13)) ([3d31f2f](https://github.com/sj-tech-sweden/ui/commit/3d31f2fe5d3d9dfbdc44e0d4fd8fa4a7dfbbaea7))
+
 ## [0.4.1](https://github.com/sj-tech-sweden/ui/compare/v0.4.0...v0.4.1) (2026-12-24)
 
 
