@@ -63,6 +63,9 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcAsyncBtn` | A `q-btn` that ignores more presses until `action` is done | `action`, `loading` | default |
 | `EcNumberField` | A number field that takes a sum, such as 120+30 | `v-model`, `labels`, `min`, `max`, `integer`, `decimals`, `units`, `nullable`, `live`, `hint` | `append` · `commit` |
 | `EcDateField` | A date, or a date and time, typed or picked | `v-model`, `labels`, `time`, `options` | |
+| `EcDateRange` | A start and an end that can't be before it | `v-model:from`, `v-model:to`, `labels`, `options` | |
+| `EcSelect` | Choose from a list by typing a part of the name, and add what is missing | `v-model`, `options`, `emptyLabel`, `multiple`, `newLabel`, `allowNew`, `remote`, `loading` | `prepend`, `append`, `before`, `after` · `create`, `search` |
+| `EcFileField` | Choose or drop a file, with a message when it is refused | `v-model`, `labels`, `icon`, `maxSize` | `append`, `after` |
 | `EcColorField` | A colour, typed or picked | `v-model`, `labels`, `presets` | |
 | `EcColorPicker` | Ready-made colours and a free choice, for a menu or a dialog | `v-model`, `presets`, `clearLabel` | |
 | `EcDialog` | A dialog with a title, content that scrolls and buttons that stay in view | `v-model`, `title`, `subtitle`, `icon`, `closeLabel`, `size`, `form` | default (content), `title`, `actions` · `submit` |

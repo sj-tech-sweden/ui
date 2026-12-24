@@ -297,6 +297,19 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   text-align: right;
 }
 
+.ec-date-range {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: var(--ec-space-sm);
+}
+
+.ec-select__none { color: var(--ec-text-secondary); }
+
+.ec-select__new {
+  font-weight: var(--ec-font-semibold);
+  color: var(--ec-text-brand);
+}
+
 /* ── Dialog ── */
 .q-card.ec-dialog {
   display: flex;
