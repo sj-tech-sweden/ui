@@ -68,8 +68,9 @@ defineProps({
   icon: { type: String, default: '' },
   // Shows a close button at the top
   closeLabel: { type: String, default: '' },
-  // How wide it is: 'sm' (420 px), 'md' (560), 'lg' (760) or 'xl' (1100). Never wider than the screen.
-  size: { type: String, default: 'md', validator: (size) => ['sm', 'md', 'lg', 'xl'].includes(size) },
+  // How wide it is: 'sm' (420 px), 'md' (560), 'lg' (760), 'xl' (1100) or 'full', the
+  // width of the screen. Never wider than the screen.
+  size: { type: String, default: 'md', validator: (size) => ['sm', 'md', 'lg', 'xl', 'full'].includes(size) },
   // Makes the dialog a form: a button with type="submit", or Enter, checks the fields and gives `submit`
   form: Boolean,
 })

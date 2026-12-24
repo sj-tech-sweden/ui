@@ -24,6 +24,7 @@
     "./quasar.css": "./css/quasar.css",
     "./base.css": "./css/base.css",
     "./components.css": "./css/components.css",
+    "./controls.css": "./css/controls.css",
     "./tailwind.css": "./css/tailwind.css",
     "./tokens.json": "./tokens/tokens.json",
     "./assets/*": "./assets/*",

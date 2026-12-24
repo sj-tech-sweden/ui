@@ -338,6 +338,20 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   color: var(--ec-text-brand);
 }
 
+.ec-copy-field__done {
+  margin-right: var(--ec-space-xs);
+  font-size: var(--ec-size-xs);
+  color: var(--ec-text-success);
+}
+
+/* ── Undo and redo ── */
+.ec-undo-redo {
+  display: inline-flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--ec-space-xs);
+}
+
 /* ── Dialog ── */
 .q-card.ec-dialog {
   display: flex;
@@ -355,6 +369,7 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 .q-dialog__inner--minimized > .ec-dialog--md { width: 560px; max-width: 100%; }
 .q-dialog__inner--minimized > .ec-dialog--lg { width: 760px; max-width: 100%; }
 .q-dialog__inner--minimized > .ec-dialog--xl { width: 1100px; max-width: 100%; }
+.q-dialog__inner--minimized > .ec-dialog--full { width: 100%; max-width: 100%; }
 
 .ec-dialog__content {
   display: flex;
@@ -422,6 +437,12 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 }
 
 .ec-table__chooser { min-width: 220px; }
+
+:is(.ec-table .q-table__middle, .ec-table__floating) > .q-table {
+  width: var(--ec-table-width);
+  min-width: 100%;
+  table-layout: fixed;
+}
 
 .ec-table td {
   overflow: hidden;

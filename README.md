@@ -22,6 +22,7 @@ npm install @sj-tech-sweden/ui
 | `@sj-tech-sweden/ui/components.css` | The look of the shared Vue components |
 | `@sj-tech-sweden/ui/vue/*` | Shared Vue components for Quasar, see below |
 | `@sj-tech-sweden/ui/tailwind.css` | A Tailwind 4 theme with the same colours, dark or light (`data-theme="light"` on `<html>`) |
+| `@sj-tech-sweden/ui/controls.css` | Buttons, tabs, fields and messages for Tailwind pages without Vue: `ec-btn`, `ec-tab`, `ec-input`, `ec-toast` |
 | `@sj-tech-sweden/ui/tokens.json` | The source values in W3C Design Tokens format |
 | `@sj-tech-sweden/ui/assets/*` | Logo, logo mark and cable motif as SVG |
 
@@ -40,6 +41,7 @@ framework: { config: { brand: require('@sj-tech-sweden/ui/brand.json') } },
 @import "tailwindcss";
 @import "@sj-tech-sweden/ui/tailwind.css";
 @import "@sj-tech-sweden/ui/icons.css" layer(components);
+@import "@sj-tech-sweden/ui/controls.css" layer(components);
 ```
 
 ## Vue components
@@ -67,6 +69,12 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcDateField` | A date, or a date and time, typed or picked | `v-model`, `labels`, `time`, `options` | |
 | `EcDateRange` | A start and an end that can't be before it | `v-model:from`, `v-model:to`, `labels`, `options` | |
 | `EcSelect` | Choose from a list by typing a part of the name, and add what is missing | `v-model`, `options`, `emptyLabel`, `multiple`, `newLabel`, `allowNew`, `remote`, `loading` | `prepend`, `append`, `before`, `after` · `create`, `search` |
+| `EcPasswordField` | A password or another secret, with a button that shows it | `v-model`, `labels` | `append` |
+| `EcCopyField` | A link or a key that can be copied | `value`, `labels` | `copied` |
+| `EcScan` | Takes in a code: typed, with the camera, from an NFC tag, or as text in a picture | `labels`, `active`, `initial`, `readText` | `captured` |
+| `EcScanDialog` | The same in a dialog that closes when it has a code | `v-model`, `title`, `labels`, `initial`, `readText` | `captured` |
+| `EcTable` | A `q-table` where the user chooses columns and their widths, with the column names always in view | `columns`, `storageKey`, `labels`, `testPrefix` | all of `q-table`, `toolbar` |
+| `EcUndoRedo` | Undo, redo and history buttons | `canUndo`, `canRedo`, `busy`, `undoTip`, `redoTip`, `labels` | `undo`, `redo`, `history` |
 | `EcFileField` | Choose or drop a file, with a message when it is refused | `v-model`, `labels`, `icon`, `maxSize` | `append`, `after` |
 | `EcColorField` | A colour, typed or picked | `v-model`, `labels`, `presets` | |
 | `EcColorPicker` | Ready-made colours and a free choice, for a menu or a dialog | `v-model`, `presets`, `clearLabel` | |
@@ -74,7 +82,7 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcConfirmDialog` | A question before something is done, opened with `$q.dialog` | `title`, `message`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok`, `cancel` |
 
 `tone` is `success`, `warning`, `danger`, `info` or `neutral` (a banner has no `neutral`). `EcAsyncBtn`,
-`EcDialog` and the fields pass all other props on to the Quasar component. The comments in each
+`EcDialog`, `EcTable` and the fields pass all other props on to the Quasar component. The comments in each
 file say what `labels` holds.
 
 With `base.css` every `q-card` looks like `ec-card`. Use `ec-card--inset` for a card inside another card, and
@@ -84,8 +92,8 @@ With `base.css` every `q-card` looks like `ec-card`. Use `ec-card--inset` for a 
 Run `npm run demo` to see every component, and change the theme at the top.
 
 The components only show things. The app gives them translated text, and saves the theme and applies it.
-Text props with a label are needed for screen readers. HyperDeck Tools has no Vue, so it follows the
-same look in its own markup.
+Text props with a label are needed for screen readers. HyperDeck Tools has no Vue, so it uses the
+classes in `controls.css`.
 
 ## Light and dark
 

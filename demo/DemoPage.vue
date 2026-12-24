@@ -103,6 +103,64 @@
           </div>
         </demo-section>
 
+        <demo-section title="EcTable">
+          <ec-table
+            flat
+            :rows="gear"
+            :columns="gearColumns"
+            row-key="id"
+            selection="multiple"
+            :selected="[]"
+            :pagination="{ rowsPerPage: 0 }"
+            hide-bottom
+            storage-key="demo-gear"
+            :labels="{ columns: 'Columns', hint: 'Shown columns', reset: 'Start over', resize: (column) => `Width of ${column}` }"
+          />
+        </demo-section>
+
+        <demo-section title="EcScan">
+          <ec-scan
+            :labels="scanLabels"
+            :read-text="async () => ['SN 1234', 'Made in Sweden']"
+            @captured="scanned = $event"
+          />
+          <p v-if="scanned">
+            Got {{ scanned }}
+          </p>
+          <q-btn
+            class="q-mt-md"
+            label="Open EcScanDialog"
+            @click="scan = true"
+          />
+          <ec-scan-dialog
+            v-model="scan"
+            title="Scan the serial number"
+            :labels="scanLabels"
+            @captured="scanned = $event"
+          />
+        </demo-section>
+
+        <demo-section title="EcPasswordField, EcCopyField and EcUndoRedo">
+          <div class="demo-stack">
+            <ec-password-field
+              v-model="password"
+              label="Password"
+              autocomplete="off"
+              :labels="{ show: 'Show the password', hide: 'Hide the password' }"
+            />
+            <ec-copy-field
+              label="Link to share"
+              value="https://example.com/share/1"
+              :labels="{ copy: 'Copy the link', copied: 'Copied', failed: 'Copy it by hand' }"
+            />
+            <ec-undo-redo
+              can-undo
+              undo-tip="Undo: moved the stage"
+              :labels="{ undo: 'Undo', redo: 'Redo', history: 'History' }"
+            />
+          </div>
+        </demo-section>
+
         <demo-section title="EcMetricCard">
           <div class="demo-grid">
             <ec-metric-card
@@ -370,6 +428,7 @@ import EcBanner from '../vue/EcBanner.vue'
 import EcColorField from '../vue/EcColorField.vue'
 import EcColorPicker from '../vue/EcColorPicker.vue'
 import EcConfirmDialog from '../vue/EcConfirmDialog.vue'
+import EcCopyField from '../vue/EcCopyField.vue'
 import EcDateField from '../vue/EcDateField.vue'
 import EcDateRange from '../vue/EcDateRange.vue'
 import EcDialog from '../vue/EcDialog.vue'
@@ -379,10 +438,15 @@ import EcHeader from '../vue/EcHeader.vue'
 import EcMetricCard from '../vue/EcMetricCard.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
 import EcPageHeader from '../vue/EcPageHeader.vue'
+import EcPasswordField from '../vue/EcPasswordField.vue'
+import EcScan from '../vue/EcScan.vue'
+import EcScanDialog from '../vue/EcScanDialog.vue'
 import EcSelect from '../vue/EcSelect.vue'
 import EcSideMenu from '../vue/EcSideMenu.vue'
 import EcStatusChip from '../vue/EcStatusChip.vue'
+import EcTable from '../vue/EcTable.vue'
 import EcThemeSwitch from '../vue/EcThemeSwitch.vue'
+import EcUndoRedo from '../vue/EcUndoRedo.vue'
 import { tones } from '../vue/tones.js'
 import DemoSection from './DemoSection.vue'
 
@@ -403,6 +467,21 @@ const pages = [
     { to: '/scan', label: 'Scan', icon: 'qr_code_scanner' },
   ] },
   { to: '/settings', label: 'Settings', icon: 'tune' },
+]
+const password = ref('secret')
+const scan = ref(false)
+const scanned = ref('')
+const scanLabels = {
+  type: 'Type', camera: 'Camera', nfc: 'NFC', text: 'Text', input: 'Code', hint: 'Type it, or use a scanner', apply: 'Use the code', close: 'Close',
+  aim: 'Point the camera at the code', aimText: 'Point the camera at the text', tap: 'Hold the tag to the device', again: 'Scan again', read: 'Read the text',
+  cameraFailed: 'The camera could not start.', nfcFailed: 'The tag could not be read.', nfcEmpty: 'The tag has no text.', textFailed: 'The text could not be read.', textNone: 'No text was found.',
+}
+const gear = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, name: `Speaker ${30 - i}`, place: 'Malmö', notes: '' }))
+const gearColumns = [
+  { name: 'id', label: 'No', field: 'id', align: 'left', sortable: true, required: true, grow: 0, width: 70 },
+  { name: 'name', label: 'Name', field: 'name', align: 'left', sortable: true, required: true, grow: 3, min: 150 },
+  { name: 'place', label: 'Place', field: 'place', align: 'left' },
+  { name: 'notes', label: 'Notes', field: 'notes', align: 'left', defaultVisible: false },
 ]
 const name = ref('')
 const amount = ref(100)

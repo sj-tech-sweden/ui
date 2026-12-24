@@ -18,6 +18,7 @@
     v-else
     ref="root"
     class="ec-table"
+    :style="tableWidth"
   >
     <div
       v-if="labels.columns || $slots.toolbar"
@@ -80,7 +81,6 @@
       ref="table"
       v-bind="$attrs"
       :columns="shown"
-      :table-style="tableStyle"
     >
       <template #header-cell="scope">
         <q-th
@@ -119,7 +119,7 @@
       >
         <table
           class="q-table"
-          :style="[tableStyle, { marginLeft: `${-floating.scrolled}px` }]"
+          :style="[tableWidth, { marginLeft: `${-floating.scrolled}px` }]"
         >
           <thead>
             <tr>
@@ -224,10 +224,8 @@ const space = ref(0)
 const selecting = computed(() => !!attrs.selection && attrs.selection !== 'none')
 const checkboxWidth = computed(() => (selecting.value ? 48 : 0)) // the same as in components.css
 const widths = computed(() => computeWidths(visible.value, layout.value.widths, space.value - checkboxWidth.value))
-const tableStyle = computed(() => ({
-  tableLayout: 'fixed',
-  width: `${Object.values(widths.value).reduce((sum, width) => sum + width, checkboxWidth.value)}px`,
-  minWidth: '100%',
+const tableWidth = computed(() => ({
+  '--ec-table-width': `${Object.values(widths.value).reduce((sum, width) => sum + width, checkboxWidth.value)}px`,
 }))
 const joined = (...styles) => styles.filter(Boolean).join(';')
 const shown = computed(() => visible.value.map((column) => {

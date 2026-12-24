@@ -85,3 +85,8 @@ it('EcConfirmDialog waits for its action, once, and stays open when it fails', a
   await wait(20)
   expect(ok).toHaveBeenCalledWith('done')
 })
+
+it('EcConfirmDialog has one button when there is nothing to choose', async () => {
+  await ask({ cancelLabel: undefined, okLabel: 'OK' })
+  expect(document.querySelectorAll('.q-dialog button')).toHaveLength(1)
+})
