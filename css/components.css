@@ -133,3 +133,166 @@ body.body--dark .ec-header :is(.text-primary, .text-positive) { color: var(--ec-
   overflow-wrap: anywhere;
   color: var(--ec-text);
 }
+
+/* ── Card ── Add the class to a q-card. `--inset` is for a card inside another card. */
+.ec-card {
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  box-shadow: var(--ec-shadow-card);
+}
+
+.ec-card--inset {
+  background: rgba(128, 128, 128, 0.08);
+  box-shadow: none;
+}
+
+.ec-card-title {
+  font-family: var(--ec-font-heading);
+  font-size: var(--ec-size-lg);
+  font-variant-numeric: lining-nums;
+  font-weight: var(--ec-font-semibold);
+  line-height: 1.3;
+  color: var(--ec-text);
+}
+
+/* ── Empty state ── */
+.ec-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: var(--ec-space-xl) var(--ec-space-md);
+  text-align: center;
+  color: var(--ec-text-secondary);
+}
+
+.ec-empty-state--dense { padding: var(--ec-space-md); }
+
+.ec-empty-state__icon {
+  margin-bottom: var(--ec-space-md);
+  color: var(--ec-text-brand);
+}
+
+.ec-empty-state__title {
+  font-family: var(--ec-font-heading);
+  font-size: var(--ec-size-lg);
+  font-variant-numeric: lining-nums;
+  font-weight: var(--ec-font-semibold);
+  color: var(--ec-text);
+}
+
+.ec-empty-state__text {
+  max-width: 320px;
+  font-size: var(--ec-size-sm);
+  color: var(--ec-text-secondary);
+}
+
+.ec-empty-state__title + .ec-empty-state__text { margin-top: var(--ec-space-sm); }
+
+.ec-empty-state__actions { margin-top: var(--ec-space-md); }
+
+/* ── Banner ── */
+.ec-banner {
+  padding: var(--ec-space-sm) 12px;
+  border-radius: var(--ec-radius-md);
+  font-weight: 500;
+}
+
+.ec-banner--success { background: var(--ec-success); color: #fff; }
+.ec-banner--warning { background: var(--ec-warning); color: #1a1a1a; }
+.ec-banner--danger { background: var(--ec-danger); color: #fff; }
+.ec-banner--info { background: var(--ec-profile-blue); color: #fff; }
+
+/* ── Status chip ── */
+.ec-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ec-space-xs);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--ec-size-xs);
+  font-weight: var(--ec-font-semibold);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.ec-chip--success { background: rgba(63, 135, 63, 0.16); color: var(--ec-text-success); }
+.ec-chip--warning { background: rgba(247, 184, 75, 0.16); color: var(--ec-text-warning); }
+.ec-chip--danger { background: rgba(230, 86, 86, 0.16); color: var(--ec-text-danger); }
+.ec-chip--info { background: rgba(79, 128, 255, 0.16); color: var(--ec-text-info); }
+.ec-chip--neutral { background: rgba(128, 128, 128, 0.18); color: var(--ec-text-secondary); }
+
+/* ── Metric card ── */
+.ec-metric-card {
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: var(--ec-space-md);
+  font: inherit;
+  text-align: left;
+}
+
+button.ec-metric-card { cursor: pointer; }
+button.ec-metric-card:is(:hover, :focus-visible) { border-color: var(--ec-text-brand); }
+button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); outline-offset: 2px; }
+
+/* Spans, because the card can be a button. */
+.ec-metric-card :is(.ec-metric-value, .ec-metric-caption) { display: block; }
+
+.ec-metric-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ec-space-sm);
+  min-height: 20px; /* the same with and without an icon */
+}
+
+.ec-metric-card__icon { color: var(--ec-text-secondary); }
+
+.ec-metric-label {
+  font-size: var(--ec-size-xs);
+  font-weight: var(--ec-font-semibold);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ec-text-secondary);
+}
+
+.ec-metric-value {
+  font-family: var(--ec-font-heading);
+  font-size: var(--ec-size-2xl);
+  font-variant-numeric: lining-nums;
+  font-weight: var(--ec-font-semibold);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  color: var(--ec-text);
+}
+
+.ec-metric-value--success { color: var(--ec-text-success); }
+.ec-metric-value--warning { color: var(--ec-text-warning); }
+.ec-metric-value--danger { color: var(--ec-text-danger); }
+.ec-metric-value--info { color: var(--ec-text-info); }
+
+.ec-metric-caption {
+  font-size: var(--ec-size-xs);
+  color: var(--ec-text-secondary);
+}
+
+/* ── Fields ── */
+.ec-field-icon { color: var(--ec-text-secondary); }
+
+.ec-date-field__popup { background: var(--ec-surface); }
+.ec-date-field__popup :is(.q-date, .q-time) { background: transparent; }
+
+.ec-date-field__pickers {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ec-date-field__done {
+  padding: 0 var(--ec-space-sm) var(--ec-space-sm);
+  text-align: right;
+}

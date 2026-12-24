@@ -13,4 +13,5 @@ body.body--light :is(.bg-primary, .bg-dark, .bg-black, .q-tooltip, .q-notificati
   --ec-text-success: #43C36B;
   --ec-text-warning: #F7B84B;
   --ec-text-danger: #E65656;
+  --ec-text-info: #8FB0FF;
 }

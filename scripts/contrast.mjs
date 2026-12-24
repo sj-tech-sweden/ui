@@ -23,7 +23,7 @@ for (const name of ['dark', 'light']) {
     ['text', theme.text.$value, 'surface', theme.surface.$value, 4.5],
     ['secondary text', theme['text-secondary'].$value, 'surface', theme.surface.$value, 4.5],
     ['drawer text', theme['drawer-text'].$value, 'drawer', theme['drawer-bg'].$value, 4.5],
-    ...['brand', 'success', 'warning', 'danger'].flatMap((kind) => {
+    ...['brand', 'success', 'warning', 'danger', 'info'].flatMap((kind) => {
       const text = theme[`text-${kind}`].$value
       // Bright red on the dark surface is just under 4.5; it is used for short texts and icons.
       const least = name === 'light' ? 4.5 : 4.4
@@ -32,8 +32,8 @@ for (const name of ['dark', 'light']) {
     ['brand green', t.color.brand.green.$value, 'surface', theme.surface.$value, 3],
     ['danger', t.color.semantic.danger.$value, 'surface', theme.surface.$value, 3],
   ]
-  for (const kind of ['success', 'warning', 'danger']) {
-    const back = tint(t.color.semantic[kind].$value, theme.surface.$value, 0.16)
+  for (const [kind, token] of [...['success', 'warning', 'danger'].map((name) => [name, t.color.semantic[name]]), ['info', t.color.profile['primary-blue']]]) {
+    const back = tint(token.$value, theme.surface.$value, 0.16)
     pairs.push([`${kind} text`, theme[`text-${kind}`].$value, 'chip', back, name === 'light' ? 4.5 : 3])
   }
   for (const [what, front, where, back, least] of pairs) {

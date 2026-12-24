@@ -10,8 +10,8 @@
   calls an API or holds translations.
 - `tokens/tokens.json` is the source. Never edit `css/tokens.css`, `css/quasar.css`, `css/tailwind.css`, `brand.json` or
   `tokens/tokens.penpot.json` by hand: run `npm run build`.
-- Import Quasar parts in every component (`import { QBtn } from 'quasar'`), and give each component a test in `tests/`
-  and a row in the README.
+- Import Quasar parts in every component (`import { QBtn } from 'quasar'`), and give each component a test in `tests/`,
+  a place in `demo/DemoPage.vue` and a row in the README.
 - Run `npm run check` before a change is done.
 - Three apps depend on the names. Removing or renaming one is a breaking change (`!` in the commit).
 - Nothing may load from the internet: the apps run offline and on closed networks.

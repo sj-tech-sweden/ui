@@ -16,7 +16,7 @@ const group = (name, prefix, format = (x) => x) =>
   Object.keys(t[name]).filter((key) => !key.startsWith('$')).map((key) => `  --ec-${prefix}-${key}: ${format(v(name, key))};`)
 
 // Text in a brand or status colour. The light theme needs darker ones to be readable.
-const statusText = (name) => ['brand', 'success', 'warning', 'danger']
+const statusText = (name) => ['brand', 'success', 'warning', 'danger', 'info']
   .map((kind) => `  --ec-text-${kind}: ${v(`theme.${name}`, `text-${kind}`)};`).join('\n')
 
 const theme = (name) => `  --ec-bg: ${v(`theme.${name}`, 'background')};

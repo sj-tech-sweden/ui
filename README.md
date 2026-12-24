@@ -56,6 +56,22 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcThemeOptions` | The same choice as items for an existing menu | `v-model`, `labels` | |
 | `EcAuthPage` | Card in the middle of the page: login, setup, invitations | `title`, `subtitle`, `logo`, `logoAlt`, `image` | default (form), `subtitle` |
 | `EcPageHeader` | Page title with buttons | `title`, `subtitle`, `backLabel`, `backTo` | default (buttons), `before`, `title` · `back` |
+| `EcEmptyState` | A list or page with nothing in it | `icon`, `title`, `text`, `dense` | default (button) |
+| `EcBanner` | Error, warning, success or information in the page | `tone`, `text`, `noIcon` | default (text), `action` |
+| `EcStatusChip` | The state of one thing | `label`, `tone`, `icon` | default (label) |
+| `EcMetricCard` | One number with its name | `label`, `value`, `caption`, `icon`, `tone`, `clickable` | default · `click` |
+| `EcAsyncBtn` | A `q-btn` that ignores more presses until `action` is done | `action`, `loading` | default |
+| `EcNumberField` | A number field that takes a sum, such as 120+30 | `v-model`, `labels`, `min`, `max`, `integer`, `decimals`, `units`, `nullable`, `live`, `hint` | `append` · `commit` |
+| `EcDateField` | A date, or a date and time, typed or picked | `v-model`, `labels`, `time`, `options` | |
+
+`tone` is `success`, `warning`, `danger`, `info` or `neutral` (a banner has no `neutral`). `EcAsyncBtn`,
+`EcNumberField` and `EcDateField` pass all other props on to the Quasar component. The comments in each
+file say what `labels` holds.
+
+For cards, add the class `ec-card` to a `q-card`, `ec-card--inset` for a card inside another card, and
+`ec-card-title` to its title.
+
+Run `npm run demo` to see every component, and change the theme at the top.
 
 The components only show things. The app gives them translated text, and saves the theme and applies it.
 Text props with a label are needed for screen readers. HyperDeck Tools has no Vue, so it follows the
@@ -64,7 +80,7 @@ same look in its own markup.
 ## Light and dark
 
 All apps share one light and one dark theme. For text in a brand or status colour, use
-`--ec-text-brand`, `--ec-text-success`, `--ec-text-warning` and `--ec-text-danger`: they are darker in
+`--ec-text-brand`, `--ec-text-success`, `--ec-text-warning`, `--ec-text-danger` and `--ec-text-info`: they are darker in
 the light theme. `--ec-primary`, `--ec-warning` and `--ec-danger` are for surfaces such as buttons and
 banners, and are the same in both.
 

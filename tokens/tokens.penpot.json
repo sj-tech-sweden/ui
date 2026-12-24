@@ -200,6 +200,10 @@
           "$type": "color",
           "$value": "#E65656"
         },
+        "text-info": {
+          "$type": "color",
+          "$value": "#8FB0FF"
+        },
         "border": {
           "$type": "color",
           "$value": "#243138"
@@ -245,6 +249,10 @@
         "text-danger": {
           "$type": "color",
           "$value": "#B02C2C"
+        },
+        "text-info": {
+          "$type": "color",
+          "$value": "#2F55C4"
         },
         "border": {
           "$type": "color",
