@@ -199,6 +199,10 @@
         "text-danger": {
           "$type": "color",
           "$value": "#E65656"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#243138"
         }
       },
       "light": {
@@ -241,6 +245,10 @@
         "text-danger": {
           "$type": "color",
           "$value": "#B02C2C"
+        },
+        "border": {
+          "$type": "color",
+          "$value": "#DCE6DF"
         }
       }
     }

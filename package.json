@@ -13,7 +13,8 @@
     "brand.json",
     "css",
     "fonts",
-    "tokens"
+    "tokens",
+    "vue"
   ],
   "exports": {
     "./brand.json": "./brand.json",
@@ -21,18 +22,41 @@
     "./fonts.css": "./css/fonts.css",
     "./icons.css": "./css/icons.css",
     "./quasar.css": "./css/quasar.css",
+    "./components.css": "./css/components.css",
     "./tailwind.css": "./css/tailwind.css",
     "./tokens.json": "./tokens/tokens.json",
-    "./assets/*": "./assets/*"
+    "./assets/*": "./assets/*",
+    "./vue/*": "./vue/*"
   },
   "sideEffects": [
     "**/*.css"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
-    "check": "node scripts/build.mjs --check && node scripts/contrast.mjs"
+    "check": "node scripts/build.mjs --check && node scripts/contrast.mjs && npm test",
+    "test": "vitest run"
+  },
+  "peerDependencies": {
+    "quasar": "^2.0.0",
+    "vue": "^3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "quasar": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    }
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vue/test-utils": "^2.6.0",
+    "jsdom": "^31.3.0",
+    "quasar": "^2.37.0",
+    "vitest": "^5.1.2",
+    "vue": "^3.5.48"
   }
 }

@@ -2,8 +2,8 @@
 
 The shared look of [Stockwire Rental](https://github.com/sj-tech-sweden/stockwire-rental),
 [Stagewire](https://github.com/sj-tech-sweden/stagewire) and
-[HyperDeck Tools](https://github.com/sj-tech-sweden/hyperdeck-tools): colours, fonts, spacing, icons
-and logos.
+[HyperDeck Tools](https://github.com/sj-tech-sweden/hyperdeck-tools): colours, fonts, spacing, icons,
+logos and shared Vue components.
 
 ```bash
 npm install @sj-tech-sweden/ui
@@ -18,6 +18,8 @@ npm install @sj-tech-sweden/ui
 | `@sj-tech-sweden/ui/icons.css` | Material icons as CSS classes, for pages without an icon font |
 | `@sj-tech-sweden/ui/brand.json` | The `framework.config.brand` colours for Quasar |
 | `@sj-tech-sweden/ui/quasar.css` | Readable brand and status text for Quasar's light mode |
+| `@sj-tech-sweden/ui/components.css` | The look of the shared Vue components |
+| `@sj-tech-sweden/ui/vue/*` | Shared Vue components for Quasar, see below |
 | `@sj-tech-sweden/ui/tailwind.css` | A Tailwind 4 theme with the same colours, dark or light (`data-theme="light"` on `<html>`) |
 | `@sj-tech-sweden/ui/tokens.json` | The source values in W3C Design Tokens format |
 | `@sj-tech-sweden/ui/assets/*` | Logo, logo mark and cable motif as SVG |
@@ -27,7 +29,7 @@ npm install @sj-tech-sweden/ui
 **Quasar** (`quasar.config.js`): put the shared CSS before the app's own.
 
 ```js
-css: ['~@sj-tech-sweden/ui/fonts.css', '~@sj-tech-sweden/ui/tokens.css', '~@sj-tech-sweden/ui/quasar.css', 'app.css'],
+css: ['~@sj-tech-sweden/ui/fonts.css', '~@sj-tech-sweden/ui/tokens.css', '~@sj-tech-sweden/ui/quasar.css', '~@sj-tech-sweden/ui/components.css', 'app.css'],
 framework: { config: { brand: require('@sj-tech-sweden/ui/brand.json') } },
 ```
 
@@ -38,6 +40,26 @@ framework: { config: { brand: require('@sj-tech-sweden/ui/brand.json') } },
 @import "@sj-tech-sweden/ui/tailwind.css";
 @import "@sj-tech-sweden/ui/icons.css" layer(components);
 ```
+
+## Vue components
+
+For Vue 3 with Quasar 2. Import each one by its file:
+
+```js
+import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
+```
+
+| Component | What it is | Props | Slots and events |
+| --- | --- | --- | --- |
+| `EcHeader` | The bar at the top of the app, in the surface colour | `title`, `logo`, `menuLabel` | default (buttons), `title`, `below` · `menu` |
+| `EcThemeSwitch` | Header button for light, dark or auto | `v-model`, `label`, `labels` | |
+| `EcThemeOptions` | The same choice as items for an existing menu | `v-model`, `labels` | |
+| `EcAuthPage` | Card in the middle of the page: login, setup, invitations | `title`, `subtitle`, `logo`, `logoAlt`, `image` | default (form), `subtitle` |
+| `EcPageHeader` | Page title with buttons | `title`, `subtitle`, `backLabel`, `backTo` | default (buttons), `before`, `title` · `back` |
+
+The components only show things. The app gives them translated text, and saves the theme and applies it.
+Text props with a label are needed for screen readers. HyperDeck Tools has no Vue, so it follows the
+same look in its own markup.
 
 ## Light and dark
 
@@ -51,7 +73,8 @@ banners, and are the same in both.
 1. Edit `tokens/tokens.json`. It is the only place where values are set by hand. The Tailwind shades
    that have no token are in `scripts/build.mjs`.
 2. Run `npm run build` and commit the files it writes.
-3. Run `npm run check`. It also checks that text can be read on both themes. CI runs it too.
+3. Run `npm ci` and `npm run check`. It also checks that text can be read on both themes, and tests the
+   components. CI runs it too.
 
 For Penpot, see [docs/penpot/IMPORT_GUIDE.md](docs/penpot/IMPORT_GUIDE.md).
 

@@ -1,0 +1,135 @@
+/* The look of the shared Vue components in vue/. Load it after tokens.css and quasar.css. */
+
+/* ── App header ── */
+.q-header.ec-header {
+  padding-top: env(safe-area-inset-top);
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  border-bottom: 1px solid var(--ec-border);
+}
+
+/* The brand green is too dark for text and icons on the dark header. */
+body.body--dark .ec-header :is(.text-primary, .text-positive) { color: var(--ec-text-brand) !important; }
+
+.ec-header__title {
+  display: flex;
+  align-items: center;
+  gap: var(--ec-space-sm);
+  font-family: var(--ec-font-heading);
+  font-size: var(--ec-size-lg);
+  font-weight: var(--ec-font-semibold);
+}
+
+.ec-header__logo {
+  width: auto;
+  height: 32px;
+  max-width: 120px;
+  object-fit: contain;
+}
+
+.ec-header__actions {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--ec-space-xs);
+}
+
+/* ── Login card, also for setup, invitations and passwords ── */
+.ec-auth-page {
+  padding: var(--ec-space-md);
+  background: var(--ec-bg);
+}
+
+.ec-auth-page--image {
+  background: linear-gradient(rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0.55)), var(--ec-auth-image) center / cover no-repeat fixed;
+}
+
+.q-card.ec-auth-card {
+  width: 400px;
+  max-width: 100%;
+  padding: var(--ec-space-lg);
+  background: var(--ec-surface);
+  color: var(--ec-text);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  box-shadow: var(--ec-shadow-elevated);
+}
+
+.ec-auth-card__head {
+  margin-bottom: var(--ec-space-lg);
+  text-align: center;
+}
+
+.ec-auth-card__logo {
+  display: block;
+  max-width: 200px;
+  height: 64px;
+  margin: 0 auto var(--ec-space-sm);
+  object-fit: contain;
+}
+
+.ec-auth-card__subtitle {
+  margin-top: var(--ec-space-xs);
+  font-size: var(--ec-size-sm);
+  color: var(--ec-text-secondary);
+}
+
+/* ── Page header ── */
+.ec-page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ec-space-sm);
+  margin-bottom: var(--ec-space-md);
+}
+
+/* The title keeps its own width, so on a phone the buttons go below it. */
+.ec-page-header__text {
+  flex: 1 0 auto;
+  max-width: 100%;
+}
+
+/* With a back button or an icon in front, a long title wraps beside it. */
+.ec-page-header--lead .ec-page-header__text {
+  flex: 1 1 0;
+  min-width: 120px;
+}
+
+.ec-page-header__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ec-space-sm);
+}
+
+/* Does not count in the width of the block, so a long subtitle does not push the buttons down. */
+.ec-page-header__subtitle {
+  width: 0;
+  min-width: 100%;
+  margin-top: 2px;
+  font-size: var(--ec-size-sm);
+  color: var(--ec-text-secondary);
+}
+
+.ec-page-header__actions:empty { display: none; }
+
+.ec-page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ec-space-sm);
+  max-width: 100%;
+}
+
+/* Works on any element, so it can also be used on its own. */
+.ec-page-title {
+  margin: 0;
+  font-family: var(--ec-font-heading);
+  font-size: var(--ec-size-2xl);
+  font-variant-numeric: lining-nums; /* Raleway's own digits are uneven in height */
+  font-weight: var(--ec-font-semibold);
+  line-height: 1.2;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  color: var(--ec-text);
+}
