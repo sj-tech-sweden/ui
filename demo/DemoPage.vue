@@ -318,6 +318,13 @@
               label="Ask before deleting"
               @click="ask"
             />
+            <q-btn
+              flat
+              color="primary"
+              label="Ask for a number"
+              @click="prompt"
+            />
+            <span v-if="found !== null">Found {{ found }}</span>
           </div>
           <ec-dialog
             v-model="dialog"
@@ -439,6 +446,7 @@ import EcMetricCard from '../vue/EcMetricCard.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
 import EcPageHeader from '../vue/EcPageHeader.vue'
 import EcPasswordField from '../vue/EcPasswordField.vue'
+import EcPromptDialog from '../vue/EcPromptDialog.vue'
 import EcScan from '../vue/EcScan.vue'
 import EcScanDialog from '../vue/EcScanDialog.vue'
 import EcSelect from '../vue/EcSelect.vue'
@@ -517,6 +525,14 @@ function ask() {
     componentProps: { title: 'Delete the job?', message: 'J-0001, Summer gala\nThis cannot be undone.', okLabel: 'Delete', cancelLabel: 'Cancel', danger: true, action: save },
   })
 }
+
+function prompt() {
+  $q.dialog({
+    component: EcPromptDialog,
+    componentProps: { title: 'How many were found?', message: 'There should be 12.', label: 'Number found', type: 'number', field: { labels: numberLabels, min: 0, max: 12, integer: true }, okLabel: 'Save', cancelLabel: 'Cancel' },
+  }).onOk((answer) => { found.value = answer })
+}
+const found = ref(null)
 
 const saved = ref(0)
 async function save() {

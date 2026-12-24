@@ -9,7 +9,7 @@
       :icon="name"
       :disable="!on"
       :aria-label="labels[name]"
-      :data-testid="testPrefix ? `${testPrefix}-${name}` : undefined"
+      :data-testid="testPrefix ? `${testPrefix}-${name === 'history' ? 'open' : name}` : undefined"
       @click="emit(name)"
     >
       <q-tooltip>{{ tip || labels[name] }}</q-tooltip>

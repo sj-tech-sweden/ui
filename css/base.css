@@ -20,6 +20,9 @@ h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-
 /* Labels are written as they should be read. */
 .q-btn, .q-tab { text-transform: none; }
 
+/* The brand green is too dark for text and icons on a dark surface. */
+body.body--dark :is(.text-primary, .text-positive) { color: var(--ec-text-brand) !important; }
+
 .ec-text-success { color: var(--ec-text-success) !important; }
 .ec-text-warning { color: var(--ec-text-warning) !important; }
 .ec-text-danger { color: var(--ec-text-danger) !important; }
@@ -39,6 +42,8 @@ h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-
   background: var(--ec-surface);
   color: var(--ec-text);
 }
+
+.q-chip { background: rgba(128, 128, 128, 0.22); color: var(--ec-text); }
 
 .q-tab-panels { background: transparent; color: inherit; }
 

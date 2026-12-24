@@ -415,6 +415,16 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   overflow-y: auto;
 }
 
+.q-dialog__inner--minimized > .ec-dialog--fill { height: 100%; }
+
+.ec-dialog--fill .ec-dialog__body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.ec-dialog__message + .ec-dialog__field { margin-top: var(--ec-space-md); }
+
 .ec-dialog__message { white-space: pre-line; }
 
 .ec-dialog__actions {
