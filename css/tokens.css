@@ -68,6 +68,7 @@ body.body--dark {
   --ec-text-success: #43C36B;
   --ec-text-warning: #F7B84B;
   --ec-text-danger: #E65656;
+  --ec-text-info: #8FB0FF;
 }
 
 /* Light theme */
@@ -86,4 +87,5 @@ body.body--light {
   --ec-text-success: #29713A;
   --ec-text-warning: #805000;
   --ec-text-danger: #B02C2C;
+  --ec-text-info: #2F55C4;
 }
