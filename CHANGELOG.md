@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/sj-tech-sweden/ui/compare/v0.5.0...v0.6.0) (2026-12-24)
+
+
+### Features
+
+* add the base look, side menu, table, scanner and small fields ([#15](https://github.com/sj-tech-sweden/ui/issues/15)) ([45070e6](https://github.com/sj-tech-sweden/ui/commit/45070e6916955a05c56e4472cfd28320b382c8a6))
+
 ## [0.5.0](https://github.com/sj-tech-sweden/ui/compare/v0.4.1...v0.5.0) (2026-12-24)
 
 
