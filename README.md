@@ -63,9 +63,13 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcAsyncBtn` | A `q-btn` that ignores more presses until `action` is done | `action`, `loading` | default |
 | `EcNumberField` | A number field that takes a sum, such as 120+30 | `v-model`, `labels`, `min`, `max`, `integer`, `decimals`, `units`, `nullable`, `live`, `hint` | `append` · `commit` |
 | `EcDateField` | A date, or a date and time, typed or picked | `v-model`, `labels`, `time`, `options` | |
+| `EcColorField` | A colour, typed or picked | `v-model`, `labels`, `presets` | |
+| `EcColorPicker` | Ready-made colours and a free choice, for a menu or a dialog | `v-model`, `presets`, `clearLabel` | |
+| `EcDialog` | A dialog with a title, content that scrolls and buttons that stay in view | `v-model`, `title`, `subtitle`, `icon`, `closeLabel`, `size`, `form` | default (content), `title`, `actions` · `submit` |
+| `EcConfirmDialog` | A question before something is done, opened with `$q.dialog` | `title`, `message`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok`, `cancel` |
 
 `tone` is `success`, `warning`, `danger`, `info` or `neutral` (a banner has no `neutral`). `EcAsyncBtn`,
-`EcNumberField` and `EcDateField` pass all other props on to the Quasar component. The comments in each
+`EcDialog` and the fields pass all other props on to the Quasar component. The comments in each
 file say what `labels` holds.
 
 For cards, add the class `ec-card` to a `q-card`, `ec-card--inset` for a card inside another card, and

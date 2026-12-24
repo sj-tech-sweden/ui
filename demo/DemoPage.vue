@@ -156,6 +156,76 @@
           </div>
         </demo-section>
 
+        <demo-section title="EcDialog, EcConfirmDialog">
+          <div class="demo-line">
+            <q-btn
+              v-for="size in ['sm', 'md', 'lg']"
+              :key="size"
+              flat
+              color="primary"
+              :label="`Dialog ${size}`"
+              @click="dialogSize = size; dialog = true"
+            />
+            <q-btn
+              flat
+              color="negative"
+              label="Ask before deleting"
+              @click="ask"
+            />
+          </div>
+          <ec-dialog
+            v-model="dialog"
+            form
+            :size="dialogSize"
+            icon="work"
+            title="Edit job"
+            subtitle="J-0001, Summer gala"
+            close-label="Close"
+            @submit="dialog = false"
+          >
+            <div class="demo-stack">
+              <q-input
+                v-for="part in ['Title', 'Customer', 'Venue', 'Contact', 'Phone', 'Reference', 'Notes', 'Driver', 'Vehicle', 'Loading dock', 'Door code']"
+                :key="part"
+                dense
+                outlined
+                :label="part"
+                :model-value="part"
+              />
+            </div>
+            <template #actions>
+              <q-btn
+                v-close-popup
+                flat
+                label="Cancel"
+              />
+              <q-btn
+                unelevated
+                type="submit"
+                color="primary"
+                label="Save"
+              />
+            </template>
+          </ec-dialog>
+        </demo-section>
+
+        <demo-section title="EcColorField, EcColorPicker">
+          <div class="demo-grid">
+            <ec-color-field
+              v-model="color"
+              label="Colour"
+              clearable
+              :presets="presets"
+              :labels="{ pick: 'Pick a colour', invalid: 'Not a colour' }"
+            />
+            <ec-color-picker
+              v-model="color"
+              :presets="presets"
+              clear-label="No colour"
+            />
+          </div>
+        </demo-section>
+
         <demo-section title="EcAsyncBtn">
           <div class="demo-line">
             <ec-async-btn
@@ -204,12 +274,16 @@
 <script setup>
 // Shows every shared component with made-up content. It is not part of the npm package.
 import { ref, watch } from 'vue'
-import { QBtn, QCard, QInput, QLayout, QPage, QPageContainer, useQuasar } from 'quasar'
+import { ClosePopup as vClosePopup, QBtn, QCard, QInput, QLayout, QPage, QPageContainer, useQuasar } from 'quasar'
 import logo from '../assets/logo-mark.svg'
 import EcAsyncBtn from '../vue/EcAsyncBtn.vue'
 import EcAuthPage from '../vue/EcAuthPage.vue'
 import EcBanner from '../vue/EcBanner.vue'
+import EcColorField from '../vue/EcColorField.vue'
+import EcColorPicker from '../vue/EcColorPicker.vue'
+import EcConfirmDialog from '../vue/EcConfirmDialog.vue'
 import EcDateField from '../vue/EcDateField.vue'
+import EcDialog from '../vue/EcDialog.vue'
 import EcEmptyState from '../vue/EcEmptyState.vue'
 import EcHeader from '../vue/EcHeader.vue'
 import EcMetricCard from '../vue/EcMetricCard.vue'
@@ -232,6 +306,18 @@ const day = ref('2026-12-24')
 const moment = ref('2026-12-24T18:30')
 const numberLabels = { help: 'You can type a sum here', invalid: 'Not a number', range: ({ min }) => `At least ${min}` }
 const dateLabels = { pick: 'Open the calendar', invalid: 'Not a date', done: 'OK' }
+
+const color = ref('#3f873f')
+const presets = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa']
+
+const dialog = ref(false)
+const dialogSize = ref('md')
+function ask() {
+  $q.dialog({
+    component: EcConfirmDialog,
+    componentProps: { title: 'Delete the job?', message: 'J-0001, Summer gala\nThis cannot be undone.', okLabel: 'Delete', cancelLabel: 'Cancel', danger: true, action: save },
+  })
+}
 
 const saved = ref(0)
 async function save() {
