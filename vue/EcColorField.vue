@@ -8,6 +8,7 @@
     spellcheck="false"
     maxlength="7"
     v-bind="$attrs"
+    :clearable="clearable"
     :disable="disable"
     :error="wrong || error"
     :error-message="wrong ? labels.invalid : errorMessage"
@@ -44,7 +45,8 @@
 
 <script setup>
 // A colour that is typed (#rgb or #rrggbb) or picked. The value is '#rrggbb' in lowercase, or null when it is
-// empty. All other q-input props pass through.
+// emptied. Only a `clearable` field can be emptied: another one gets its colour back when it is left.
+// All other q-input props pass through.
 import { ref, watch } from 'vue'
 import { QBtn, QInput, QPopupProxy } from 'quasar'
 import EcColorPicker from './EcColorPicker.vue'
@@ -56,6 +58,7 @@ const props = defineProps({
   // { pick, invalid }: the button that opens the picker, and "Not a colour"
   labels: { type: Object, required: true },
   presets: { type: Array, default: () => [] },
+  clearable: Boolean,
   disable: Boolean,
   // A problem that the app found
   error: Boolean,
@@ -81,10 +84,11 @@ function type(typed) {
   wrong.value = false
   // Three digits can be the start of six, so they wait until the field is left.
   const hex = toHex(text.value)
-  if (!text.value.trim()) send(null)
+  if (!text.value.trim()) props.clearable && send(null)
   else if (hex && text.value.trim().replace('#', '').length === 6) send(hex)
 }
 function check() {
+  if (!text.value.trim() && !props.clearable) text.value = props.modelValue ?? ''
   const hex = toHex(text.value)
   wrong.value = Boolean(text.value.trim()) && !hex
   if (hex) pick(hex)
