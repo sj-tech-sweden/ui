@@ -21,6 +21,7 @@ const statusText = (name) => ['brand', 'success', 'warning', 'danger']
 
 const theme = (name) => `  --ec-bg: ${v(`theme.${name}`, 'background')};
   --ec-surface: ${v(`theme.${name}`, 'surface')};
+  --ec-border: ${v(`theme.${name}`, 'border')};
   --ec-drawer-bg: ${v(`theme.${name}`, 'drawer-bg')};
   --ec-drawer-text: ${v(`theme.${name}`, 'drawer-text')};
   --ec-text: ${v(`theme.${name}`, 'text')};
