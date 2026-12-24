@@ -1,3 +1,4 @@
+import { nextTick } from 'vue'
 import { expect, it, vi } from 'vitest'
 import EcDateField from '../vue/EcDateField.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
@@ -53,13 +54,52 @@ it('EcNumberField clears only when it may be empty', async () => {
 })
 
 it('EcNumberField with live sends plain numbers while typing, and leaves the text alone', async () => {
-  const { type, input, value, sent } = number(2, { live: true, max: 20 })
+  const { type, input, value } = number(2, { live: true, max: 20 })
   for (const text of ['1', '1.', '1.0', '1.05']) await type(text)
   expect([value.value, input.element.value]).toEqual([1.05, '1.05'])
-  const before = sent.length
+})
+
+it('EcNumberField with live leaves no half number behind when the text is wrong or a sum', async () => {
+  const { type, leave, value, page } = number(2, { live: true, max: 20 })
+  await type('5')
   await type('50')
-  await type('4+5')
-  expect(sent).toHaveLength(before)
+  expect(value.value).toBe(2)
+  await leave()
+  expect(page.text()).toContain('Between -Infinity and 20')
+  for (const text of ['1', '12', '12+']) await type(text)
+  expect(value.value).toBe(2)
+  await type('12+5')
+  await leave()
+  expect(value.value).toBe(17)
+})
+
+it('EcNumberField goes up and down with the arrow keys', async () => {
+  const { input, leave, sent } = number(1.8, { step: 0.1, max: 2 })
+  const press = (key) => input.trigger('keydown', { key })
+  for (let i = 0; i < 4; i++) await press('ArrowUp')
+  expect(input.element.value).toBe('2')
+  await press('ArrowDown')
+  await leave()
+  expect(sent).toEqual([1.9])
+  const locked = number(5, { readonly: true, live: true })
+  await locked.input.trigger('keydown', { key: 'ArrowUp' })
+  expect(locked.sent).toEqual([])
+})
+
+it('EcNumberField shows a value that comes from elsewhere, and drops what was typed for the old one', async () => {
+  const { type, leave, value, input, sent } = number(5)
+  await type('12')
+  value.value = 7
+  await nextTick()
+  expect(input.element.value).toBe('7')
+  await leave()
+  expect(sent).toEqual([])
+})
+
+it('EcNumberField can look like a table cell', () => {
+  const { page } = number(5, { borderless: true })
+  expect(page.find('.q-field--borderless').exists()).toBe(true)
+  expect(page.find('.q-field--outlined').exists()).toBe(false)
 })
 
 it('EcNumberField passes other props on, and shows a problem from the app', () => {
