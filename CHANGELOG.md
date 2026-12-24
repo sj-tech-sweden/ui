@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/sj-tech-sweden/ui/compare/v0.4.0...v0.4.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **vue:** keep the colour of a field that can't be empty ([#11](https://github.com/sj-tech-sweden/ui/issues/11)) ([46d577d](https://github.com/sj-tech-sweden/ui/commit/46d577da4b8ee72404db8353056fe6c898b1fe7e))
+
 ## [0.4.0](https://github.com/sj-tech-sweden/ui/compare/v0.3.0...v0.4.0) (2026-12-24)
 
 
