@@ -22,7 +22,7 @@ npm install @sj-tech-sweden/ui
 | `@sj-tech-sweden/ui/components.css` | The look of the shared Vue components |
 | `@sj-tech-sweden/ui/vue/*` | Shared Vue components for Quasar, see below |
 | `@sj-tech-sweden/ui/tailwind.css` | A Tailwind 4 theme with the same colours, dark or light (`data-theme="light"` on `<html>`) |
-| `@sj-tech-sweden/ui/controls.css` | Buttons, tabs, fields and messages for Tailwind pages without Vue: `ec-btn`, `ec-tab`, `ec-input`, `ec-toast` |
+| `@sj-tech-sweden/ui/controls.css` | Buttons, tabs, fields and messages for Tailwind pages without Vue: `ec-btn` (`--primary`, `--danger`, `--soft`, `--flat`, `--sm`), `ec-tab`, `ec-input`, `ec-toast` |
 | `@sj-tech-sweden/ui/tokens.json` | The source values in W3C Design Tokens format |
 | `@sj-tech-sweden/ui/assets/*` | Logo, logo mark and cable motif as SVG |
 

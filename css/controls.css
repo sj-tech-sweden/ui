@@ -1,7 +1,8 @@
 /* Buttons, tabs, fields and messages for pages without Quasar. They use the colours of tailwind.css, so
    load that first. In Tailwind: @import "@sj-tech-sweden/ui/controls.css" layer(components); */
 
-/* ── Buttons ── A plain one for most things, --primary for the main action of a page or dialog. */
+/* ── Buttons ── A plain one for most things, --primary for the main action of a page or dialog,
+   --danger for one that removes or records something. */
 .ec-btn {
   display: inline-flex;
   align-items: center;
@@ -20,14 +21,29 @@
   transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 
-.ec-btn:hover { background: var(--color-slate-800); color: var(--color-slate-100); }
+.ec-btn:hover:not(:disabled) { background: var(--color-slate-800); color: var(--color-slate-100); }
 .ec-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .ec-btn--primary { border-color: transparent; background: var(--color-brand-600); color: #fff; }
 .ec-btn--primary:hover:not(:disabled) { background: var(--color-brand-500); color: #fff; }
 
-.ec-btn--danger { border-color: var(--color-red-500); color: var(--color-red-300); }
-.ec-btn--danger:hover:not(:disabled) { background: var(--color-red-600); color: #fff; }
+.ec-btn--danger { border-color: transparent; background: var(--color-red-600); color: #fff; }
+.ec-btn--danger:hover:not(:disabled) { background: var(--color-red-500); color: #fff; }
+
+/* Tinted, for the actions in a card or a list, where many solid ones would be too much. Green, or red with --danger. */
+.ec-btn--soft {
+  border-color: color-mix(in srgb, var(--color-brand-500) 30%, transparent);
+  background: color-mix(in srgb, var(--color-brand-600) 20%, transparent);
+  color: var(--color-brand-300);
+}
+.ec-btn--soft:hover:not(:disabled) { background: var(--color-brand-600); color: #fff; }
+
+.ec-btn--soft.ec-btn--danger {
+  border-color: color-mix(in srgb, var(--color-red-500) 30%, transparent);
+  background: color-mix(in srgb, var(--color-red-600) 20%, transparent);
+  color: var(--color-red-300);
+}
+.ec-btn--soft.ec-btn--danger:hover:not(:disabled) { background: var(--color-red-600); color: #fff; }
 
 /* Without a frame, for a row of buttons in a bar or for closing something. */
 .ec-btn--flat { min-width: 40px; min-height: 40px; padding: 0 10px; border-color: transparent; color: var(--color-slate-300); }
