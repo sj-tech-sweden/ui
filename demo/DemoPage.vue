@@ -29,6 +29,7 @@
       title="My app"
       :logo="logo"
       menu-label="Menu"
+      @menu="$q.screen.lt.md ? menu = !menu : mini = !mini"
     >
       <ec-theme-switch
         v-model="theme"
@@ -36,6 +37,22 @@
         :labels="{ light: 'Light', dark: 'Dark', auto: 'Follow device' }"
       />
     </ec-header>
+
+    <q-drawer
+      v-model="menu"
+      bordered
+      :mini="mini"
+      :width="260"
+    >
+      <ec-side-menu
+        v-model:expanded="expanded"
+        :items="pages"
+        :path="path"
+        :mini="mini"
+        title="Pages"
+        @navigate="path = $event.to"
+      />
+    </q-drawer>
 
     <q-page-container>
       <q-page class="demo-page">
@@ -50,6 +67,99 @@
             @click="login = true"
           />
         </ec-page-header>
+
+        <demo-section title="Quasar's own parts, with base.css">
+          <q-table
+            flat
+            dense
+            title="Table"
+            :rows="venues"
+            :columns="[{ name: 'label', label: 'Venue', field: 'label', align: 'left', sortable: true }, { name: 'caption', label: 'Place', field: 'caption', align: 'left' }]"
+            row-key="value"
+          />
+          <div class="demo-line q-mt-md">
+            <q-input
+              v-model="name"
+              dense
+              outlined
+              label="A field"
+              hint="With a hint"
+            />
+            <q-btn label="A menu">
+              <q-menu>
+                <q-list separator>
+                  <q-item clickable>
+                    <q-item-section>Copy</q-item-section>
+                  </q-item>
+                  <q-item clickable>
+                    <q-item-section>Delete</q-item-section>
+                  </q-item>
+                </q-list>
+              </q-menu>
+            </q-btn>
+            <div class="bg-amber-1 q-pa-sm">
+              A pale background
+            </div>
+          </div>
+        </demo-section>
+
+        <demo-section title="EcTable">
+          <ec-table
+            flat
+            :rows="gear"
+            :columns="gearColumns"
+            row-key="id"
+            selection="multiple"
+            :selected="[]"
+            :pagination="{ rowsPerPage: 0 }"
+            hide-bottom
+            storage-key="demo-gear"
+            :labels="{ columns: 'Columns', hint: 'Shown columns', reset: 'Start over', resize: (column) => `Width of ${column}` }"
+          />
+        </demo-section>
+
+        <demo-section title="EcScan">
+          <ec-scan
+            :labels="scanLabels"
+            :read-text="async () => ['SN 1234', 'Made in Sweden']"
+            @captured="scanned = $event"
+          />
+          <p v-if="scanned">
+            Got {{ scanned }}
+          </p>
+          <q-btn
+            class="q-mt-md"
+            label="Open EcScanDialog"
+            @click="scan = true"
+          />
+          <ec-scan-dialog
+            v-model="scan"
+            title="Scan the serial number"
+            :labels="scanLabels"
+            @captured="scanned = $event"
+          />
+        </demo-section>
+
+        <demo-section title="EcPasswordField, EcCopyField and EcUndoRedo">
+          <div class="demo-stack">
+            <ec-password-field
+              v-model="password"
+              label="Password"
+              autocomplete="off"
+              :labels="{ show: 'Show the password', hide: 'Hide the password' }"
+            />
+            <ec-copy-field
+              label="Link to share"
+              value="https://example.com/share/1"
+              :labels="{ copy: 'Copy the link', copied: 'Copied', failed: 'Copy it by hand' }"
+            />
+            <ec-undo-redo
+              can-undo
+              undo-tip="Undo: moved the stage"
+              :labels="{ undo: 'Undo', redo: 'Redo', history: 'History' }"
+            />
+          </div>
+        </demo-section>
 
         <demo-section title="EcMetricCard">
           <div class="demo-grid">
@@ -208,6 +318,13 @@
               label="Ask before deleting"
               @click="ask"
             />
+            <q-btn
+              flat
+              color="primary"
+              label="Ask for a number"
+              @click="prompt"
+            />
+            <span v-if="found !== null">Found {{ found }}</span>
           </div>
           <ec-dialog
             v-model="dialog"
@@ -310,7 +427,7 @@
 <script setup>
 // Shows every shared component with made-up content. It is not part of the npm package.
 import { ref, watch } from 'vue'
-import { ClosePopup as vClosePopup, QBtn, QCard, QInput, QLayout, QPage, QPageContainer, useQuasar } from 'quasar'
+import { ClosePopup as vClosePopup, QBtn, QCard, QDrawer, QInput, QItem, QItemSection, QLayout, QList, QMenu, QPage, QPageContainer, QTable, useQuasar } from 'quasar'
 import logo from '../assets/logo-mark.svg'
 import EcAsyncBtn from '../vue/EcAsyncBtn.vue'
 import EcAuthPage from '../vue/EcAuthPage.vue'
@@ -318,6 +435,7 @@ import EcBanner from '../vue/EcBanner.vue'
 import EcColorField from '../vue/EcColorField.vue'
 import EcColorPicker from '../vue/EcColorPicker.vue'
 import EcConfirmDialog from '../vue/EcConfirmDialog.vue'
+import EcCopyField from '../vue/EcCopyField.vue'
 import EcDateField from '../vue/EcDateField.vue'
 import EcDateRange from '../vue/EcDateRange.vue'
 import EcDialog from '../vue/EcDialog.vue'
@@ -327,9 +445,16 @@ import EcHeader from '../vue/EcHeader.vue'
 import EcMetricCard from '../vue/EcMetricCard.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
 import EcPageHeader from '../vue/EcPageHeader.vue'
+import EcPasswordField from '../vue/EcPasswordField.vue'
+import EcPromptDialog from '../vue/EcPromptDialog.vue'
+import EcScan from '../vue/EcScan.vue'
+import EcScanDialog from '../vue/EcScanDialog.vue'
 import EcSelect from '../vue/EcSelect.vue'
+import EcSideMenu from '../vue/EcSideMenu.vue'
 import EcStatusChip from '../vue/EcStatusChip.vue'
+import EcTable from '../vue/EcTable.vue'
 import EcThemeSwitch from '../vue/EcThemeSwitch.vue'
+import EcUndoRedo from '../vue/EcUndoRedo.vue'
 import { tones } from '../vue/tones.js'
 import DemoSection from './DemoSection.vue'
 
@@ -338,6 +463,34 @@ const theme = ref($q.dark.mode === 'auto' ? 'auto' : $q.dark.isActive ? 'dark' :
 watch(theme, (mode) => $q.dark.set(mode === 'auto' ? 'auto' : mode === 'dark'))
 
 const login = ref(false)
+const menu = ref(!$q.screen.lt.md)
+const mini = ref(false)
+const path = ref('/jobs/1')
+const expanded = ref({ stock: true })
+const pages = [
+  { to: '/', label: 'Home', icon: 'home', separator: true },
+  { to: '/jobs', label: 'Jobs', icon: 'event_note' },
+  { key: 'stock', label: 'Stock', icon: 'inventory_2', children: [
+    { to: '/products', label: 'Products', icon: 'category' },
+    { to: '/scan', label: 'Scan', icon: 'qr_code_scanner' },
+  ] },
+  { to: '/settings', label: 'Settings', icon: 'tune' },
+]
+const password = ref('secret')
+const scan = ref(false)
+const scanned = ref('')
+const scanLabels = {
+  type: 'Type', camera: 'Camera', nfc: 'NFC', text: 'Text', input: 'Code', hint: 'Type it, or use a scanner', apply: 'Use the code', close: 'Close',
+  aim: 'Point the camera at the code', aimText: 'Point the camera at the text', tap: 'Hold the tag to the device', again: 'Scan again', read: 'Read the text',
+  cameraFailed: 'The camera could not start.', nfcFailed: 'The tag could not be read.', nfcEmpty: 'The tag has no text.', textFailed: 'The text could not be read.', textNone: 'No text was found.',
+}
+const gear = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, name: `Speaker ${30 - i}`, place: 'Malmö', notes: '' }))
+const gearColumns = [
+  { name: 'id', label: 'No', field: 'id', align: 'left', sortable: true, required: true, grow: 0, width: 70 },
+  { name: 'name', label: 'Name', field: 'name', align: 'left', sortable: true, required: true, grow: 3, min: 150 },
+  { name: 'place', label: 'Place', field: 'place', align: 'left' },
+  { name: 'notes', label: 'Notes', field: 'notes', align: 'left', defaultVisible: false },
+]
 const name = ref('')
 const amount = ref(100)
 const length = ref(235)
@@ -373,6 +526,14 @@ function ask() {
   })
 }
 
+function prompt() {
+  $q.dialog({
+    component: EcPromptDialog,
+    componentProps: { title: 'How many were found?', message: 'There should be 12.', label: 'Number found', type: 'number', field: { labels: numberLabels, min: 0, max: 12, integer: true }, okLabel: 'Save', cancelLabel: 'Cancel' },
+  }).onOk((answer) => { found.value = answer })
+}
+const found = ref(null)
+
 const saved = ref(0)
 async function save() {
   await new Promise((done) => setTimeout(done, 1000))
@@ -381,7 +542,6 @@ async function save() {
 </script>
 
 <style>
-body { background: var(--ec-bg); color: var(--ec-text); }
 .demo-page { max-width: 1000px; margin: 0 auto; padding: var(--ec-space-md); }
 .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--ec-space-md); }
 .demo-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ec-space-sm); }

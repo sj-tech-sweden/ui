@@ -4,6 +4,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import EcConfirmDialog from '../vue/EcConfirmDialog.vue'
 import EcDialog from '../vue/EcDialog.vue'
+import EcPromptDialog from '../vue/EcPromptDialog.vue'
 
 const plugins = [[Quasar, { plugins: { Dialog } }]]
 const wait = (ms = 0) => new Promise((done) => setTimeout(done, ms))
@@ -84,4 +85,65 @@ it('EcConfirmDialog waits for its action, once, and stays open when it fails', a
   settle.resolve('done')
   await wait(20)
   expect(ok).toHaveBeenCalledWith('done')
+})
+
+it('EcConfirmDialog has one button when there is nothing to choose', async () => {
+  await ask({ cancelLabel: undefined, okLabel: 'OK' })
+  expect(document.querySelectorAll('.q-dialog button')).toHaveLength(1)
+})
+
+async function prompt(props) {
+  const ok = vi.fn()
+  page = mount({ render: () => h('div') }, { global: { plugins } })
+  Dialog.create({ component: EcPromptDialog, componentProps: { title: 'Question', okLabel: 'OK', cancelLabel: 'Cancel', ...props } }).onOk(ok)
+  await wait(20)
+  return ok
+}
+async function write(text) {
+  const input = find('input')
+  input.value = text
+  input.dispatchEvent(new Event('input', { bubbles: true }))
+  await nextTick()
+}
+async function press() {
+  find('input').dispatchEvent(new Event('change', { bubbles: true }))
+  button('OK').click()
+  await wait(400)
+}
+
+it('EcPromptDialog gives a text, and not an empty or a wrong one', async () => {
+  const ok = await prompt({ type: 'password', field: { labels: { show: 'Show', hide: 'Hide' } }, check: (text) => (text.length < 4 ? 'Too short' : '') })
+  expect(find('input').type).toBe('password')
+  expect(button('OK').disabled).toBe(true)
+  await write('  ')
+  expect(button('OK').disabled).toBe(true)
+  await write('abc')
+  expect(button('OK').disabled).toBe(true)
+  await write('abcd')
+  await press()
+  expect(ok).toHaveBeenCalledWith('abcd')
+})
+
+it('EcPromptDialog gives a number, also from a sum, and never one that was refused', async () => {
+  const labels = { invalid: 'Not a number', range: () => 'Between 0 and 12' }
+  const ok = await prompt({ type: 'number', initial: 5, field: { labels, min: 0, max: 12 } })
+  await write('700')
+  await press()
+  expect(ok).not.toHaveBeenCalled()
+  expect(find('form').textContent).toContain('Between 0 and 12')
+  await write('4+6')
+  await press()
+  expect(ok).toHaveBeenCalledWith(10)
+})
+
+it('EcPromptDialog gives what was chosen, and waits for its action', async () => {
+  const action = vi.fn(async () => {})
+  const ok = await prompt({ options: [{ label: 'One', value: 1 }, { label: 'Two', value: 2 }], action })
+  expect(button('OK').disabled).toBe(true)
+  document.querySelectorAll('.q-radio')[1].click()
+  await nextTick()
+  button('OK').click()
+  await wait(400)
+  expect(action).toHaveBeenCalledWith(2)
+  expect(ok).toHaveBeenCalledWith(2)
 })

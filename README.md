@@ -18,9 +18,11 @@ npm install @sj-tech-sweden/ui
 | `@sj-tech-sweden/ui/icons.css` | Material icons as CSS classes, for pages without an icon font |
 | `@sj-tech-sweden/ui/brand.json` | The `framework.config.brand` colours for Quasar |
 | `@sj-tech-sweden/ui/quasar.css` | Readable brand and status text for Quasar's light mode |
+| `@sj-tech-sweden/ui/base.css` | The look of Quasar's own parts: page, text, cards, side menu, tables, menus and fields |
 | `@sj-tech-sweden/ui/components.css` | The look of the shared Vue components |
 | `@sj-tech-sweden/ui/vue/*` | Shared Vue components for Quasar, see below |
 | `@sj-tech-sweden/ui/tailwind.css` | A Tailwind 4 theme with the same colours, dark or light (`data-theme="light"` on `<html>`) |
+| `@sj-tech-sweden/ui/controls.css` | Buttons, tabs, fields and messages for Tailwind pages without Vue: `ec-btn` (`--primary`, `--danger`, `--soft`, `--flat`, `--sm`), `ec-tab`, `ec-input`, `ec-toast` |
 | `@sj-tech-sweden/ui/tokens.json` | The source values in W3C Design Tokens format |
 | `@sj-tech-sweden/ui/assets/*` | Logo, logo mark and cable motif as SVG |
 
@@ -29,7 +31,7 @@ npm install @sj-tech-sweden/ui
 **Quasar** (`quasar.config.js`): put the shared CSS before the app's own.
 
 ```js
-css: ['~@sj-tech-sweden/ui/fonts.css', '~@sj-tech-sweden/ui/tokens.css', '~@sj-tech-sweden/ui/quasar.css', '~@sj-tech-sweden/ui/components.css', 'app.css'],
+css: ['~@sj-tech-sweden/ui/fonts.css', '~@sj-tech-sweden/ui/tokens.css', '~@sj-tech-sweden/ui/quasar.css', '~@sj-tech-sweden/ui/base.css', '~@sj-tech-sweden/ui/components.css', 'app.css'],
 framework: { config: { brand: require('@sj-tech-sweden/ui/brand.json') } },
 ```
 
@@ -39,6 +41,7 @@ framework: { config: { brand: require('@sj-tech-sweden/ui/brand.json') } },
 @import "tailwindcss";
 @import "@sj-tech-sweden/ui/tailwind.css";
 @import "@sj-tech-sweden/ui/icons.css" layer(components);
+@import "@sj-tech-sweden/ui/controls.css" layer(components);
 ```
 
 ## Vue components
@@ -52,6 +55,7 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | Component | What it is | Props | Slots and events |
 | --- | --- | --- | --- |
 | `EcHeader` | The bar at the top of the app, in the surface colour | `title`, `logo`, `menuLabel` | default (buttons), `title`, `below` · `menu` |
+| `EcSideMenu` | The pages of the app, in groups or as icons only, for a `q-drawer` | `items`, `path`, `title`, `mini`, `v-model:expanded` | `navigate` |
 | `EcThemeSwitch` | Header button for light, dark or auto | `v-model`, `label`, `labels` | |
 | `EcThemeOptions` | The same choice as items for an existing menu | `v-model`, `labels` | |
 | `EcAuthPage` | Card in the middle of the page: login, setup, invitations | `title`, `subtitle`, `logo`, `logoAlt`, `image` | default (form), `subtitle` |
@@ -65,24 +69,32 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcDateField` | A date, or a date and time, typed or picked | `v-model`, `labels`, `time`, `options` | |
 | `EcDateRange` | A start and an end that can't be before it | `v-model:from`, `v-model:to`, `labels`, `options` | |
 | `EcSelect` | Choose from a list by typing a part of the name, and add what is missing | `v-model`, `options`, `emptyLabel`, `multiple`, `newLabel`, `allowNew`, `remote`, `loading` | `prepend`, `append`, `before`, `after` · `create`, `search` |
+| `EcPasswordField` | A password or another secret, with a button that shows it | `v-model`, `labels` | `append` |
+| `EcCopyField` | A link or a key that can be copied | `value`, `labels` | `copied` |
+| `EcScan` | Takes in a code: typed, with the camera, from an NFC tag, or as text in a picture | `labels`, `active`, `initial`, `readText` | `captured` |
+| `EcScanDialog` | The same in a dialog that closes when it has a code | `v-model`, `title`, `labels`, `initial`, `readText` | `captured` |
+| `EcTable` | A `q-table` where the user chooses columns and their widths, with the column names always in view | `columns`, `storageKey`, `labels`, `testPrefix` | all of `q-table`, `toolbar` |
+| `EcUndoRedo` | Undo, redo and history buttons | `canUndo`, `canRedo`, `busy`, `undoTip`, `redoTip`, `labels` | `undo`, `redo`, `history` |
 | `EcFileField` | Choose or drop a file, with a message when it is refused | `v-model`, `labels`, `icon`, `maxSize` | `append`, `after` |
 | `EcColorField` | A colour, typed or picked | `v-model`, `labels`, `presets` | |
 | `EcColorPicker` | Ready-made colours and a free choice, for a menu or a dialog | `v-model`, `presets`, `clearLabel` | |
-| `EcDialog` | A dialog with a title, content that scrolls and buttons that stay in view | `v-model`, `title`, `subtitle`, `icon`, `closeLabel`, `size`, `form` | default (content), `title`, `actions` · `submit` |
+| `EcDialog` | A dialog with a title, content that scrolls and buttons that stay in view | `v-model`, `title`, `subtitle`, `icon`, `closeLabel`, `size`, `fill`, `form` | default (content), `before`, `title`, `actions` · `submit` |
 | `EcConfirmDialog` | A question before something is done, opened with `$q.dialog` | `title`, `message`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok`, `cancel` |
+| `EcPromptDialog` | A question that is answered with a text, a password, a number or a choice, opened with `$q.dialog` | `title`, `message`, `label`, `type`, `options`, `multiple`, `initial`, `optional`, `check`, `field`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok` (the value), `cancel` |
 
 `tone` is `success`, `warning`, `danger`, `info` or `neutral` (a banner has no `neutral`). `EcAsyncBtn`,
-`EcDialog` and the fields pass all other props on to the Quasar component. The comments in each
+`EcDialog`, `EcTable` and the fields pass all other props on to the Quasar component. The comments in each
 file say what `labels` holds.
 
-For cards, add the class `ec-card` to a `q-card`, `ec-card--inset` for a card inside another card, and
-`ec-card-title` to its title.
+With `base.css` every `q-card` looks like `ec-card`. Use `ec-card--inset` for a card inside another card, and
+`ec-card-title` for its title. `ec-sticky-header` keeps the column names of a scrolling table in view, and
+`ec-tap` makes a small round button big enough for a finger.
 
 Run `npm run demo` to see every component, and change the theme at the top.
 
 The components only show things. The app gives them translated text, and saves the theme and applies it.
-Text props with a label are needed for screen readers. HyperDeck Tools has no Vue, so it follows the
-same look in its own markup.
+Text props with a label are needed for screen readers. HyperDeck Tools has no Vue, so it uses the
+classes in `controls.css`.
 
 ## Light and dark
 

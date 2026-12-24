@@ -6,7 +6,7 @@
   >
     <q-card
       class="ec-dialog"
-      :class="`ec-dialog--${size}`"
+      :class="[`ec-dialog--${size}`, { 'ec-dialog--fill': fill }]"
     >
       <component
         :is="form ? QForm : 'div'"
@@ -14,6 +14,7 @@
         v-on="form ? { submit: () => emit('submit') } : {}"
       >
         <div class="ec-dialog__head">
+          <slot name="before" />
           <q-icon
             v-if="icon"
             :name="icon"
@@ -57,7 +58,8 @@
 </template>
 
 <script setup>
-// A dialog with a title, content that scrolls, and buttons that stay in view. All other q-dialog props,
+// A dialog with a title, content that scrolls, and buttons that stay in view. A picture before the title
+// goes in the slot `before`. All other q-dialog props,
 // such as `persistent`, pass through.
 import { ClosePopup as vClosePopup, QBtn, QCard, QDialog, QForm, QIcon } from 'quasar'
 
@@ -68,8 +70,12 @@ defineProps({
   icon: { type: String, default: '' },
   // Shows a close button at the top
   closeLabel: { type: String, default: '' },
-  // How wide it is: 'sm' (420 px), 'md' (560), 'lg' (760) or 'xl' (1100). Never wider than the screen.
-  size: { type: String, default: 'md', validator: (size) => ['sm', 'md', 'lg', 'xl'].includes(size) },
+  // How wide it is: 'sm' (420 px), 'md' (560), 'lg' (760), 'xl' (1100) or 'full', the
+  // width of the screen. Never wider than the screen.
+  size: { type: String, default: 'md', validator: (size) => ['sm', 'md', 'lg', 'xl', 'full'].includes(size) },
+  // As high as the screen, with content that scrolls by itself, such as a list or a canvas. The content
+  // stands in a column, so give the part that takes the space `flex: 1; min-height: 0`.
+  fill: Boolean,
   // Makes the dialog a form: a button with type="submit", or Enter, checks the fields and gives `submit`
   form: Boolean,
 })

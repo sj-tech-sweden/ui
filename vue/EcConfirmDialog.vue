@@ -17,6 +17,7 @@
         </div>
         <div class="ec-dialog__actions">
           <q-btn
+            v-if="cancelLabel"
             flat
             :autofocus="danger"
             :label="cancelLabel"
@@ -25,7 +26,7 @@
           />
           <q-btn
             unelevated
-            :autofocus="!danger"
+            :autofocus="!danger || !cancelLabel"
             :color="danger ? 'negative' : 'primary'"
             :label="okLabel"
             :loading="busy"
@@ -47,7 +48,8 @@ const props = defineProps({
   title: { type: String, required: true },
   message: { type: String, default: '' },
   okLabel: { type: String, required: true },
-  cancelLabel: { type: String, required: true },
+  // Without it there is only one button, for something to know rather than to choose
+  cancelLabel: { type: String, default: '' },
   // For something that can't be undone: a red button, and Enter cancels
   danger: Boolean,
   // Optional work to do before the dialog closes. If it fails the dialog stays open, and the error goes on

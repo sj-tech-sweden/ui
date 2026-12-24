@@ -1,0 +1,114 @@
+/* Buttons, tabs, fields and messages for pages without Quasar. They use the colours of tailwind.css, so
+   load that first. In Tailwind: @import "@sj-tech-sweden/ui/controls.css" layer(components); */
+
+/* ── Buttons ── A plain one for most things, --primary for the main action of a page or dialog,
+   --danger for one that removes or records something. */
+.ec-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 6px 16px;
+  border: 1px solid var(--color-slate-700);
+  border-radius: var(--radius-md);
+  background: transparent;
+  color: var(--color-slate-200);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+
+.ec-btn:hover:not(:disabled) { background: var(--color-slate-800); color: var(--color-slate-100); }
+.ec-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.ec-btn--primary { border-color: transparent; background: var(--color-brand-600); color: #fff; }
+.ec-btn--primary:hover:not(:disabled) { background: var(--color-brand-500); color: #fff; }
+
+.ec-btn--danger { border-color: transparent; background: var(--color-red-600); color: #fff; }
+.ec-btn--danger:hover:not(:disabled) { background: var(--color-red-500); color: #fff; }
+
+/* Tinted, for the actions in a card or a list, where many solid ones would be too much. Green, or red with --danger. */
+.ec-btn--soft {
+  border-color: color-mix(in srgb, var(--color-brand-500) 30%, transparent);
+  background: color-mix(in srgb, var(--color-brand-600) 20%, transparent);
+  color: var(--color-brand-300);
+}
+.ec-btn--soft:hover:not(:disabled) { background: var(--color-brand-600); color: #fff; }
+
+.ec-btn--soft.ec-btn--danger {
+  border-color: color-mix(in srgb, var(--color-red-500) 30%, transparent);
+  background: color-mix(in srgb, var(--color-red-600) 20%, transparent);
+  color: var(--color-red-300);
+}
+.ec-btn--soft.ec-btn--danger:hover:not(:disabled) { background: var(--color-red-600); color: #fff; }
+
+/* Without a frame, for a row of buttons in a bar or for closing something. */
+.ec-btn--flat { min-width: 40px; min-height: 40px; padding: 0 10px; border-color: transparent; color: var(--color-slate-300); }
+
+.ec-btn--sm { min-height: 28px; padding: 4px 10px; font-size: 12px; }
+
+/* ── Tabs ── Mark the open one with aria-selected="true", or the class. */
+.ec-tab {
+  padding: 8px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-slate-400);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s, border-color 0.15s;
+}
+
+.ec-tab:hover { color: var(--color-slate-100); }
+.ec-tab:is([aria-selected="true"], .ec-tab--active) { border-bottom-color: var(--color-brand-400); color: var(--color-slate-100); }
+
+/* ── Fields ── */
+.ec-input {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 8px;
+  border: 1px solid var(--color-slate-700);
+  border-radius: var(--radius-md);
+  background: var(--color-slate-950);
+  color: var(--color-slate-200);
+  font-size: 13px;
+}
+
+.ec-input:disabled { opacity: 0.6; cursor: not-allowed; }
+.ec-input[aria-invalid="true"] { border-color: var(--color-red-500); }
+
+/* ── Messages in the corner ── Add --shown to slide one in, and take it off to slide it out. */
+.ec-toast {
+  display: flex;
+  align-items: start;
+  gap: 8px;
+  max-width: 380px;
+  padding: 12px 16px;
+  border: 1px solid var(--color-slate-700);
+  border-left-width: 4px;
+  border-radius: var(--radius-md);
+  background: var(--color-slate-900);
+  color: var(--color-slate-100);
+  font-size: 13px;
+  line-height: 1.4;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translateX(100%);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  pointer-events: auto;
+}
+
+.ec-toast--shown { opacity: 1; transform: none; }
+.ec-toast--success { border-color: var(--color-emerald-500); }
+.ec-toast--warning { border-color: var(--color-amber-500); }
+.ec-toast--danger { border-color: var(--color-red-500); }
+.ec-toast--info { border-color: var(--color-sky-500); }
+
+@media (prefers-reduced-motion: reduce) {
+  .ec-toast { transform: none; transition: none; }
+}
