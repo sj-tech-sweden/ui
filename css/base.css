@@ -108,6 +108,10 @@ body.body--dark .bg-green-1:not([class*="text-"]) { background: rgba(61, 132, 61
 body.body--dark .bg-red-1:not([class*="text-"]) { background: rgba(204, 66, 66, 0.2) !important; }
 body.body--dark .bg-blue-1:not([class*="text-"]) { background: rgba(79, 128, 255, 0.2) !important; }
 
+/* Quasar's darkest greys are not our dark surfaces. */
+body .bg-grey-9 { background: var(--ec-surface-700) !important; }
+body .bg-grey-10 { background: var(--ec-surface-900) !important; }
+
 /* Yellow and orange are too bright for white text, and so is the accent green. */
 body :is(.bg-warning, .bg-amber, .bg-orange):is(.q-btn, .q-badge, .q-chip, .q-banner) { color: #111827 !important; }
 body :is(.q-btn, .q-badge, .q-chip).bg-accent { background: var(--q-primary) !important; }
