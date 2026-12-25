@@ -104,6 +104,20 @@
         </demo-section>
 
         <demo-section title="Quasar's own parts, with base.css">
+          <q-tabs
+            v-model="tab"
+            mobile-arrows
+            align="left"
+            aria-label="Tabs"
+            class="q-mb-md"
+          >
+            <q-tab
+              v-for="one in ['Stage plot', 'Sound', 'Lights', 'Video', 'Rigging and power', 'Devices', 'Ready for show']"
+              :key="one"
+              :name="one"
+              :label="one"
+            />
+          </q-tabs>
           <q-table
             flat
             dense
@@ -161,6 +175,18 @@
         </demo-section>
 
         <demo-section title="EcTable">
+          <ec-filters
+            label="Filters"
+            :active="name ? 1 : 0"
+          >
+            <q-input
+              v-model="name"
+              dense
+              outlined
+              clearable
+              label="Name contains"
+            />
+          </ec-filters>
           <ec-table
             flat
             :rows="gear"
@@ -385,6 +411,48 @@
             />
             <span v-if="found !== null">Found {{ found }}</span>
           </div>
+          <q-btn
+            label="Dialog with numbers"
+            @click="numbers = true"
+          />
+          <ec-dialog
+            v-model="numbers"
+            title="New purchase order"
+            close-label="Close"
+          >
+            <template #title>
+              <q-btn
+                flat
+                dense
+                icon="refresh"
+                label="Refresh rates"
+              />
+              <q-btn
+                flat
+                dense
+                icon="edit"
+                label="Edit rates"
+              />
+            </template>
+            <ec-number-field
+              v-model="amount"
+              label="Quantity"
+              :labels="numberLabels"
+            />
+            <template #actions>
+              <q-btn
+                v-close-popup
+                flat
+                label="Cancel"
+              />
+              <q-btn
+                v-close-popup
+                unelevated
+                color="primary"
+                label="Save"
+              />
+            </template>
+          </ec-dialog>
           <ec-dialog
             v-model="dialog"
             form
@@ -486,7 +554,7 @@
 <script setup>
 // Shows every shared component with made-up content. It is not part of the npm package.
 import { ref, watch } from 'vue'
-import { ClosePopup as vClosePopup, QBadge, QBtn, QCard, QDrawer, QInput, QItem, QItemSection, QLayout, QList, QMenu, QPage, QPageContainer, QTable, useQuasar } from 'quasar'
+import { ClosePopup as vClosePopup, QBadge, QBtn, QCard, QDrawer, QInput, QItem, QItemSection, QLayout, QList, QMenu, QPage, QPageContainer, QTab, QTable, QTabs, useQuasar } from 'quasar'
 import logo from '../assets/logo-mark.svg'
 import EcAsyncBtn from '../vue/EcAsyncBtn.vue'
 import EcAuthPage from '../vue/EcAuthPage.vue'
@@ -500,6 +568,7 @@ import EcDateRange from '../vue/EcDateRange.vue'
 import EcDialog from '../vue/EcDialog.vue'
 import EcEmptyState from '../vue/EcEmptyState.vue'
 import EcFileField from '../vue/EcFileField.vue'
+import EcFilters from '../vue/EcFilters.vue'
 import EcHeader from '../vue/EcHeader.vue'
 import EcMetricCard from '../vue/EcMetricCard.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
@@ -577,6 +646,8 @@ const color = ref('#3f873f')
 const presets = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa']
 
 const dialog = ref(false)
+const numbers = ref(false)
+const tab = ref('Sound')
 const dialogSize = ref('md')
 function ask() {
   $q.dialog({

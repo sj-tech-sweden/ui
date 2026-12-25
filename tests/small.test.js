@@ -1,7 +1,8 @@
 import { flushPromises, mount } from '@vue/test-utils'
-import { Quasar } from 'quasar'
+import { Quasar, Screen } from 'quasar'
 import { expect, it, vi } from 'vitest'
 import EcCopyField from '../vue/EcCopyField.vue'
+import EcFilters from '../vue/EcFilters.vue'
 import EcPasswordField from '../vue/EcPasswordField.vue'
 import EcUndoRedo from '../vue/EcUndoRedo.vue'
 
@@ -49,4 +50,19 @@ it('EcUndoRedo offers what can be done', async () => {
   expect(buttons.get('[aria-label="Undo"]').attributes('disabled')).toBeDefined()
   await buttons.get('[aria-label="History"]').trigger('click')
   expect(buttons.emitted('history')).toHaveLength(1)
+})
+
+it('EcFilters keeps the fields behind a button on a phone only', async () => {
+  const page = show(EcFilters, { props: { label: 'Filters', active: 2 }, slots: { default: () => 'fields' } })
+  expect(page.find('button').exists()).toBe(false)
+  expect(page.get('div > div').isVisible()).toBe(true)
+  Screen.lt.sm = true
+  await flushPromises()
+  const button = page.get('button')
+  const fields = page.get(`#${button.attributes('aria-controls')}`)
+  expect(button.text()).toContain('Filters (2)')
+  expect([button.attributes('aria-expanded'), fields.isVisible()]).toEqual(['false', false])
+  await button.trigger('click')
+  expect([button.attributes('aria-expanded'), fields.isVisible()]).toEqual(['true', true])
+  Screen.lt.sm = false
 })

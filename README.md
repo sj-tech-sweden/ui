@@ -78,13 +78,15 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcFileField` | Choose or drop a file, with a message when it is refused | `v-model`, `labels`, `icon`, `maxSize` | `append`, `after` |
 | `EcColorField` | A colour, typed or picked | `v-model`, `labels`, `presets` | |
 | `EcColorPicker` | Ready-made colours and a free choice, for a menu or a dialog | `v-model`, `presets`, `clearLabel` | |
+| `EcFilters` | Fields that narrow a list. On a phone they are behind a button | `label`, `active` (how many are in use) | default (the fields) |
 | `EcDialog` | A dialog with a title, content that scrolls and buttons that stay in view | `v-model`, `title`, `subtitle`, `icon`, `closeLabel`, `size`, `fill`, `form` | default (content), `before`, `title`, `actions` · `submit` |
 | `EcConfirmDialog` | A question before something is done, opened with `$q.dialog` | `title`, `message`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok`, `cancel` |
 | `EcPromptDialog` | A question that is answered with a text, a password, a number or a choice, opened with `$q.dialog` | `title`, `message`, `label`, `type`, `options`, `multiple`, `initial`, `optional`, `check`, `field`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok` (the value), `cancel` |
 
 `tone` is `success`, `warning`, `danger`, `info` or `neutral` (a banner has no `neutral`). `EcAsyncBtn`,
 `EcDialog`, `EcTable` and the fields pass all other props on to the Quasar component. A `q-form` is not sent
-while a number, date or colour field in it shows that something is wrong. The comments in each
+while a number, date or colour field in it shows that something is wrong, and the filled button of an `EcDialog`
+does nothing until it is repaired. The comments in each
 file say what `labels` holds.
 
 With `base.css` every `q-card` looks like `ec-card`. Use `ec-card--inset` for a card inside another card, and

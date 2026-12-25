@@ -1,9 +1,10 @@
 import { mount } from '@vue/test-utils'
-import { Dialog, Quasar } from 'quasar'
+import { Dialog, QBtn, Quasar } from 'quasar'
 import { afterEach, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import EcConfirmDialog from '../vue/EcConfirmDialog.vue'
 import EcDialog from '../vue/EcDialog.vue'
+import EcNumberField from '../vue/EcNumberField.vue'
 import EcPromptDialog from '../vue/EcPromptDialog.vue'
 
 const plugins = [[Quasar, { plugins: { Dialog } }]]
@@ -40,6 +41,41 @@ it('EcDialog as a form gives submit', async () => {
   button('Save').click()
   await wait(20)
   expect(onSubmit).toHaveBeenCalledOnce()
+})
+
+it('EcDialog keeps its main button and Enter from working while a field in it is wrong', async () => {
+  const save = vi.fn()
+  const cancel = vi.fn()
+  const enter = vi.fn()
+  const shown = ref(true)
+  open({ title: 'Order' }, {
+    default: () => shown.value && h(EcNumberField, { modelValue: 5, labels: { invalid: 'Not a number' }, onKeyup: enter }),
+    actions: () => [h(QBtn, { flat: true, label: 'Cancel', onClick: cancel }), h(QBtn, { color: 'primary', unelevated: true, label: 'Save', onClick: save })],
+  })
+  await wait()
+  const input = find('input')
+  const type = async (text) => {
+    input.value = text
+    input.dispatchEvent(new Event('input'))
+    await nextTick()
+  }
+  await type('5oo')
+  button('Save').click()
+  input.dispatchEvent(new KeyboardEvent('keyup', { key: 'Enter', bubbles: true }))
+  await nextTick()
+  expect([save.mock.calls.length, enter.mock.calls.length]).toEqual([0, 0])
+  expect(find('.ec-dialog').textContent).toContain('Not a number')
+  button('Cancel').click()
+  expect(cancel).toHaveBeenCalledOnce()
+  await type('500')
+  button('Save').click()
+  expect(save).toHaveBeenCalledOnce()
+  // A wrong field that is no longer there doesn't count
+  await type('5oo')
+  shown.value = false
+  await nextTick()
+  button('Save').click()
+  expect(save).toHaveBeenCalledTimes(2)
 })
 
 const texts = { title: 'Delete?', message: 'This is final', okLabel: 'Delete', cancelLabel: 'Keep' }

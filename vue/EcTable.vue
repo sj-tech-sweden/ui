@@ -159,6 +159,10 @@
           class="ec-table__th"
         >
           {{ scope.col.label }}
+          <span
+            v-if="!scope.col.label"
+            class="ec-table__unseen"
+          >{{ nameOf(scope.col) }}</span>
           <ec-column-handle
             v-if="scope.col.resizable"
             :width="widths[scope.col.name]"

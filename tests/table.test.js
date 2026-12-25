@@ -53,17 +53,17 @@ const width = (name) => Number(page.get(`[data-testid="gear-col-resize-${name}"]
 
 it('EcTable hides a column, remembers it and can start over', async () => {
   show()
-  expect(heads()).toEqual(['Name', 'Notes', ''])
+  expect(heads()).toEqual(['Name', 'Notes', 'Buttons'])
   await page.get('[data-testid="gear-columns"]').trigger('click')
   await nextTick()
   expect(document.querySelector('.q-menu').textContent).toMatch(/Name.*Notes.*Buttons/s)
   outside('col-toggle-notes').click()
   await nextTick()
-  expect(heads()).toEqual(['Name', ''])
+  expect(heads()).toEqual(['Name', 'Buttons'])
   expect(saved().visible).toEqual(['name', 'actions'])
   outside('columns-reset').click()
   await nextTick()
-  expect(heads()).toEqual(['Name', 'Notes', ''])
+  expect(heads()).toEqual(['Name', 'Notes', 'Buttons'])
   expect(localStorage.getItem('table')).toBeNull()
 })
 
