@@ -91,6 +91,15 @@
               color="negative"
               label="Delete"
             />
+            <q-btn
+              unelevated
+              color="warning"
+              label="Yellow"
+            />
+            <q-badge
+              color="orange"
+              label="3"
+            />
           </div>
         </demo-section>
 
@@ -103,6 +112,17 @@
             :columns="[{ name: 'label', label: 'Venue', field: 'label', align: 'left', sortable: true }, { name: 'caption', label: 'Place', field: 'caption', align: 'left' }]"
             row-key="value"
           />
+          <q-list
+            separator
+            class="q-mt-md"
+          >
+            <q-item>
+              <q-item-section>A row in a list</q-item-section>
+              <q-item-section side>
+                14:30
+              </q-item-section>
+            </q-item>
+          </q-list>
           <div class="demo-line q-mt-md">
             <q-input
               v-model="name"
@@ -466,7 +486,7 @@
 <script setup>
 // Shows every shared component with made-up content. It is not part of the npm package.
 import { ref, watch } from 'vue'
-import { ClosePopup as vClosePopup, QBtn, QCard, QDrawer, QInput, QItem, QItemSection, QLayout, QList, QMenu, QPage, QPageContainer, QTable, useQuasar } from 'quasar'
+import { ClosePopup as vClosePopup, QBadge, QBtn, QCard, QDrawer, QInput, QItem, QItemSection, QLayout, QList, QMenu, QPage, QPageContainer, QTable, useQuasar } from 'quasar'
 import logo from '../assets/logo-mark.svg'
 import EcAsyncBtn from '../vue/EcAsyncBtn.vue'
 import EcAuthPage from '../vue/EcAuthPage.vue'

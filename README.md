@@ -111,7 +111,7 @@ text in the same colour.
 
 The main action is a filled button in `primary`, one in each place. The other actions are outlined in the same green:
 `<q-btn outline color="primary">`. Buttons that delete are `negative`, and icon buttons in a row are `flat`. Quasar's
-`secondary` is the same green, so don't use it to set two things apart.
+`secondary` is the same green, so don't use it to set two things apart. Text on `warning`, `orange` and `amber` is dark by itself.
 
 ## Change a value
 
