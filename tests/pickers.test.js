@@ -118,3 +118,23 @@ it('EcFileField takes a file, and says why it refuses one', async () => {
   await add(good)
   expect(page.text()).not.toMatch(/Too big|Wrong kind/)
 })
+
+it('EcDateField has a button in the calendar that removes the date, unless it is required', async () => {
+  const labels = { pick: 'Pick', invalid: 'Not a date', done: 'Done', clear: 'Remove the date' }
+  const open = async (props) => {
+    const date = field(EcDateField, '2026-01-31', { labels, ...props })
+    await date.page.get('button[aria-label="Pick"]').trigger('click')
+    await wait()
+    return date
+  }
+  const button = () => [...document.querySelectorAll('.ec-date-field__popup .q-btn')].find((one) => one.textContent === 'Remove the date')
+  const { sent, input } = await open()
+  button().click()
+  await wait()
+  expect(sent).toEqual([''])
+  expect(input.element.value).toBe('')
+  document.body.innerHTML = ''
+  await open({ required: true })
+  expect(document.querySelector('.ec-date-field__popup')).not.toBeNull()
+  expect(button()).toBeUndefined()
+})

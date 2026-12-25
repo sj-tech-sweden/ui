@@ -1,5 +1,6 @@
 <template>
   <q-input
+    ref="field"
     :model-value="text"
     dense
     outlined
@@ -10,6 +11,7 @@
     :inputmode="touch ? 'none' : 'numeric'"
     :mask="time ? '####-##-## ##:##' : '####-##-##'"
     :disable="disable"
+    :required="required"
     :error="wrong || error"
     :error-message="wrong ? labels.invalid : errorMessage"
     @update:model-value="type"
@@ -53,10 +55,18 @@
             />
           </div>
           <div
-            v-if="time"
-            class="ec-date-field__done"
+            v-if="time || canClear"
+            class="ec-date-field__actions"
           >
             <q-btn
+              v-if="canClear"
+              v-close-popup
+              flat
+              :label="labels.clear || $q.lang.label.clear"
+              @click="clear"
+            />
+            <q-btn
+              v-if="time"
               v-close-popup
               flat
               color="primary"
@@ -73,26 +83,34 @@
 // A date field, with a time when `time` is set. The date is typed or picked in a calendar. On a phone
 // the whole field opens the calendar. The value is what the user sees, without a time zone:
 // 'YYYY-MM-DD', or 'YYYY-MM-DDTHH:mm' with `time`, and '' when it is empty. A date without a time is
-// midnight, and midnight is shown as only the date. All other q-input props pass through.
+// midnight, and midnight is shown as only the date. The calendar has a button that removes the date, unless
+// the field is `required`. A q-form around it is not sent while the text is not a date. All other q-input
+// props pass through.
 import { computed, ref, watch } from 'vue'
 import { ClosePopup as vClosePopup, QBtn, QDate, QInput, QPopupProxy, QTime, useQuasar } from 'quasar'
+import { useFormCheck } from './formCheck.js'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
   modelValue: { type: String, default: '' },
   time: Boolean,
-  // { pick, invalid, done }: the calendar button, "Not a date", and the button that closes the calendar (with `time`)
+  // { pick, invalid, done, clear }: the calendar button, "Not a date", the button that closes the calendar (with
+  // `time`), and the one that removes the date. Without `clear` it has the word of Quasar's language.
   labels: { type: Object, required: true },
   // Which days can be chosen: a function or a list with 'YYYY/MM/DD', as for q-date
   options: { type: [Array, Function], default: undefined },
   disable: Boolean,
+  // The date can't be removed in the calendar
+  required: Boolean,
   // A problem that the app found, such as an end before the start
   error: Boolean,
   errorMessage: { type: String, default: undefined },
 })
 const emit = defineEmits(['update:modelValue'])
 
-const touch = useQuasar().platform.is.mobile
+const $q = useQuasar()
+const touch = $q.platform.is.mobile
+const field = ref(null)
 const popup = ref(false)
 const wrong = ref(false)
 
@@ -145,6 +163,25 @@ function check() {
   const value = toValue(text.value)
   wrong.value = Boolean(text.value) && !(value && allowed(value.slice(0, 10)))
 }
+
+const canClear = computed(() => Boolean(text.value) && !props.required)
+function clear() {
+  text.value = ''
+  wrong.value = false
+  send('')
+}
+
+useFormCheck({
+  field,
+  check() {
+    check()
+    return !wrong.value || props.disable
+  },
+  reset() {
+    if (wrong.value) text.value = show(props.modelValue)
+    wrong.value = false
+  },
+})
 
 function open() {
   if (!props.disable) popup.value = true

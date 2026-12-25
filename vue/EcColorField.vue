@@ -1,5 +1,6 @@
 <template>
   <q-input
+    ref="field"
     :model-value="text"
     dense
     outlined
@@ -46,10 +47,12 @@
 <script setup>
 // A colour that is typed (#rgb or #rrggbb) or picked. The value is '#rrggbb' in lowercase, or null when it is
 // emptied. Only a `clearable` field can be emptied: another one gets its colour back when it is left.
+// A q-form around it is not sent while the text is not a colour.
 // All other q-input props pass through.
 import { ref, watch } from 'vue'
 import { QBtn, QInput, QPopupProxy } from 'quasar'
 import EcColorPicker from './EcColorPicker.vue'
+import { useFormCheck } from './formCheck.js'
 import { toHex } from './hex.js'
 
 defineOptions({ inheritAttrs: false })
@@ -66,6 +69,7 @@ const props = defineProps({
 })
 const emit = defineEmits(['update:modelValue'])
 
+const field = ref(null)
 const text = ref(props.modelValue ?? '')
 const wrong = ref(false)
 
@@ -98,4 +102,16 @@ function pick(hex) {
   wrong.value = false
   send(hex)
 }
+
+useFormCheck({
+  field,
+  check() {
+    check()
+    return !wrong.value || props.disable
+  },
+  reset() {
+    if (wrong.value) text.value = props.modelValue ?? ''
+    wrong.value = false
+  },
+})
 </script>

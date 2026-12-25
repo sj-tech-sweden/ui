@@ -66,7 +66,7 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcMetricCard` | One number with its name | `label`, `value`, `caption`, `icon`, `tone`, `clickable` | default · `click` |
 | `EcAsyncBtn` | A `q-btn` that ignores more presses until `action` is done | `action`, `loading` | default |
 | `EcNumberField` | A number field that takes a sum, such as 120+30 | `v-model`, `labels`, `min`, `max`, `step`, `integer`, `decimals`, `units`, `nullable`, `live`, `hint` | default, `append` · `commit` |
-| `EcDateField` | A date, or a date and time, typed or picked | `v-model`, `labels`, `time`, `options` | |
+| `EcDateField` | A date, or a date and time, typed or picked | `v-model`, `labels`, `time`, `options`, `required` | |
 | `EcDateRange` | A start and an end that can't be before it | `v-model:from`, `v-model:to`, `labels`, `options` | |
 | `EcSelect` | Choose from a list by typing a part of the name, and add what is missing | `v-model`, `options`, `emptyLabel`, `multiple`, `newLabel`, `allowNew`, `remote`, `loading` | `prepend`, `append`, `before`, `after` · `create`, `search` |
 | `EcPasswordField` | A password or another secret, with a button that shows it | `v-model`, `labels` | `append` |
@@ -83,7 +83,8 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcPromptDialog` | A question that is answered with a text, a password, a number or a choice, opened with `$q.dialog` | `title`, `message`, `label`, `type`, `options`, `multiple`, `initial`, `optional`, `check`, `field`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok` (the value), `cancel` |
 
 `tone` is `success`, `warning`, `danger`, `info` or `neutral` (a banner has no `neutral`). `EcAsyncBtn`,
-`EcDialog`, `EcTable` and the fields pass all other props on to the Quasar component. The comments in each
+`EcDialog`, `EcTable` and the fields pass all other props on to the Quasar component. A `q-form` is not sent
+while a number, date or colour field in it shows that something is wrong. The comments in each
 file say what `labels` holds.
 
 With `base.css` every `q-card` looks like `ec-card`. Use `ec-card--inset` for a card inside another card, and
