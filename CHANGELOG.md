@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.0](https://github.com/sj-tech-sweden/ui/compare/v0.8.0...v0.9.0) (2026-12-25)
+
+
+### Features
+
+* **dialog:** stop the main button while a field in the dialog is wrong ([#26](https://github.com/sj-tech-sweden/ui/issues/26)) ([50b993a](https://github.com/sj-tech-sweden/ui/commit/50b993a9597ae8f3326d79f82c03dd574e80c9f9))
+
 ## [0.8.0](https://github.com/sj-tech-sweden/ui/compare/v0.7.0...v0.8.0) (2026-12-25)
 
 
