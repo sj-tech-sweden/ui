@@ -526,11 +526,27 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 .ec-table__floating .q-table { height: 100%; }
 
 /* A row as a card, on a phone */
-.ec-table__card-place { width: 100%; padding: var(--ec-space-xs) 0; }
+.q-table__grid-content:has(> .ec-table__card-place) {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  gap: var(--ec-space-sm);
+}
+
+.ec-table__card-place { min-width: 0; }
+
+/* Each row has its own frame, so the table around them has none. */
+.q-table--grid:has(.ec-table__card-place) {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
 
 .ec-table__card {
   position: relative;
   display: grid;
+  align-content: start;
+  height: 100%;
   gap: var(--ec-space-xs);
   padding: var(--ec-space-md);
 }
@@ -579,6 +595,13 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   padding-top: var(--ec-space-xs);
   border-top: 1px solid var(--ec-border);
 }
+
+.ec-table__card-end { min-width: 0; }
+
+/* A cell where the app shows nothing for this row, such as buttons that the user may not use. :empty passes over
+   the comments that Vue leaves. */
+.ec-table__card-cell:has(> .q-td:empty),
+.ec-table__card-actions:not(:has(*)) { display: none; }
 
 /* ── Scanner ── */
 .ec-scan {

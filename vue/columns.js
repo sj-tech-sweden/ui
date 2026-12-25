@@ -6,6 +6,7 @@
 //   required        can't be hidden. A column named `actions`, the buttons of a row, never can
 //   defaultVisible  false for a column that shows only when it is chosen
 //   cardTitle       true for the column that is the title when rows are cards, instead of the first one
+//   card            false for a column that is only in the table, never on a card
 //   resizable       false for a column with a fixed width
 
 const narrowest = 48
