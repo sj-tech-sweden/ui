@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
-import { Quasar, Screen } from 'quasar'
+import { QTd, Quasar, Screen } from 'quasar'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { nextTick } from 'vue'
+import { h, nextTick } from 'vue'
 import { computeWidths, emptyLayout, isVisible, loadLayout, saveLayout, withDefaults } from '../vue/columns.js'
 import EcTable from '../vue/EcTable.vue'
 
@@ -150,4 +150,42 @@ it('EcTable shows the chosen columns and the tools on a phone too', async () => 
   await nextTick()
   expect(heads()).toEqual(['Name', ''])
   Screen.lt.sm = false
+})
+
+it('EcTable makes a card of each row on a phone, from the cells of the table', async () => {
+  const width = Screen.width
+  Screen.width = 400
+  Screen.lt.sm = true
+  const onRowClick = vi.fn()
+  const onSelect = vi.fn()
+  const onEdit = vi.fn()
+  page = mount(EcTable, {
+    props: { columns, rows: [...rows, { id: 3, name: 'C', notes: '' }], rowKey: 'id', storageKey: 'table', labels: { ...labels, sort: 'Sort' }, testPrefix: 'gear', cards: 600, onRowClick, selection: 'multiple', selected: [], 'onUpdate:selected': onSelect },
+    slots: {
+      'body-cell-notes': (scope) => h(QTd, { props: scope }, () => `<${scope.value}>`),
+      'body-cell-actions': ({ row }) => h('button', { class: 'edit', onClick: (event) => { event.stopPropagation(); onEdit(row.id) } }, 'Edit'),
+    },
+    global: { plugins: [[Quasar, {}]] },
+    attachTo: document.body,
+  })
+  await nextTick()
+  const cards = () => page.findAll('[data-testid="gear-card"]')
+  expect(page.find('table').exists()).toBe(false)
+  expect(cards().map((card) => card.text())).toEqual(['BNotes<x>Edit', 'ANotes<y>Edit', 'CNotes<>Edit'])
+  await cards()[1].trigger('click')
+  expect(onRowClick.mock.calls[0][1]).toEqual(rows[1])
+  await cards()[0].get('.edit').trigger('click')
+  expect(onEdit).toHaveBeenCalledWith(1)
+  await cards()[0].get('.q-checkbox').trigger('click')
+  expect(onSelect.mock.calls[0][0]).toEqual([rows[0]])
+  expect(onRowClick).toHaveBeenCalledOnce()
+  await page.get('[data-testid="gear-sort"]').trigger('click')
+  await nextTick()
+  outside('sort-name').click()
+  await nextTick()
+  expect(cards()[0].text()).toContain('A')
+  await page.setProps({ columns: columns.map((column) => ({ ...column, cardTitle: column.name === 'notes' })) })
+  expect(cards()[0].get('.ec-table__card-title').text()).toBe('<y>')
+  Screen.lt.sm = false
+  Screen.width = width
 })
