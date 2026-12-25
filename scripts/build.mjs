@@ -86,7 +86,7 @@ ${theme('light')}
 
 const brand = {
   primary: v('color.brand', 'green'),
-  secondary: '#26A69A',
+  secondary: v('color.brand', 'green'),
   accent: v('color.brand', 'green-dark'),
   dark: v('surface', '900'),
   positive: v('color.semantic', 'success'),
@@ -197,7 +197,7 @@ const { shadow: _shadow, motion: _motion, ...forPenpot } = t
 const quasarCss = `/* ${note}
    Quasar writes its brand colours as text too (text-warning, color="negative" on an icon or a flat
    button). On a light surface they are too pale, so the light theme uses the darker text colours. */
-body.body--light .text-primary { color: var(--ec-text-brand) !important; }
+body.body--light :is(.text-primary, .text-secondary) { color: var(--ec-text-brand) !important; }
 body.body--light .text-accent { color: var(--ec-text-brand) !important; }
 body.body--light .text-positive { color: var(--ec-text-success) !important; }
 body.body--light .text-warning { color: var(--ec-text-warning) !important; }
@@ -205,9 +205,12 @@ body.body--light .text-negative { color: var(--ec-text-danger) !important; }
 body.body--light .text-info { color: var(--ec-text-info) !important; }
 
 /* Green and dark surfaces look the same in both themes, so text on them keeps the bright colours. */
-body.body--light :is(.bg-primary, .bg-dark, .bg-black, .q-tooltip, .q-notification) {
+body.body--light :is(.bg-primary, .bg-dark, .bg-black, .bg-grey-9, .bg-grey-10, .q-tooltip, .q-notification) {
 ${statusText('dark')}
+  --ec-text-secondary: ${v('theme.dark', 'text-secondary')};
 }
+/* Green, and the grey of a tooltip, need white for all text. */
+body:is(.body--light, .body--dark) :is(.bg-primary, .q-tooltip, .q-notification) { --ec-text-secondary: #FFFFFF; }
 `
 
 const json = (data) => `${JSON.stringify(data, null, 2)}\n`

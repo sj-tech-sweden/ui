@@ -14,7 +14,7 @@ npm install @sj-tech-sweden/ui
 | Import | What it is |
 | --- | --- |
 | `@sj-tech-sweden/ui/tokens.css` | All values as CSS variables (`--ec-*`), for the dark and the light theme |
-| `@sj-tech-sweden/ui/fonts.css` | Raleway, bundled so that nothing loads from the internet |
+| `@sj-tech-sweden/ui/fonts.css` | Raleway for headings and Source Sans 3 for other text, bundled so that nothing loads from the internet |
 | `@sj-tech-sweden/ui/icons.css` | Material icons as CSS classes, for pages without an icon font |
 | `@sj-tech-sweden/ui/brand.json` | The `framework.config.brand` colours for Quasar |
 | `@sj-tech-sweden/ui/quasar.css` | Readable brand and status text for Quasar's light mode |
@@ -102,8 +102,16 @@ classes in `controls.css`.
 All apps share one light and one dark theme. For text in a brand or status colour, use
 `--ec-text-brand`, `--ec-text-success`, `--ec-text-warning`, `--ec-text-danger` and `--ec-text-info`: they are darker in
 the light theme. `--ec-primary`, `--ec-warning`, `--ec-danger` and `--ec-info` are for surfaces such as
-buttons and banners, and are the same in both. `--ec-tint-success`, `-warning`, `-danger` and `-info` go behind
+buttons and banners, and are the same in both. For less important text, use the class `ec-text-muted`. Quasar's
+`text-grey` and `text-grey-5` to `-8` look the same, so that they can be read in both themes.
+`--ec-tint-success`, `-warning`, `-danger` and `-info` go behind
 text in the same colour.
+
+## Buttons
+
+The main action is a filled button in `primary`, one in each place. The other actions are outlined in the same green:
+`<q-btn outline color="primary">`. Buttons that delete are `negative`, and icon buttons in a row are `flat`. Quasar's
+`secondary` is the same green, so don't use it to set two things apart. Text on `warning`, `orange` and `amber` is dark by itself.
 
 ## Change a value
 
@@ -112,6 +120,8 @@ text in the same colour.
 2. Run `npm run build` and commit the files it writes.
 3. Run `npm ci` and `npm run check`. It also checks that text can be read on both themes, and tests the
    components. CI runs it too.
+4. `npm run check:browser` opens the demo page in Chromium, in both themes, on a computer and as a phone, and looks for
+   text that is hard to read and parts without a name. The first time, run `npx playwright install chromium`.
 
 For Penpot, see [docs/penpot/IMPORT_GUIDE.md](docs/penpot/IMPORT_GUIDE.md).
 

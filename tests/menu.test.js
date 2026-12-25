@@ -38,3 +38,9 @@ it('EcSideMenu shows every page as an icon with a name when it is folded', () =>
   expect(menu.text()).not.toContain('Pages')
   expect(menu.get('[aria-current="page"]').attributes('aria-label')).toBe('Scan')
 })
+
+it('EcSideMenu is a landmark with the title as its name', () => {
+  const menu = mount(EcSideMenu, { props: { items: [], title: 'Pages' }, global: { plugins: [[Quasar, {}]] } })
+  expect(menu.attributes('role')).toBe('navigation')
+  expect(menu.attributes('aria-label')).toBe('Pages')
+})

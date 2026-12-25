@@ -36,6 +36,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "check": "node scripts/build.mjs --check && node scripts/contrast.mjs && npm test && npm run demo:build",
+    "check:browser": "playwright test",
     "test": "vitest run",
     "demo": "vite --config demo/vite.config.js",
     "demo:build": "vite build --config demo/vite.config.js --logLevel warn"
@@ -56,6 +57,8 @@
     "access": "public"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
     "@quasar/extras": "^2.1.0",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",

@@ -1,6 +1,8 @@
 <template>
   <q-list
     padding
+    role="navigation"
+    :aria-label="title || undefined"
     class="ec-side-menu"
   >
     <q-item-label

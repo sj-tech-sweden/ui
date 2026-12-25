@@ -71,16 +71,14 @@
       },
       "body": {
         "$value": [
-          "Myriad Pro",
-          "Myriad Roman",
+          "Source Sans 3",
           "Arial",
           "sans-serif"
         ]
       },
       "numeric": {
         "$value": [
-          "Myriad Pro",
-          "Myriad Roman",
+          "Source Sans 3",
           "Arial",
           "sans-serif"
         ]

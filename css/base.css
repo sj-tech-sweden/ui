@@ -35,7 +35,7 @@ a:not([class]) { color: var(--ec-text-brand); }
 .q-btn, .q-tab { text-transform: none; }
 
 /* The colours of buttons and banners are too dark for text and icons on a dark surface. */
-body.body--dark :is(.text-primary, .text-positive) { color: var(--ec-text-brand) !important; }
+body.body--dark :is(.text-primary, .text-secondary, .text-positive) { color: var(--ec-text-brand) !important; }
 body.body--dark .text-negative { color: var(--ec-text-danger) !important; }
 body.body--dark .text-info { color: var(--ec-text-info) !important; }
 
@@ -44,6 +44,11 @@ body.body--dark .text-info { color: var(--ec-text-info) !important; }
 .ec-text-danger { color: var(--ec-text-danger) !important; }
 .ec-text-info { color: var(--ec-text-info) !important; }
 .ec-text-muted { color: var(--ec-text-secondary) !important; }
+
+/* Quasar's middle greys are the same in both themes, so each is hard to read in one of them. As text, and on flat
+   buttons and icons with such a `color`, they are the shared grey. The lightest and darkest ones stay, for text on
+   a surface that is always dark or always light. */
+body :is(.text-grey, .text-grey-5, .text-grey-6, .text-grey-7, .text-grey-8) { color: var(--ec-text-secondary) !important; }
 
 /* Keep the content clear of the camera cutout of a phone. */
 .q-page-container {
@@ -103,6 +108,13 @@ body.body--dark .bg-green-1:not([class*="text-"]) { background: rgba(61, 132, 61
 body.body--dark .bg-red-1:not([class*="text-"]) { background: rgba(204, 66, 66, 0.2) !important; }
 body.body--dark .bg-blue-1:not([class*="text-"]) { background: rgba(79, 128, 255, 0.2) !important; }
 
+/* Yellow and orange are too bright for white text, and so is the accent green. */
+body :is(.bg-warning, .bg-amber, .bg-orange):is(.q-btn, .q-badge, .q-chip, .q-banner) { color: #111827 !important; }
+body :is(.q-btn, .q-badge, .q-chip).bg-accent { background: var(--q-primary) !important; }
+
+/* What stands at the end of a list row, such as a time or a button */
+.q-item:not(.q-item--active) > .q-item__section--side { color: var(--ec-text-secondary); }
+
 /* ── Side menu ── */
 .q-drawer {
   background: var(--ec-drawer-bg);
@@ -141,6 +153,9 @@ body .q-drawer.q-drawer--bordered { border-color: var(--ec-border); }
 .q-field:not(.q-field--dark, .q-field--highlighted) .q-field__label,
 .q-field:not(.q-field--dark, .q-field--error) .q-field__bottom,
 .q-field:not(.q-field--dark) .q-field__marginal { color: var(--ec-text-secondary); }
+
+/* The label of the field that is being typed in */
+.q-field--dark.q-field--highlighted:not(.q-field--error) .q-field__label { color: var(--ec-text-brand); }
 
 body .q-field--error .q-field__bottom { color: var(--ec-text-danger); }
 

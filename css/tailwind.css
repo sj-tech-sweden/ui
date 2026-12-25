@@ -1,7 +1,7 @@
 /* Made from tokens/tokens.json by scripts/build.mjs. Do not edit.
    The Tailwind 4 theme for apps without Quasar. Dark, or light with data-theme="light" on <html>. */
 @theme {
-  --font-sans: "Myriad Pro", "Myriad Roman", Arial, sans-serif;
+  --font-sans: "Source Sans 3", Arial, sans-serif;
   --font-heading: "Raleway", Arial, sans-serif;
 
   --radius-md: 4px;
