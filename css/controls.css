@@ -25,10 +25,10 @@
 .ec-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
 .ec-btn--primary { border-color: transparent; background: var(--color-brand-600); color: #fff; }
-.ec-btn--primary:hover:not(:disabled) { background: var(--color-brand-500); color: #fff; }
+.ec-btn--primary:hover:not(:disabled) { background: color-mix(in srgb, var(--color-brand-600) 88%, black); color: #fff; }
 
 .ec-btn--danger { border-color: transparent; background: var(--color-red-600); color: #fff; }
-.ec-btn--danger:hover:not(:disabled) { background: var(--color-red-500); color: #fff; }
+.ec-btn--danger:hover:not(:disabled) { background: color-mix(in srgb, var(--color-red-600) 88%, black); color: #fff; }
 
 /* Tinted, for the actions in a card or a list, where many solid ones would be too much. Green, or red with --danger. */
 .ec-btn--soft {

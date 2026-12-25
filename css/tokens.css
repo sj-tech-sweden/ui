@@ -1,14 +1,20 @@
 /* Made from tokens/tokens.json by scripts/build.mjs. Do not edit. */
 :root {
-  --ec-primary: #3F873F;
+  --ec-primary: #3D843D;
   --ec-primary-600: #2D9148;
   --ec-accent: #35A853;
   --ec-profile-blue: #4F80FF;
 
-  --ec-success: #3F873F;
+  --ec-success: #3D843D;
   --ec-warning: #F7B84B;
-  --ec-danger: #E65656;
-  --ec-info: #3F873F;
+  --ec-danger: #CC4242;
+  --ec-info: #3568E8;
+
+  /* The same as a tint, behind text in that colour */
+  --ec-tint-success: rgba(61, 132, 61, 0.16);
+  --ec-tint-warning: rgba(247, 184, 75, 0.16);
+  --ec-tint-danger: rgba(204, 66, 66, 0.16);
+  --ec-tint-info: rgba(53, 104, 232, 0.16);
 
   --ec-surface-900: #0C1114;
   --ec-surface-800: #11181D;
@@ -67,7 +73,7 @@ body.body--dark {
   --ec-text-brand: #35A853;
   --ec-text-success: #43C36B;
   --ec-text-warning: #F7B84B;
-  --ec-text-danger: #E65656;
+  --ec-text-danger: #EE7B7B;
   --ec-text-info: #8FB0FF;
 }
 

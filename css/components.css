@@ -58,7 +58,7 @@ body.body--dark .ec-header :is(.text-primary, .text-positive) { color: var(--ec-
 
 /* The open page, or the closed group that holds it */
 .ec-side-menu :is(.q-item--active, .ec-side-menu__group--here) {
-  background: rgba(63, 135, 63, 0.16);
+  background: var(--ec-tint-success);
   color: var(--ec-text);
   font-weight: var(--ec-font-semibold);
 }
@@ -232,7 +232,7 @@ body.body--dark .ec-header :is(.text-primary, .text-positive) { color: var(--ec-
 .ec-banner--success { background: var(--ec-success); color: #fff; }
 .ec-banner--warning { background: var(--ec-warning); color: #1a1a1a; }
 .ec-banner--danger { background: var(--ec-danger); color: #fff; }
-.ec-banner--info { background: var(--ec-profile-blue); color: #fff; }
+.ec-banner--info { background: var(--ec-info); color: #fff; }
 
 /* ── Status chip ── */
 .ec-chip {
@@ -248,10 +248,10 @@ body.body--dark .ec-header :is(.text-primary, .text-positive) { color: var(--ec-
   white-space: nowrap;
 }
 
-.ec-chip--success { background: rgba(63, 135, 63, 0.16); color: var(--ec-text-success); }
-.ec-chip--warning { background: rgba(247, 184, 75, 0.16); color: var(--ec-text-warning); }
-.ec-chip--danger { background: rgba(230, 86, 86, 0.16); color: var(--ec-text-danger); }
-.ec-chip--info { background: rgba(79, 128, 255, 0.16); color: var(--ec-text-info); }
+.ec-chip--success { background: var(--ec-tint-success); color: var(--ec-text-success); }
+.ec-chip--warning { background: var(--ec-tint-warning); color: var(--ec-text-warning); }
+.ec-chip--danger { background: var(--ec-tint-danger); color: var(--ec-text-danger); }
+.ec-chip--info { background: var(--ec-tint-info); color: var(--ec-text-info); }
 .ec-chip--neutral { background: rgba(128, 128, 128, 0.18); color: var(--ec-text-secondary); }
 
 /* ── Metric card ── */

@@ -101,8 +101,9 @@ classes in `controls.css`.
 
 All apps share one light and one dark theme. For text in a brand or status colour, use
 `--ec-text-brand`, `--ec-text-success`, `--ec-text-warning`, `--ec-text-danger` and `--ec-text-info`: they are darker in
-the light theme. `--ec-primary`, `--ec-warning` and `--ec-danger` are for surfaces such as buttons and
-banners, and are the same in both.
+the light theme. `--ec-primary`, `--ec-warning`, `--ec-danger` and `--ec-info` are for surfaces such as
+buttons and banners, and are the same in both. `--ec-tint-success`, `-warning`, `-danger` and `-info` go behind
+text in the same colour.
 
 ## Change a value
 
