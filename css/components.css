@@ -321,9 +321,11 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   justify-content: center;
 }
 
-.ec-date-field__done {
+.ec-date-field__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--ec-space-sm);
   padding: 0 var(--ec-space-sm) var(--ec-space-sm);
-  text-align: right;
 }
 
 .ec-date-range {
@@ -497,7 +499,7 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 
 .ec-table__handle:focus-visible { outline: 2px solid var(--ec-text-brand); outline-offset: -2px; }
 
-/* Under the app header (2000) and dialogs. */
+/* Under the app header (2000) and dialogs. For a table in a dialog, EcTable.vue puts it above the dialog. */
 .ec-table__floating {
   position: fixed;
   z-index: 1500;

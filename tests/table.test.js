@@ -1,5 +1,5 @@
 import { mount } from '@vue/test-utils'
-import { Quasar } from 'quasar'
+import { Quasar, Screen } from 'quasar'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { nextTick } from 'vue'
 import { computeWidths, emptyLayout, isVisible, loadLayout, saveLayout, withDefaults } from '../vue/columns.js'
@@ -129,4 +129,25 @@ it('EcTable with grid is a plain table', () => {
   show({ grid: true })
   expect(page.find('.ec-table').exists()).toBe(false)
   expect(page.find('.q-table--grid').exists()).toBe(true)
+  expect(page.find('[data-testid="gear-columns"]').exists()).toBe(false)
+})
+
+it('EcTable shows the chosen columns and the tools on a phone too', async () => {
+  Screen.lt.sm = true
+  page = mount(EcTable, {
+    props: { columns: [...columns, { name: 'extra', label: 'Extra', field: 'id', defaultVisible: false }], rows, storageKey: 'table', labels, testPrefix: 'gear' },
+    slots: { toolbar: () => 'tools' },
+    global: { plugins: [[Quasar, {}]] },
+    attachTo: document.body,
+  })
+  await nextTick()
+  expect(page.find('.ec-table').exists()).toBe(false)
+  expect(page.text()).toContain('tools')
+  expect(heads()).toEqual(['Name', 'Notes', ''])
+  await page.get('[data-testid="gear-columns"]').trigger('click')
+  await nextTick()
+  outside('col-toggle-notes').click()
+  await nextTick()
+  expect(heads()).toEqual(['Name', ''])
+  Screen.lt.sm = false
 })

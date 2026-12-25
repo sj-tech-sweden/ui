@@ -260,6 +260,7 @@
             <ec-date-field
               v-model="moment"
               time
+              required
               label="Date and time"
               :labels="dateLabels"
             />

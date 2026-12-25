@@ -45,10 +45,12 @@
 // A number field that also takes a sum: type 120+30 or (300-45)/2 and leave the field, or press Enter,
 // to get the result. +50 adds 50 to what was there, and the arrow keys go up and down by `step`. A text that
 // is not a number, or is out of range, stays in the field with a message, and the value is what it was before.
+// A q-form around it is not sent then.
 // All other q-input props pass through.
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useAttrs, watch } from 'vue'
 import { QIcon, QInput, QTooltip } from 'quasar'
 import { calculate, isCalculation } from './calculate.js'
+import { useFormCheck } from './formCheck.js'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
@@ -169,4 +171,16 @@ function commit() {
   send(value)
   emit('commit', value)
 }
+
+useFormCheck({
+  field,
+  check() {
+    commit()
+    return !problem.value || on('disable')
+  },
+  reset() {
+    if (problem.value) text.value = show(props.modelValue)
+    problem.value = ''
+  },
+})
 </script>

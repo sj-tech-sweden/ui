@@ -1,32 +1,16 @@
 <template>
-  <q-table
-    v-if="plain"
-    v-bind="$attrs"
-    :columns="columns"
-  >
-    <template
-      v-for="name in passedSlots"
-      #[name]="scope"
-    >
-      <slot
-        :name="name"
-        v-bind="scope || {}"
-      />
-    </template>
-  </q-table>
   <div
-    v-else
     ref="root"
-    class="ec-table"
-    :style="tableWidth"
+    :class="{ 'ec-table': !plain }"
+    :style="plain ? undefined : tableWidth"
   >
     <div
-      v-if="labels.columns || $slots.toolbar"
+      v-if="canChoose || $slots.toolbar"
       class="ec-table__tools"
     >
       <slot name="toolbar" />
       <q-btn
-        v-if="labels.columns"
+        v-if="canChoose"
         flat
         dense
         icon="view_column"
@@ -78,6 +62,22 @@
       </q-btn>
     </div>
     <q-table
+      v-if="plain"
+      v-bind="$attrs"
+      :columns="cards ? columns : visible"
+    >
+      <template
+        v-for="name in passedSlots"
+        #[name]="scope"
+      >
+        <slot
+          :name="name"
+          v-bind="scope || {}"
+        />
+      </template>
+    </q-table>
+    <q-table
+      v-else
       ref="table"
       v-bind="$attrs"
       :columns="shown"
@@ -159,8 +159,9 @@
 
 <script setup>
 // A q-table where the user chooses the columns and their widths. The column names stay in view when the
-// page scrolls past them. On a phone, and with `grid`, it is a plain q-table. Everything that q-table
-// takes, its slots too, goes on to it. See columns.js for what a column can have.
+// page scrolls past them. On a phone it is a plain q-table with the chosen columns, and with `grid` one with
+// cards, which show what the app puts in them. Everything that q-table takes, its slots too, goes on to it.
+// See columns.js for what a column can have.
 import { ClosePopup as vClosePopup, QBtn, QCheckbox, QIcon, QItem, QItemLabel, QItemSection, QList, QMenu, QSeparator, QTable, QTh, useQuasar } from 'quasar'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useSlots, watch } from 'vue'
 import { clampWidth, computeWidths, emptyLayout, isVisible, loadLayout, saveLayout, withDefaults } from './columns.js'
@@ -181,7 +182,9 @@ const attrs = useAttrs()
 const slots = useSlots()
 const $q = useQuasar()
 
-const plain = computed(() => $q.screen.lt.sm || attrs.grid === '' || !!attrs.grid)
+const cards = computed(() => attrs.grid === '' || !!attrs.grid)
+const plain = computed(() => $q.screen.lt.sm || cards.value)
+const canChoose = computed(() => !!props.labels.columns && !cards.value)
 const passedSlots = computed(() => Object.keys(slots).filter((name) => !['header-cell', 'toolbar'].includes(name)))
 const testId = (part) => (props.testPrefix ? `${props.testPrefix}-${part}` : undefined)
 const nameOf = (column) => column.chooserLabel || column.label || props.labels[column.name] || column.name
@@ -244,8 +247,11 @@ const floating = shallowRef(null)
 const scroller = () => root.value?.querySelector('.q-table__middle')
 let frame = 0
 
+const inDialog = () => !!root.value.closest('.q-dialog')
+
 function topOfView() {
-  const appHeader = document.querySelector('.q-header')?.getBoundingClientRect().bottom ?? 0
+  // A dialog covers the app header.
+  const appHeader = inDialog() ? 0 : document.querySelector('.q-header')?.getBoundingClientRect().bottom ?? 0
   for (let box = root.value.parentElement; box && box !== document.body; box = box.parentElement) {
     if (box.scrollHeight > box.clientHeight + 1 && ['auto', 'scroll'].includes(getComputedStyle(box).overflowY)) {
       return Math.max(appHeader, box.getBoundingClientRect().top)
@@ -256,7 +262,7 @@ function topOfView() {
 
 function update() {
   frame = 0
-  const middle = scroller()
+  const middle = plain.value ? null : scroller()
   const head = middle?.querySelector('thead')
   if (!head) {
     floating.value = null
@@ -274,7 +280,8 @@ function update() {
   const cells = [...head.querySelectorAll('.ec-table__th')]
   floating.value = {
     // At the end of the table it leaves together with it.
-    style: { top: `${Math.min(top, body.bottom - names.height)}px`, left: `${body.left}px`, width: `${middle.clientWidth}px`, height: `${names.height}px` },
+    // Quasar's dialogs have 6000. This stands after its dialog in <body>, so it is above that one only.
+    style: { zIndex: inDialog() ? 6000 : undefined, top: `${Math.min(top, body.bottom - names.height)}px`, left: `${body.left}px`, width: `${middle.clientWidth}px`, height: `${names.height}px` },
     scrolled: middle.scrollLeft,
     classes: Object.fromEntries(shown.value.map(({ name }, i) => [name, cells[i]?.className])),
   }
