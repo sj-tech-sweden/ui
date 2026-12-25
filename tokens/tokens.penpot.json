@@ -4,7 +4,7 @@
       "$type": "color",
       "brand": {
         "green": {
-          "$value": "#3F873F"
+          "$value": "#3D843D"
         },
         "green-600": {
           "$value": "#2D9148"
@@ -20,16 +20,16 @@
       },
       "semantic": {
         "success": {
-          "$value": "#3F873F"
+          "$value": "#3D843D"
         },
         "warning": {
           "$value": "#F7B84B"
         },
         "danger": {
-          "$value": "#E65656"
+          "$value": "#CC4242"
         },
         "info": {
-          "$value": "#3F873F"
+          "$value": "#3568E8"
         }
       }
     },
@@ -198,7 +198,7 @@
         },
         "text-danger": {
           "$type": "color",
-          "$value": "#E65656"
+          "$value": "#EE7B7B"
         },
         "text-info": {
           "$type": "color",

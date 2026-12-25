@@ -62,13 +62,13 @@ If the token import worked, Penpot should already have these as tokens. If not, 
 
 1. Open **Assets > Colors**.
 2. Add the following solid colors:
-   - `brand/green` #3F873F
+   - `brand/green` #3D843D
    - `brand/green-600` #2D9148
    - `brand/green-dark` #35A853
    - `profile/blue` #4F80FF
-   - `semantic/success` #3F873F
+   - `semantic/success` #3D843D
    - `semantic/warning` #F7B84B
-   - `semantic/danger` #E65656
+   - `semantic/danger` #CC4242
    - `surface/900` #0C1114
    - `surface/800` #11181D
    - `surface/700` #182228

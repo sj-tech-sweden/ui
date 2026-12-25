@@ -6,12 +6,13 @@ body.body--light .text-accent { color: var(--ec-text-brand) !important; }
 body.body--light .text-positive { color: var(--ec-text-success) !important; }
 body.body--light .text-warning { color: var(--ec-text-warning) !important; }
 body.body--light .text-negative { color: var(--ec-text-danger) !important; }
+body.body--light .text-info { color: var(--ec-text-info) !important; }
 
 /* Green and dark surfaces look the same in both themes, so text on them keeps the bright colours. */
 body.body--light :is(.bg-primary, .bg-dark, .bg-black, .q-tooltip, .q-notification) {
   --ec-text-brand: #35A853;
   --ec-text-success: #43C36B;
   --ec-text-warning: #F7B84B;
-  --ec-text-danger: #E65656;
+  --ec-text-danger: #EE7B7B;
   --ec-text-info: #8FB0FF;
 }

@@ -12,7 +12,7 @@ All values reference `tokens/tokens.json`.
 - **Height:** 44px minimum (touch target)
 - **Width:** fits the label + padding (do not force a fixed width unless labels are equal)
 - **Padding:** 12px vertical, 20px horizontal
-- **Background:** `brand/green` (#3F873F)
+- **Background:** `brand/green` (#3D843D)
 - **Text:** White, Raleway 600, 14px, line-height 20px
 - **Radius:** 8px
 - **Hover:** `brand/green-600` (#2D9148)
@@ -34,7 +34,7 @@ All values reference `tokens/tokens.json`.
 
 - **Height:** 44px minimum
 - **Padding:** 12px vertical, 20px horizontal
-- **Background:** `semantic/danger` (#E65656)
+- **Background:** `semantic/danger` (#CC4242)
 - **Text:** White, Raleway 600, 14px, line-height 20px
 - **Radius:** 8px
 
@@ -43,7 +43,7 @@ All values reference `tokens/tokens.json`.
 ### Default Card
 
 - **Background:** `surface/700` (#182228)
-- **Border:** 1px rgba(63, 135, 63, 0.08)
+- **Border:** 1px rgba(61, 132, 61, 0.08)
 - **Radius:** 8px
 - **Shadow:** `shadow/card` (0 1px 0 rgba(0,0,0,0.25))
 - **Padding:** 16px
@@ -51,7 +51,7 @@ All values reference `tokens/tokens.json`.
 ### Active Card
 
 - Same as Default Card
-- **Left rail:** 3px `brand/green` (#3F873F)
+- **Left rail:** 3px `brand/green` (#3D843D)
 
 ## Forms
 
@@ -63,7 +63,7 @@ All values reference `tokens/tokens.json`.
 - **Label:** `text/secondary`, Myriad Pro 400, 14px
 - **Value:** `text/primary`, Myriad Pro 400, 16px
 - **Placeholder:** `text/secondary` at 60% opacity
-- **Focus border:** `brand/green` (#3F873F)
+- **Focus border:** `brand/green` (#3D843D)
 - **Padding:** 12px 16px
 
 ### Filled Input
@@ -101,7 +101,7 @@ All values reference `tokens/tokens.json`.
 - **Padding:** 10px 14px
 - **Margin:** 6px 10px
 - **Radius:** 8px
-- **Hover / Active:** background rgba(63, 135, 63, 0.08), text `text/primary`
+- **Hover / Active:** background rgba(61, 132, 61, 0.08), text `text/primary`
 
 ### Drawer Header
 
@@ -113,7 +113,7 @@ All values reference `tokens/tokens.json`.
 ### Scanner Target
 
 - **Background:** `surface/800` (#11181D)
-- **Border:** 2px dashed `brand/green` (#3F873F)
+- **Border:** 2px dashed `brand/green` (#3D843D)
 - **Radius:** 16px
 - **Min height:** 160px
 - **Icon:** `brand/green`, 48px
@@ -121,7 +121,7 @@ All values reference `tokens/tokens.json`.
 
 ### Scan Feedback / Success
 
-- **Background:** rgba(63, 135, 63, 0.12)
+- **Background:** rgba(61, 132, 61, 0.12)
 - **Border:** 1px `brand/green`
 - **Icon:** `semantic/success`
 - **Text:** `text/primary`
@@ -130,7 +130,7 @@ All values reference `tokens/tokens.json`.
 
 ### Status / Success
 
-- **Background:** rgba(63, 135, 63, 0.16)
+- **Background:** rgba(61, 132, 61, 0.16)
 - **Text:** `#43C36B`, Myriad Pro 600, 12px
 - **Radius:** 999px
 - **Padding:** 4px 10px
@@ -142,14 +142,14 @@ All values reference `tokens/tokens.json`.
 
 ### Status / Danger
 
-- **Background:** rgba(230, 86, 86, 0.16)
-- **Text:** `#E65656`, Myriad Pro 600, 12px
+- **Background:** rgba(204, 66, 66, 0.16)
+- **Text:** `#EE7B7B`, Myriad Pro 600, 12px
 
 ## Banners
 
 ### Banner / Success
 
-- **Background:** `semantic/success` (#3F873F)
+- **Background:** `semantic/success` (#3D843D)
 - **Text:** white, Myriad Pro 400, 14px
 - **Radius:** 8px
 - **Padding:** 12px 16px
@@ -161,7 +161,7 @@ All values reference `tokens/tokens.json`.
 
 ### Banner / Danger
 
-- **Background:** `semantic/danger` (#E65656)
+- **Background:** `semantic/danger` (#CC4242)
 - **Text:** white
 
 ## Header

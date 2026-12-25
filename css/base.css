@@ -10,6 +10,17 @@ html, body, body.body--dark, body.body--light {
 
 body { font-family: var(--ec-font-body); }
 
+/* The browser's own parts, such as scrollbars and a time picker, follow the theme. The class of the theme
+   is on <body>, and the page behind it shows when a phone scrolls past the edge. */
+body.body--light { color-scheme: light; }
+body.body--dark { color-scheme: dark; }
+html:has(> body.body--dark) {
+  background: var(--ec-surface-900);
+  color-scheme: dark;
+}
+
+body .q-item__label--caption { color: var(--ec-text-secondary); }
+
 h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6,
 .q-toolbar__title, .q-dialog__title, .q-table__title {
   font-family: var(--ec-font-heading);
@@ -23,8 +34,10 @@ a:not([class]) { color: var(--ec-text-brand); }
 /* Labels are written as they should be read. */
 .q-btn, .q-tab { text-transform: none; }
 
-/* The brand green is too dark for text and icons on a dark surface. */
+/* The colours of buttons and banners are too dark for text and icons on a dark surface. */
 body.body--dark :is(.text-primary, .text-positive) { color: var(--ec-text-brand) !important; }
+body.body--dark .text-negative { color: var(--ec-text-danger) !important; }
+body.body--dark .text-info { color: var(--ec-text-info) !important; }
 
 .ec-text-success { color: var(--ec-text-success) !important; }
 .ec-text-warning { color: var(--ec-text-warning) !important; }
@@ -86,8 +99,8 @@ body .q-list.q-list--separator > .q-virtual-scroll__content > .q-item-type + .q-
    element has a text colour of its own. */
 body.body--dark :is(.bg-grey-1, .bg-grey-2, .bg-grey-3):not([class*="text-"]) { background: rgba(255, 255, 255, 0.08) !important; }
 body.body--dark :is(.bg-amber-1, .bg-orange-1, .bg-orange-2):not([class*="text-"]) { background: rgba(247, 184, 75, 0.2) !important; }
-body.body--dark .bg-green-1:not([class*="text-"]) { background: rgba(63, 135, 63, 0.25) !important; }
-body.body--dark .bg-red-1:not([class*="text-"]) { background: rgba(230, 86, 86, 0.2) !important; }
+body.body--dark .bg-green-1:not([class*="text-"]) { background: rgba(61, 132, 61, 0.25) !important; }
+body.body--dark .bg-red-1:not([class*="text-"]) { background: rgba(204, 66, 66, 0.2) !important; }
 body.body--dark .bg-blue-1:not([class*="text-"]) { background: rgba(79, 128, 255, 0.2) !important; }
 
 /* ── Side menu ── */
@@ -128,6 +141,8 @@ body .q-drawer.q-drawer--bordered { border-color: var(--ec-border); }
 .q-field:not(.q-field--dark, .q-field--highlighted) .q-field__label,
 .q-field:not(.q-field--dark, .q-field--error) .q-field__bottom,
 .q-field:not(.q-field--dark) .q-field__marginal { color: var(--ec-text-secondary); }
+
+body .q-field--error .q-field__bottom { color: var(--ec-text-danger); }
 
 /* ── Touch ── */
 /* Small round buttons get a size that a finger can hit. Colour dots may be smaller. */

@@ -25,21 +25,32 @@ for (const name of ['dark', 'light']) {
     ['drawer text', theme['drawer-text'].$value, 'drawer', theme['drawer-bg'].$value, 4.5],
     ...['brand', 'success', 'warning', 'danger', 'info'].flatMap((kind) => {
       const text = theme[`text-${kind}`].$value
-      // Bright red on the dark surface is just under 4.5; it is used for short texts and icons.
-      const least = name === 'light' ? 4.5 : 4.4
-      return [[`${kind} text`, text, 'surface', theme.surface.$value, least], [`${kind} text`, text, 'page', theme.page.$value, least]]
+      return [[`${kind} text`, text, 'surface', theme.surface.$value, 4.5], [`${kind} text`, text, 'page', theme.page.$value, 4.5]]
     }),
     ['brand green', t.color.brand.green.$value, 'surface', theme.surface.$value, 3],
     ['danger', t.color.semantic.danger.$value, 'surface', theme.surface.$value, 3],
   ]
-  for (const [kind, token] of [...['success', 'warning', 'danger'].map((name) => [name, t.color.semantic[name]]), ['info', t.color.profile['primary-blue']]]) {
+  for (const [kind, token] of ['success', 'warning', 'danger', 'info'].map((name) => [name, t.color.semantic[name]])) {
     const back = tint(token.$value, theme.surface.$value, 0.16)
-    pairs.push([`${kind} text`, theme[`text-${kind}`].$value, 'chip', back, name === 'light' ? 4.5 : 3])
+    pairs.push([`${kind} text`, theme[`text-${kind}`].$value, 'chip', back, 4.5])
   }
   for (const [what, front, where, back, least] of pairs) {
     const ratio = contrast(front, back)
     if (ratio < least) failed += 1
     console.log(`${ratio < least ? 'FAIL' : 'ok  '} ${name}: ${what} on ${where} ${ratio.toFixed(2)} (at least ${least})`)
   }
+}
+
+// Text on buttons and banners. The colours are the same in both themes.
+for (const [what, back, front] of [
+  ['white', t.color.brand.green.$value, '#FFFFFF'],
+  ['white', t.color.semantic.success.$value, '#FFFFFF'],
+  ['white', t.color.semantic.danger.$value, '#FFFFFF'],
+  ['white', t.color.semantic.info.$value, '#FFFFFF'],
+  ['dark text', t.color.semantic.warning.$value, '#1A1A1A'],
+]) {
+  const ratio = contrast(front, back)
+  if (ratio < 4.5) failed += 1
+  console.log(`${ratio < 4.5 ? 'FAIL' : 'ok  '} ${what} on ${back} ${ratio.toFixed(2)} (at least 4.5)`)
 }
 process.exit(failed ? 1 : 0)

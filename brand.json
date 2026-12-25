@@ -1,10 +1,10 @@
 {
-  "primary": "#3F873F",
+  "primary": "#3D843D",
   "secondary": "#26A69A",
   "accent": "#35A853",
   "dark": "#0C1114",
-  "positive": "#3F873F",
-  "negative": "#E65656",
-  "info": "#3F873F",
+  "positive": "#3D843D",
+  "negative": "#CC4242",
+  "info": "#3568E8",
   "warning": "#F7B84B"
 }

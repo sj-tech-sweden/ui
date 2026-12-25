@@ -12,6 +12,7 @@ const v = (group, name) => {
 }
 const fonts = (list) => list.map((name) => (name.includes(' ') || name === 'Raleway' ? `"${name}"` : name)).join(', ')
 const shadow = (s) => `${s.x} ${s.y} ${s.blur}${s.spread === '0px' ? '' : ` ${s.spread}`} ${s.color}`.replaceAll('0px', '0')
+const tint = (color) => `rgba(${[1, 3, 5].map((i) => parseInt(color.slice(i, i + 2), 16)).join(', ')}, 0.16)`
 const group = (name, prefix, format = (x) => x) =>
   Object.keys(t[name]).filter((key) => !key.startsWith('$')).map((key) => `  --ec-${prefix}-${key}: ${format(v(name, key))};`)
 
@@ -41,6 +42,9 @@ const tokensCss = `/* ${note} */
   --ec-warning: ${v('color.semantic', 'warning')};
   --ec-danger: ${v('color.semantic', 'danger')};
   --ec-info: ${v('color.semantic', 'info')};
+
+  /* The same as a tint, behind text in that colour */
+${['success', 'warning', 'danger', 'info'].map((kind) => `  --ec-tint-${kind}: ${tint(v('color.semantic', kind))};`).join('\n')}
 
   --ec-surface-900: ${v('surface', '900')};
   --ec-surface-800: ${v('surface', '800')};
@@ -135,14 +139,14 @@ const tailwindCss = `/* ${note}
 
   /* Recording, errors and deleting */
   --color-red-300: #f5a3a3;
-  --color-red-500: ${low(v('color.semantic', 'danger'))};
-  --color-red-600: #cc4242;
+  --color-red-500: #e65656;
+  --color-red-600: ${low(v('color.semantic', 'danger'))};
   --color-red-900: #5a1f1f;
   --color-rose-200: #fbd5d5;
   --color-rose-300: #f5a3a3;
   --color-rose-400: #ee7b7b;
-  --color-rose-500: ${low(v('color.semantic', 'danger'))};
-  --color-rose-600: #cc4242;
+  --color-rose-500: #e65656;
+  --color-rose-600: ${low(v('color.semantic', 'danger'))};
   --color-rose-950: #2b1214;
 
   --color-sky-500: ${low(v('color.profile', 'primary-blue'))};
@@ -198,6 +202,7 @@ body.body--light .text-accent { color: var(--ec-text-brand) !important; }
 body.body--light .text-positive { color: var(--ec-text-success) !important; }
 body.body--light .text-warning { color: var(--ec-text-warning) !important; }
 body.body--light .text-negative { color: var(--ec-text-danger) !important; }
+body.body--light .text-info { color: var(--ec-text-info) !important; }
 
 /* Green and dark surfaces look the same in both themes, so text on them keeps the bright colours. */
 body.body--light :is(.bg-primary, .bg-dark, .bg-black, .q-tooltip, .q-notification) {
