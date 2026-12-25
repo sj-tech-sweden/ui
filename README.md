@@ -78,6 +78,7 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcFileField` | Choose or drop a file, with a message when it is refused | `v-model`, `labels`, `icon`, `maxSize` | `append`, `after` |
 | `EcColorField` | A colour, typed or picked | `v-model`, `labels`, `presets` | |
 | `EcColorPicker` | Ready-made colours and a free choice, for a menu or a dialog | `v-model`, `presets`, `clearLabel` | |
+| `EcFilters` | Fields that narrow a list. On a phone they are behind a button | `label`, `active` (how many are in use) | default (the fields) |
 | `EcDialog` | A dialog with a title, content that scrolls and buttons that stay in view | `v-model`, `title`, `subtitle`, `icon`, `closeLabel`, `size`, `fill`, `form` | default (content), `before`, `title`, `actions` · `submit` |
 | `EcConfirmDialog` | A question before something is done, opened with `$q.dialog` | `title`, `message`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok`, `cancel` |
 | `EcPromptDialog` | A question that is answered with a text, a password, a number or a choice, opened with `$q.dialog` | `title`, `message`, `label`, `type`, `options`, `multiple`, `initial`, `optional`, `check`, `field`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok` (the value), `cancel` |

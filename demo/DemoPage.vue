@@ -175,6 +175,18 @@
         </demo-section>
 
         <demo-section title="EcTable">
+          <ec-filters
+            label="Filters"
+            :active="name ? 1 : 0"
+          >
+            <q-input
+              v-model="name"
+              dense
+              outlined
+              clearable
+              label="Name contains"
+            />
+          </ec-filters>
           <ec-table
             flat
             :rows="gear"
@@ -556,6 +568,7 @@ import EcDateRange from '../vue/EcDateRange.vue'
 import EcDialog from '../vue/EcDialog.vue'
 import EcEmptyState from '../vue/EcEmptyState.vue'
 import EcFileField from '../vue/EcFileField.vue'
+import EcFilters from '../vue/EcFilters.vue'
 import EcHeader from '../vue/EcHeader.vue'
 import EcMetricCard from '../vue/EcMetricCard.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
