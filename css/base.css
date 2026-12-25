@@ -45,6 +45,11 @@ body.body--dark .text-info { color: var(--ec-text-info) !important; }
 .ec-text-info { color: var(--ec-text-info) !important; }
 .ec-text-muted { color: var(--ec-text-secondary) !important; }
 
+/* Quasar's middle greys are the same in both themes, so each is hard to read in one of them. As text, and on flat
+   buttons and icons with such a `color`, they are the shared grey. The lightest and darkest ones stay, for text on
+   a surface that is always dark or always light. */
+body :is(.text-grey, .text-grey-5, .text-grey-6, .text-grey-7, .text-grey-8) { color: var(--ec-text-secondary) !important; }
+
 /* Keep the content clear of the camera cutout of a phone. */
 .q-page-container {
   padding-left: env(safe-area-inset-left);

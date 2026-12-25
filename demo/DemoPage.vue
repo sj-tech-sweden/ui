@@ -126,6 +126,17 @@
             <div class="bg-amber-1 q-pa-sm">
               A pale background
             </div>
+            <span
+              v-for="shade in ['ec-text-muted', 'text-grey', 'text-grey-5', 'text-grey-6', 'text-grey-7', 'text-grey-8']"
+              :key="shade"
+              :class="shade"
+            >{{ shade }}</span>
+            <div class="bg-grey-9 text-white q-pa-sm">
+              Always dark, <span class="text-grey-6">with less important text</span>
+            </div>
+            <div class="bg-primary text-white q-pa-sm">
+              Green, <span class="ec-text-muted">with less important text</span>
+            </div>
           </div>
         </demo-section>
 

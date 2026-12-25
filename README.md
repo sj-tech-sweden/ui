@@ -102,7 +102,9 @@ classes in `controls.css`.
 All apps share one light and one dark theme. For text in a brand or status colour, use
 `--ec-text-brand`, `--ec-text-success`, `--ec-text-warning`, `--ec-text-danger` and `--ec-text-info`: they are darker in
 the light theme. `--ec-primary`, `--ec-warning`, `--ec-danger` and `--ec-info` are for surfaces such as
-buttons and banners, and are the same in both. `--ec-tint-success`, `-warning`, `-danger` and `-info` go behind
+buttons and banners, and are the same in both. For less important text, use the class `ec-text-muted`. Quasar's
+`text-grey` and `text-grey-5` to `-8` look the same, so that they can be read in both themes.
+`--ec-tint-success`, `-warning`, `-danger` and `-info` go behind
 text in the same colour.
 
 ## Buttons
