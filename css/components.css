@@ -511,6 +511,58 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 
 .ec-table__floating .q-table { height: 100%; }
 
+/* A row as a card, on a phone */
+.ec-table__card-place { width: 100%; padding: var(--ec-space-xs) 0; }
+
+.ec-table__card {
+  position: relative;
+  display: grid;
+  gap: var(--ec-space-xs);
+  padding: var(--ec-space-md);
+}
+
+.ec-table__card--link { cursor: pointer; }
+
+.ec-table__card-cell {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ec-space-md);
+  min-width: 0;
+  font-size: var(--ec-size-sm);
+}
+
+/* The app's cell is a <td> with a width and an alignment for a table. */
+.ec-table__card-cell > .q-td {
+  display: block;
+  width: auto !important;
+  height: auto;
+  padding: 0;
+  text-align: right;
+  white-space: normal;
+}
+
+.ec-table__card-cell > :last-child { min-width: 0; overflow-wrap: anywhere; }
+.ec-table__card-label { flex: none; color: var(--ec-text-secondary); }
+
+.ec-table__card-title {
+  font-family: var(--ec-font-heading);
+  font-size: var(--ec-size-base);
+  font-variant-numeric: lining-nums;
+  font-weight: var(--ec-font-semibold);
+}
+.ec-table__card-title > .q-td { font-size: inherit; text-align: left; }
+
+.ec-table__card-select { position: absolute; top: var(--ec-space-md); right: var(--ec-space-md); }
+.ec-table__card-select ~ .ec-table__card-title { padding-right: var(--ec-space-xl); }
+
+.ec-table__card-actions {
+  justify-content: flex-end;
+  margin-top: var(--ec-space-xs);
+  padding-top: var(--ec-space-xs);
+  border-top: 1px solid var(--ec-border);
+}
+
 /* ── Scanner ── */
 .ec-scan {
   display: grid;

@@ -5,10 +5,33 @@
     :style="plain ? undefined : tableWidth"
   >
     <div
-      v-if="canChoose || $slots.toolbar"
+      v-if="canChoose || canSort || $slots.toolbar"
       class="ec-table__tools"
     >
       <slot name="toolbar" />
+      <q-btn
+        v-if="canSort"
+        flat
+        dense
+        icon="sort"
+        :label="labels.sort"
+        :data-testid="testId('sort')"
+      >
+        <q-menu>
+          <q-list dense>
+            <q-item
+              v-for="column in visible.filter((one) => one.sortable)"
+              :key="column.name"
+              v-close-popup
+              clickable
+              :data-testid="testId(`sort-${column.name}`)"
+              @click="table.sort(column.name)"
+            >
+              <q-item-section>{{ nameOf(column) }}</q-item-section>
+            </q-item>
+          </q-list>
+        </q-menu>
+      </q-btn>
       <q-btn
         v-if="canChoose"
         flat
@@ -63,9 +86,57 @@
     </div>
     <q-table
       v-if="plain"
+      ref="table"
       v-bind="$attrs"
-      :columns="cards ? columns : visible"
+      :grid="grid || asCards"
+      :columns="grid ? columns : visible"
     >
+      <!-- One row as a card. Each cell is what the app shows in the table, so nothing is written twice. -->
+      <template
+        v-if="asCards"
+        #item="scope"
+      >
+        <div class="ec-table__card-place">
+          <div
+            class="ec-card ec-table__card"
+            :class="{ 'ec-table__card--link': $attrs.onRowClick }"
+            :data-testid="testId('card')"
+            @click="(event) => $attrs.onRowClick?.(event, scope.row, scope.pageIndex)"
+          >
+            <q-checkbox
+              v-if="selecting"
+              v-model="scope.selected"
+              dense
+              class="ec-table__card-select"
+              :aria-label="$q.lang.table.selectRow"
+              @click.stop
+            />
+            <template
+              v-for="column in scope.cols"
+              :key="column.name"
+            >
+              <div
+                v-if="$slots[cellSlot(column)] || !isEmpty(column.value)"
+                class="ec-table__card-cell"
+                :class="{ 'ec-table__card-title': column.name === titleName, 'ec-table__card-actions': column.name === 'actions' }"
+              >
+                <span
+                  v-if="column.label && column.name !== titleName && column.name !== 'actions'"
+                  class="ec-table__card-label"
+                >{{ column.label }}</span>
+                <slot
+                  v-if="$slots[cellSlot(column)]"
+                  :name="cellSlot(column)"
+                  v-bind="scope"
+                  :col="column"
+                  :value="column.value"
+                />
+                <span v-else>{{ column.value }}</span>
+              </div>
+            </template>
+          </div>
+        </div>
+      </template>
       <template
         v-for="name in passedSlots"
         #[name]="scope"
@@ -161,6 +232,8 @@
 // A q-table where the user chooses the columns and their widths. The column names stay in view when the
 // page scrolls past them. On a phone it is a plain q-table with the chosen columns, and with `grid` one with
 // cards, which show what the app puts in them. Everything that q-table takes, its slots too, goes on to it.
+// With `cards` a phone shows a card for each row, made from the same cells as the table: the first column is
+// the title and `actions` stand at the bottom. A table with a `body` slot stays a table.
 // See columns.js for what a column can have.
 import { ClosePopup as vClosePopup, QBtn, QCheckbox, QIcon, QItem, QItemLabel, QItemSection, QList, QMenu, QSeparator, QTable, QTh, useQuasar } from 'quasar'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useSlots, watch } from 'vue'
@@ -172,9 +245,11 @@ const props = defineProps({
   columns: { type: Array, required: true },
   // Where the browser keeps the choice. Make it different for each table, and for each user.
   storageKey: { type: String, required: true },
-  // { columns, hint, reset, resize: (name) => text }, and { actions } for a column without a label.
-  // Without `columns` there is no button for choosing columns.
+  // { columns, hint, reset, sort, resize: (name) => text }, and { actions } for a column without a label.
+  // Without `columns` there is no button for choosing columns, and without `sort` none for sorting cards.
   labels: { type: Object, required: true },
+  // Rows become cards on a screen that is narrower than this, in pixels: 600 for a phone. 0 is never.
+  cards: { type: Number, default: 0 },
   // Gives the parts a data-testid that starts with this
   testPrefix: { type: String, default: '' },
 })
@@ -182,9 +257,13 @@ const attrs = useAttrs()
 const slots = useSlots()
 const $q = useQuasar()
 
-const cards = computed(() => attrs.grid === '' || !!attrs.grid)
-const plain = computed(() => $q.screen.lt.sm || cards.value)
-const canChoose = computed(() => !!props.labels.columns && !cards.value)
+const grid = computed(() => attrs.grid === '' || !!attrs.grid)
+const asCards = computed(() => !grid.value && $q.screen.width < props.cards && !slots.body && !slots.item)
+const plain = computed(() => $q.screen.lt.sm || grid.value || asCards.value)
+const canChoose = computed(() => !!props.labels.columns && !grid.value)
+const canSort = computed(() => asCards.value && !!props.labels.sort && visible.value.some((column) => column.sortable))
+const cellSlot = (column) => (slots[`body-cell-${column.name}`] ? `body-cell-${column.name}` : 'body-cell')
+const isEmpty = (value) => value === null || value === undefined || value === ''
 const passedSlots = computed(() => Object.keys(slots).filter((name) => !['header-cell', 'toolbar'].includes(name)))
 const testId = (part) => (props.testPrefix ? `${props.testPrefix}-${part}` : undefined)
 const nameOf = (column) => column.chooserLabel || column.label || props.labels[column.name] || column.name
@@ -194,6 +273,7 @@ const layout = ref(loadLayout(props.storageKey))
 watch(() => props.storageKey, (key) => { layout.value = loadLayout(key) })
 const all = computed(() => props.columns.map(withDefaults))
 const visible = computed(() => all.value.filter((column) => isVisible(column, layout.value)))
+const titleName = computed(() => visible.value.find((column) => column.name !== 'actions')?.name)
 
 function save(change) {
   layout.value = { ...layout.value, ...change }

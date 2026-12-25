@@ -114,7 +114,8 @@
             :pagination="{ rowsPerPage: 0 }"
             hide-bottom
             storage-key="demo-gear"
-            :labels="{ columns: 'Columns', hint: 'Shown columns', reset: 'Start over', resize: (column) => `Width of ${column}` }"
+            :cards="600"
+            :labels="{ columns: 'Columns', sort: 'Sort', hint: 'Shown columns', reset: 'Start over', resize: (column) => `Width of ${column}` }"
           />
         </demo-section>
 
