@@ -232,8 +232,8 @@
 // A q-table where the user chooses the columns and their widths. The column names stay in view when the
 // page scrolls past them. On a phone it is a plain q-table with the chosen columns, and with `grid` one with
 // cards, which show what the app puts in them. Everything that q-table takes, its slots too, goes on to it.
-// With `cards` a phone shows a card for each row, made from the same cells as the table: the first column is
-// the title and `actions` stand at the bottom. A table with a `body` slot stays a table.
+// With `cards` a phone shows a card for each row, made from the same cells as the table: the first column, or
+// the one with `cardTitle`, is the title and `actions` stand at the bottom. A table with a `body` slot stays a table.
 // See columns.js for what a column can have.
 import { ClosePopup as vClosePopup, QBtn, QCheckbox, QIcon, QItem, QItemLabel, QItemSection, QList, QMenu, QSeparator, QTable, QTh, useQuasar } from 'quasar'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useSlots, watch } from 'vue'
@@ -273,7 +273,8 @@ const layout = ref(loadLayout(props.storageKey))
 watch(() => props.storageKey, (key) => { layout.value = loadLayout(key) })
 const all = computed(() => props.columns.map(withDefaults))
 const visible = computed(() => all.value.filter((column) => isVisible(column, layout.value)))
-const titleName = computed(() => visible.value.find((column) => column.name !== 'actions')?.name)
+const titleName = computed(() =>
+  (visible.value.find((column) => column.cardTitle) ?? visible.value.find((column) => column.name !== 'actions'))?.name)
 
 function save(change) {
   layout.value = { ...layout.value, ...change }

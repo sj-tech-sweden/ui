@@ -184,6 +184,8 @@ it('EcTable makes a card of each row on a phone, from the cells of the table', a
   outside('sort-name').click()
   await nextTick()
   expect(cards()[0].text()).toContain('A')
+  await page.setProps({ columns: columns.map((column) => ({ ...column, cardTitle: column.name === 'notes' })) })
+  expect(cards()[0].get('.ec-table__card-title').text()).toBe('<y>')
   Screen.lt.sm = false
   Screen.width = width
 })

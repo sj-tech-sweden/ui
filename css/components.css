@@ -543,9 +543,12 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 }
 
 .ec-table__card-cell > :last-child { min-width: 0; overflow-wrap: anywhere; }
+/* A column without a name, such as an icon, stands with the other values */
+.ec-table__card-cell:not(.ec-table__card-title) > :only-child { margin-left: auto; }
 .ec-table__card-label { flex: none; color: var(--ec-text-secondary); }
 
 .ec-table__card-title {
+  order: -1;
   font-family: var(--ec-font-heading);
   font-size: var(--ec-size-base);
   font-variant-numeric: lining-nums;
