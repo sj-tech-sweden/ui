@@ -77,3 +77,19 @@ test('the column names stay in view when the page is scrolled past them', async 
     return cell.textContent.includes('Place') && top >= 0 && top < 200 && cell.contains(document.elementFromPoint(left + width / 3, top + height / 2))
   }))).toBe(true)
 })
+
+test('a dialog has room for its title beside buttons, and stays open while a number is wrong', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Dialog with numbers' }).click()
+  const dialog = page.getByRole('dialog')
+  const title = dialog.getByRole('heading', { name: 'New purchase order' })
+  await expect(title).toBeVisible()
+  await page.waitForTimeout(400) // until it has faded in
+  expect((await title.boundingBox()).width).toBeGreaterThan(150)
+  await dialog.getByLabel('Quantity').fill('5oo')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog.getByLabel('Quantity')).toBeFocused()
+  await dialog.getByLabel('Quantity').fill('500')
+  await dialog.getByRole('button', { name: 'Save' }).click()
+  await expect(dialog).toBeHidden()
+})

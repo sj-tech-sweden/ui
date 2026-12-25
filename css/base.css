@@ -123,6 +123,16 @@ body :is(.q-btn, .q-badge, .q-chip).bg-accent { background: var(--q-primary) !im
 
 body .q-drawer.q-drawer--bordered { border-color: var(--ec-border); }
 
+/* ── Tabs ── */
+.q-tab--active { color: var(--ec-text-brand); }
+.bg-primary .q-tab--active { color: inherit; }
+
+/* The arrows for more tabs stand on top of the tabs, so they need a surface. */
+.q-tabs__arrows--inside > .q-tabs__arrow {
+  border-radius: var(--ec-radius-sm);
+  background: var(--ec-surface);
+}
+
 /* ── Tables ── */
 .q-table__card :is(thead, tr, th, td, .q-table__top, .q-table__bottom),
 .q-table--dark:is(.q-table--vertical-separator, .q-table--cell-separator) > .q-table__top { border-color: var(--ec-border); }
@@ -135,6 +145,8 @@ body .q-drawer.q-drawer--bordered { border-color: var(--ec-border); }
 
 .q-table tbody td { font-size: var(--ec-size-sm); }
 .q-table__bottom { color: var(--ec-text-secondary); }
+/* A warning triangle, but an empty table is not a fault */
+.q-table__bottom-nodata-icon { display: none; }
 
 /* Already in a card, so it needs no frame of its own. */
 .q-card .q-table__card { box-shadow: none; }

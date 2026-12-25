@@ -84,7 +84,8 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 
 `tone` is `success`, `warning`, `danger`, `info` or `neutral` (a banner has no `neutral`). `EcAsyncBtn`,
 `EcDialog`, `EcTable` and the fields pass all other props on to the Quasar component. A `q-form` is not sent
-while a number, date or colour field in it shows that something is wrong. The comments in each
+while a number, date or colour field in it shows that something is wrong, and the filled button of an `EcDialog`
+does nothing until it is repaired. The comments in each
 file say what `labels` holds.
 
 With `base.css` every `q-card` looks like `ec-card`. Use `ec-card--inset` for a card inside another card, and

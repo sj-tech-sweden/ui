@@ -384,14 +384,19 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 .ec-dialog__head {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--ec-space-sm);
   padding: var(--ec-space-md) var(--ec-space-md) var(--ec-space-sm);
 }
 
+/* At the end, also when it went to the second line */
+.ec-dialog__close { margin-left: auto; }
+
 .ec-dialog__icon { color: var(--ec-text-brand); }
 
+/* Buttons beside a title on a phone go below it before the title gets narrower than this. */
 .ec-dialog__text {
-  flex: 1 1 0;
+  flex: 1 1 10em;
   min-width: 0;
 }
 
@@ -450,6 +455,15 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 }
 
 .ec-table__chooser { min-width: 220px; }
+
+/* The name of a column without a label, for screen readers */
+.ec-table__unseen {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 
 :is(.ec-table .q-table__middle, .ec-table__floating) > .q-table {
   width: var(--ec-table-width);
