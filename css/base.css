@@ -35,7 +35,7 @@ a:not([class]) { color: var(--ec-text-brand); }
 .q-btn, .q-tab { text-transform: none; }
 
 /* The colours of buttons and banners are too dark for text and icons on a dark surface. */
-body.body--dark :is(.text-primary, .text-positive) { color: var(--ec-text-brand) !important; }
+body.body--dark :is(.text-primary, .text-secondary, .text-positive) { color: var(--ec-text-brand) !important; }
 body.body--dark .text-negative { color: var(--ec-text-danger) !important; }
 body.body--dark .text-info { color: var(--ec-text-info) !important; }
 
@@ -141,6 +141,9 @@ body .q-drawer.q-drawer--bordered { border-color: var(--ec-border); }
 .q-field:not(.q-field--dark, .q-field--highlighted) .q-field__label,
 .q-field:not(.q-field--dark, .q-field--error) .q-field__bottom,
 .q-field:not(.q-field--dark) .q-field__marginal { color: var(--ec-text-secondary); }
+
+/* The label of the field that is being typed in */
+.q-field--dark.q-field--highlighted:not(.q-field--error) .q-field__label { color: var(--ec-text-brand); }
 
 body .q-field--error .q-field__bottom { color: var(--ec-text-danger); }
 

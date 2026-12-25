@@ -18,4 +18,6 @@ jobs:
           node-version: 26
       - run: npm ci
       - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - run: npm run check:browser
       - run: npm pack --dry-run

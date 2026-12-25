@@ -25,8 +25,8 @@ All values reference `tokens/tokens.json`.
 - **Height:** 44px minimum
 - **Padding:** 12px vertical, 20px horizontal
 - **Background:** transparent
-- **Border:** 1px `border/subtle` (#243138)
-- **Text:** `text/primary` (#E9F1EE), Raleway 600, 14px, line-height 20px
+- **Border:** 1px `text/brand` (#35A853)
+- **Text:** `text/brand` (#35A853), Raleway 600, 14px, line-height 20px
 - **Radius:** 8px
 - **Hover:** background `surface/800` (#11181D)
 
@@ -60,8 +60,8 @@ All values reference `tokens/tokens.json`.
 - **Background:** `surface/800` (#11181D)
 - **Border:** 1px `border/subtle` (#243138)
 - **Radius:** 8px
-- **Label:** `text/secondary`, Myriad Pro 400, 14px
-- **Value:** `text/primary`, Myriad Pro 400, 16px
+- **Label:** `text/secondary`, Source Sans 3 400, 14px
+- **Value:** `text/primary`, Source Sans 3 400, 16px
 - **Placeholder:** `text/secondary` at 60% opacity
 - **Focus border:** `brand/green` (#3D843D)
 - **Padding:** 12px 16px
@@ -85,7 +85,7 @@ All values reference `tokens/tokens.json`.
 ### Table Row
 
 - **Background:** `surface/700` (#182228)
-- **Text:** `text/primary`, Myriad Pro 400, 14px
+- **Text:** `text/primary`, Source Sans 3 400, 14px
 - **Border bottom:** 1px rgba(110, 150, 145, 0.22)
 - **Padding:** 12px 16px
 - **Hover:** background `surface/800`
@@ -96,7 +96,7 @@ All values reference `tokens/tokens.json`.
 ### Drawer Item
 
 - **Background:** transparent
-- **Text:** `drawer/text` (#b8ccc4), Myriad Pro 400, 15px
+- **Text:** `drawer/text` (#b8ccc4), Source Sans 3 400, 15px
 - **Icon:** `brand/green`, 20px
 - **Padding:** 10px 14px
 - **Margin:** 6px 10px
@@ -131,26 +131,26 @@ All values reference `tokens/tokens.json`.
 ### Status / Success
 
 - **Background:** rgba(61, 132, 61, 0.16)
-- **Text:** `#43C36B`, Myriad Pro 600, 12px
+- **Text:** `#43C36B`, Source Sans 3 600, 12px
 - **Radius:** 999px
 - **Padding:** 4px 10px
 
 ### Status / Warning
 
 - **Background:** rgba(247, 184, 75, 0.16)
-- **Text:** `#F7B84B`, Myriad Pro 600, 12px
+- **Text:** `#F7B84B`, Source Sans 3 600, 12px
 
 ### Status / Danger
 
 - **Background:** rgba(204, 66, 66, 0.16)
-- **Text:** `#EE7B7B`, Myriad Pro 600, 12px
+- **Text:** `#EE7B7B`, Source Sans 3 600, 12px
 
 ## Banners
 
 ### Banner / Success
 
 - **Background:** `semantic/success` (#3D843D)
-- **Text:** white, Myriad Pro 400, 14px
+- **Text:** white, Source Sans 3 400, 14px
 - **Radius:** 8px
 - **Padding:** 12px 16px
 
@@ -192,4 +192,4 @@ Use these spacers to keep layouts consistent:
 - **Do not** use pure black; deepest background is `surface/900` (#0C1114).
 - **Do** maintain 4.5:1 minimum contrast for body text.
 - **Do not** introduce new accent colors without updating the tokens.
-- **Do** use Raleway only for headings and button labels; use Myriad Pro for body/data.
+- **Do** use Raleway only for headings and button labels; use Source Sans 3 for body/data.

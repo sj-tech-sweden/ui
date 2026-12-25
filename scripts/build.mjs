@@ -86,7 +86,7 @@ ${theme('light')}
 
 const brand = {
   primary: v('color.brand', 'green'),
-  secondary: '#26A69A',
+  secondary: v('color.brand', 'green'),
   accent: v('color.brand', 'green-dark'),
   dark: v('surface', '900'),
   positive: v('color.semantic', 'success'),

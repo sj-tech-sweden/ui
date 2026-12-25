@@ -83,9 +83,9 @@ If the token import worked, Penpot should already have these as tokens. If not, 
    - `Heading / H1` — Raleway 600, 32px, #E9F1EE
    - `Heading / H2` — Raleway 600, 24px, #E9F1EE
    - `Heading / H3` — Raleway 600, 20px, #E9F1EE
-   - `Body / Regular` — Myriad Pro 400, 16px, #E9F1EE
-   - `Body / Muted` — Myriad Pro 400, 14px, #A8BAB1
-   - `Numeric / ID` — Myriad Pro 400, 14px, #E9F1EE (monospaced fallback optional)
+   - `Body / Regular` — Source Sans 3 400, 16px, #E9F1EE
+   - `Body / Muted` — Source Sans 3 400, 14px, #A8BAB1
+   - `Numeric / ID` — Source Sans 3 400, 14px, #E9F1EE (monospaced fallback optional)
    - `Button / Primary` — Raleway 600, 14px, #FFFFFF
 
 ## Step 6 — Build component library

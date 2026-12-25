@@ -12,7 +12,8 @@
   `tokens/tokens.penpot.json` by hand: run `npm run build`.
 - Import Quasar parts in every component (`import { QBtn } from 'quasar'`), and give each component a test in `tests/`,
   a place in `demo/DemoPage.vue` and a row in the README.
-- Run `npm run check` before a change is done.
+- Run `npm run check` and `npm run check:browser` before a change is done. What only a real browser shows, such as layers,
+  a phone and contrast, is tested in `browser/`.
 - Three apps depend on the names. Removing or renaming one is a breaking change (`!` in the commit).
 - Nothing may load from the internet: the apps run offline and on closed networks.
 - Conventional Commits (`feat(tokens): add a border colour`). Deliver changes as pull requests.

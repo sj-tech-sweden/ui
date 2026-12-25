@@ -1,9 +1,26 @@
 /* Raleway (SIL Open Font License, see fonts/raleway-OFL.txt), bundled so that the apps load nothing
-   from the internet. Latin subset: it covers English and Swedish. */
+   from the internet. Latin subset: it covers English and Swedish.
+   Raleway is for headings, Source Sans 3 (same licence, see fonts/source-sans-3-OFL.txt) for all other text. */
 @font-face {
   font-family: "Raleway";
   src: url("../fonts/raleway-latin.woff2") format("woff2");
   font-weight: 100 900;
   font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-latin-italic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-style: italic;
   font-display: swap;
 }

@@ -68,6 +68,32 @@
           />
         </ec-page-header>
 
+        <demo-section title="Buttons">
+          <div class="demo-line">
+            <q-btn
+              unelevated
+              color="primary"
+              label="Main action"
+            />
+            <q-btn
+              outline
+              color="primary"
+              icon="download"
+              label="Other action"
+            />
+            <q-btn
+              flat
+              color="primary"
+              label="Quiet action"
+            />
+            <q-btn
+              unelevated
+              color="negative"
+              label="Delete"
+            />
+          </div>
+        </demo-section>
+
         <demo-section title="Quasar's own parts, with base.css">
           <q-table
             flat
