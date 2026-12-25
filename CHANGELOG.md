@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.0](https://github.com/sj-tech-sweden/ui/compare/v0.7.0...v0.8.0) (2026-12-25)
+
+
+### Features
+
+* **fonts:** use Source Sans 3 for text, and test in a real browser ([#23](https://github.com/sj-tech-sweden/ui/issues/23)) ([f6e1b3d](https://github.com/sj-tech-sweden/ui/commit/f6e1b3d0b1d12b787dadbabb296e9f0c54d3ec26))
+
 ## [0.7.0](https://github.com/sj-tech-sweden/ui/compare/v0.6.1...v0.7.0) (2026-12-25)
 
 
