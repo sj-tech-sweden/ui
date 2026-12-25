@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.7.0](https://github.com/sj-tech-sweden/ui/compare/v0.6.1...v0.7.0) (2026-12-25)
+
+
+### Features
+
+* **vue:** show the rows of a table as cards on a phone ([#22](https://github.com/sj-tech-sweden/ui/issues/22)) ([5ac3133](https://github.com/sj-tech-sweden/ui/commit/5ac3133f84caebaf1a0b77782c89e41ec6521e05))
+
+
+### Bug Fixes
+
+* **tokens:** make text on buttons and banners readable ([#21](https://github.com/sj-tech-sweden/ui/issues/21)) ([28ae675](https://github.com/sj-tech-sweden/ui/commit/28ae6752a50dd3a0a6a2193f9273f8a0da27c605))
+* **vue:** stop a form while a shared field shows an error ([#19](https://github.com/sj-tech-sweden/ui/issues/19)) ([3e3c08b](https://github.com/sj-tech-sweden/ui/commit/3e3c08b19253a8a0449bfb2a68c61ac70803d8ac))
+
 ## [0.6.1](https://github.com/sj-tech-sweden/ui/compare/v0.6.0...v0.6.1) (2026-12-24)
 
 
