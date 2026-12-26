@@ -2,6 +2,7 @@ import { nextTick } from 'vue'
 import { expect, it, vi } from 'vitest'
 import EcDateField from '../vue/EcDateField.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
+import EcTimeField from '../vue/EcTimeField.vue'
 import { field } from './helpers.js'
 
 const labels = { help: 'Takes a sum', invalid: 'Not a number', range: ({ min, max }) => `Between ${min} and ${max}` }
@@ -152,4 +153,58 @@ it('EcDateField opens a calendar, and closes it when a day is picked', async () 
   expect(sent).toEqual(['2026-12-28'])
   await new Promise((done) => setTimeout(done, 400))
   expect(document.querySelector('.q-date')).toBeNull()
+})
+
+const time = (initial, props) => field(EcTimeField, initial, { labels: { pick: 'Open the clock', invalid: 'Not a time', done: 'OK' }, ...props })
+
+it('EcTimeField takes a short way to type when it is left', async () => {
+  const { type, leave, sent, input } = time('')
+  for (const text of ['9', '930', '9.45', '1830', '08:15', '7:05:30']) {
+    await type(text)
+    await leave()
+  }
+  expect(sent).toEqual(['09:00', '09:30', '09:45', '18:30', '08:15', '07:05'])
+  expect(input.element.value).toBe('07:05')
+})
+
+it('EcTimeField sends a whole time while typing, and an empty one, but not the start of one', async () => {
+  const { type, sent, input } = time('08:00')
+  for (const text of ['1', '18', '18:3', '18:30', '']) await type(text)
+  expect(sent).toEqual(['18:30', ''])
+  expect(input.element.value).toBe('')
+})
+
+it('EcTimeField keeps the value and says when it is not a time', async () => {
+  const { type, leave, sent, page } = time('08:00')
+  for (const text of ['24:00', '12:60', 'noon', '9:3']) {
+    await type(text)
+    await leave()
+    expect(page.text()).toContain('Not a time')
+  }
+  expect(sent).toEqual([])
+})
+
+it('EcTimeField shows a value from elsewhere without its seconds, and does not send it back', async () => {
+  const { leave, sent, value, input } = time('08:15:00')
+  expect(input.element.value).toBe('08:15')
+  await leave()
+  expect(sent).toEqual([])
+  value.value = '21:00'
+  await nextTick()
+  expect(input.element.value).toBe('21:00')
+})
+
+it('EcTimeField opens a clock where the time can be removed, unless it is required', async () => {
+  const buttons = () => [...document.querySelectorAll('.ec-date-field__actions button')].map((button) => button.textContent)
+  const { page, sent } = time('08:15')
+  await page.get('button[aria-label="Open the clock"]').trigger('click')
+  await new Promise((done) => setTimeout(done, 50))
+  expect(document.querySelector('.q-time')).not.toBeNull()
+  expect(buttons()).toEqual(['Clear', 'OK'])
+  document.querySelector('.ec-date-field__actions button').click()
+  expect(sent).toEqual([''])
+  page.unmount()
+  await time('08:15', { required: true }).page.get('button[aria-label="Open the clock"]').trigger('click')
+  await new Promise((done) => setTimeout(done, 50))
+  expect(buttons()).toEqual(['OK'])
 })

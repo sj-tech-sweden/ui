@@ -8,7 +8,7 @@ const open = async (page, theme = 'light') => {
 }
 
 // What axe finds, short enough to read in a log
-const faults = async (page) => (await new AxeBuilder({ page }).analyze()).violations
+const faults = async (page, without = []) => (await new AxeBuilder({ page }).disableRules(without).analyze()).violations
   .flatMap((fault) => fault.nodes.map((node) => `${fault.id}: ${node.html.slice(0, 160)}`))
 
 for (const theme of ['light', 'dark']) {
@@ -92,4 +92,63 @@ test('a dialog has room for its title beside buttons, and stays open while a num
   await dialog.getByLabel('Quantity').fill('500')
   await dialog.getByRole('button', { name: 'Save' }).click()
   await expect(dialog).toBeHidden()
+})
+
+for (const theme of ['light', 'dark']) {
+  test(`a side panel fills the height, scrolls, and can be read, ${theme}`, async ({ page, isMobile }) => {
+    await open(page, theme)
+    await page.getByRole('button', { name: 'Panel right' }).click()
+    const card = page.locator('.ec-side-panel .ec-dialog')
+    await expect(card).toBeVisible()
+    await page.waitForTimeout(400) // until it has moved in
+    const screen = page.viewportSize()
+    const box = await card.boundingBox()
+    expect(box).toEqual({ x: isMobile ? 0 : screen.width - 420, y: 0, width: isMobile ? screen.width : 420, height: screen.height })
+    await expect(page.getByRole('button', { name: 'Undo the last one' })).toBeInViewport()
+    expect(await faults(page)).toEqual([])
+    await page.getByRole('button', { name: 'Close' }).click()
+    await expect(card).toBeHidden()
+  })
+
+  test(`a list with status labels can be read, ${theme}`, async ({ page }) => {
+    await open(page, theme)
+    await page.getByLabel('Computer', { exact: true }).click({ force: true }) // on a phone the box around it takes the tap
+    const row = page.getByRole('option', { name: 'Light desk' })
+    await expect(row).toContainText('Old version')
+    await page.waitForTimeout(400) // until it has faded in
+    // Quasar's own: the list stands outside the parts of the page, and on a phone it is a dialog without a name.
+    expect(await faults(page, ['region', 'aria-dialog-name'])).toEqual([])
+  })
+}
+
+test('a panel from below is as high as its content', async ({ page }) => {
+  await open(page)
+  await page.getByRole('button', { name: 'Panel bottom' }).click()
+  const card = page.locator('.ec-side-panel .ec-dialog')
+  await expect(card).toBeVisible()
+  await page.waitForTimeout(400)
+  const { y, height } = await card.boundingBox()
+  expect(Math.round(y + height)).toBe(page.viewportSize().height)
+  expect(height).toBeLessThan(page.viewportSize().height * 0.8)
+})
+
+test('the page beside a panel can be used, and Esc and a click there leave the panel open', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'the panel covers the page')
+  await open(page)
+  await page.getByRole('button', { name: 'Panel beside the page' }).click()
+  const panel = page.locator('.ec-side-panel .ec-dialog')
+  await expect(panel).toBeVisible()
+  await page.getByLabel('Name contains').fill('Speaker')
+  await page.keyboard.press('Escape')
+  await expect(panel).toBeVisible()
+})
+
+test('a time is picked on the clock', async ({ page }) => {
+  await open(page)
+  const field = page.getByLabel('Time', { exact: true })
+  await page.getByRole('button', { name: 'Open the clock' }).click()
+  await page.locator('.q-time__clock-position').filter({ hasText: /^14$/ }).click()
+  await page.locator('.q-time__clock-position').filter({ hasText: /^45$/ }).click()
+  await page.getByRole('button', { name: 'OK' }).click()
+  await expect(field).toHaveValue('14:45')
 })

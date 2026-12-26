@@ -32,9 +32,21 @@
           <q-item-label
             v-if="opt.caption"
             caption
+            class="ec-select__caption"
           >
             {{ opt.caption }}
           </q-item-label>
+        </q-item-section>
+        <q-item-section
+          v-if="opt.chips?.length"
+          side
+          class="ec-select__chips"
+        >
+          <ec-status-chip
+            v-for="chip in opt.chips"
+            :key="chip.label"
+            v-bind="chip"
+          />
         </q-item-section>
       </q-item>
     </template>
@@ -81,12 +93,14 @@
 // new customer or venue and then select it. All other q-select props pass through.
 import { computed, ref, useSlots, watch } from 'vue'
 import { QIcon, QItem, QItemLabel, QItemSection, QSelect } from 'quasar'
+import EcStatusChip from './EcStatusChip.vue'
 
 defineOptions({ inheritAttrs: false })
 const props = defineProps({
   // The value of the chosen option, or a list of them with `multiple`
   modelValue: { type: [String, Number, Boolean, Array], default: null },
-  // Texts, or { label, value, caption, icon, disable }. The caption is searched too.
+  // Texts, or { label, value, caption, icon, chips, disable }. The caption is searched too, and can have more than one
+  // line (\n). `chips` are status labels at the end of the row: [{ label, tone, icon }], as for EcStatusChip.
   options: { type: Array, default: () => [] },
   multiple: Boolean,
   // What the list says when nothing fits

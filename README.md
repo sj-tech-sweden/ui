@@ -68,7 +68,8 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcNumberField` | A number field that takes a sum, such as 120+30 | `v-model`, `labels`, `min`, `max`, `step`, `integer`, `decimals`, `units`, `nullable`, `live`, `hint` | default, `append` · `commit` |
 | `EcDateField` | A date, or a date and time, typed or picked | `v-model`, `labels`, `time`, `options`, `required` | |
 | `EcDateRange` | A start and an end that can't be before it | `v-model:from`, `v-model:to`, `labels`, `options` | |
-| `EcSelect` | Choose from a list by typing a part of the name, and add what is missing | `v-model`, `options`, `emptyLabel`, `multiple`, `newLabel`, `allowNew`, `remote`, `loading` | `prepend`, `append`, `before`, `after` · `create`, `search` |
+| `EcTimeField` | A time of day, typed or picked. 9, 930 and 9.30 are enough to type | `v-model`, `labels`, `required` | |
+| `EcSelect` | Choose from a list by typing a part of the name, and add what is missing. An option can have a caption, an icon and status labels (`chips`) | `v-model`, `options`, `emptyLabel`, `multiple`, `newLabel`, `allowNew`, `remote`, `loading` | `prepend`, `append`, `before`, `after` · `create`, `search` |
 | `EcPasswordField` | A password or another secret, with a button that shows it | `v-model`, `labels` | `append` |
 | `EcCopyField` | A link or a key that can be copied | `value`, `labels` | `copied` |
 | `EcScan` | Takes in a code: typed, with the camera, from an NFC tag, or as text in a picture | `labels`, `active`, `initial`, `readText` | `captured` |
@@ -80,12 +81,13 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcColorPicker` | Ready-made colours and a free choice, for a menu or a dialog | `v-model`, `presets`, `clearLabel` | |
 | `EcFilters` | Fields that narrow a list. On a phone they are behind a button | `label`, `active` (how many are in use) | default (the fields) |
 | `EcDialog` | A dialog with a title, content that scrolls and buttons that stay in view | `v-model`, `title`, `subtitle`, `icon`, `closeLabel`, `size`, `fill`, `form` | default (content), `before`, `title`, `actions` · `submit` |
+| `EcSidePanel` | The same along a side of the screen, for a history or the details of what is chosen. On a phone it fills the screen | those of `EcDialog`, `side` (`right`, `left`, `bottom`), `beside` (the page stays usable) | those of `EcDialog` |
 | `EcConfirmDialog` | A question before something is done, opened with `$q.dialog` | `title`, `message`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok`, `cancel` |
 | `EcPromptDialog` | A question that is answered with a text, a password, a number or a choice, opened with `$q.dialog` | `title`, `message`, `label`, `type`, `options`, `multiple`, `initial`, `optional`, `check`, `field`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok` (the value), `cancel` |
 
 `tone` is `success`, `warning`, `danger`, `info` or `neutral` (a banner has no `neutral`). `EcAsyncBtn`,
-`EcDialog`, `EcTable` and the fields pass all other props on to the Quasar component. A `q-form` is not sent
-while a number, date or colour field in it shows that something is wrong, and the filled button of an `EcDialog`
+`EcDialog`, `EcSidePanel`, `EcTable` and the fields pass all other props on to the Quasar component. A `q-form` is not sent
+while a number, date, time or colour field in it shows that something is wrong, and the filled button of an `EcDialog`
 does nothing until it is repaired. The comments in each
 file say what `labels` holds.
 
