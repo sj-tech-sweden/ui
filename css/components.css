@@ -942,12 +942,6 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   gap: var(--ec-space-md);
 }
 
-/* Two beside each other on a phone, so that more of them are seen at once */
-@media (max-width: 599px) {
-  .ec-label-editor__ready { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--ec-space-sm); }
-  .ec-label-editor__ready button { grid-template-rows: 90px auto auto auto; }
-}
-
 .ec-label-editor__ready + .ec-label-editor__heading { margin-top: var(--ec-space-lg); }
 
 .ec-label-editor__ready button {
@@ -963,6 +957,12 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   font: inherit;
   text-align: left;
   cursor: pointer;
+}
+
+/* Two beside each other on a phone, so that more of them are seen at once */
+@media (max-width: 599px) {
+  .ec-label-editor__ready { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--ec-space-sm); }
+  .ec-label-editor__ready button { grid-template-rows: 90px auto auto auto; }
 }
 
 .ec-label-editor__ready button:is(:hover, :focus-visible) { border-color: var(--ec-text-brand); outline: 1px solid var(--ec-text-brand); }
