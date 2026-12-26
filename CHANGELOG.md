@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.11.1](https://github.com/sj-tech-sweden/ui/compare/v0.11.0...v0.11.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **panel:** keep some of the page in view above a tall panel from below ([#32](https://github.com/sj-tech-sweden/ui/issues/32)) ([868a4b7](https://github.com/sj-tech-sweden/ui/commit/868a4b79b021ccf5783dde08777b6874434186bc))
+
 ## [0.11.0](https://github.com/sj-tech-sweden/ui/compare/v0.10.0...v0.11.0) (2026-12-26)
 
 
