@@ -74,8 +74,8 @@ describe('EcLabelEditor', () => {
     expect(value.value.elements).toMatchObject([{ kind: 'text', text: '{tag}' }])
     expect(page.get('.ec-label-editor__image').html()).toContain('LGT-0042')
     expect(shows().element.value).toBe('{Asset tag}')
-    await shows().setValue('{Asset tag} · {loc')
-    await shows().setValue('{Asset tag} · {location}')
+    await shows().setValue('{Asset tag} · {pla')
+    await shows().setValue('{Asset tag} · {place}')
     expect(value.value.elements[0].text).toBe('{tag} · {place}')
     expect(page.get('.ec-label-editor__image').html()).toContain('LGT-0042 · Shelf B3')
     await button('Undo').trigger('click')
@@ -86,26 +86,43 @@ describe('EcLabelEditor', () => {
     expect(value.value.elements).toHaveLength(1)
   })
 
+  it('keeps the fields of the product behind its name, and finds them with a search', async () => {
+    const { value, page, button, shows } = editor(empty())
+    const names = () => page.findAll('.ec-label-editor__side--add .ec-label-editor__field').map((each) => each.find('span').text())
+    expect(names()).toEqual(['Name', 'Asset tag', 'Place', 'Serial number', 'Product', 'Location', 'Company'])
+    const group = page.findAll('.ec-label-editor__side--add [aria-expanded]')[0]
+    await group.trigger('click')
+    expect(group.attributes('aria-expanded')).toBe('true')
+    expect(names()).toEqual(['Name', 'Asset tag', 'Place', 'Serial number', 'Product', 'Manufacturer', 'Category', 'Location', 'Company'])
+    await button('Manufacturer').trigger('click')
+    expect(value.value.elements[0].text).toBe('{manufacturer}')
+    expect(shows().element.value).toBe('{Product: Manufacturer}')
+    await shows().setValue('{product: category}')
+    expect(value.value.elements[0].text).toBe('{category}')
+    await page.get('.ec-label-editor__side--add input').setValue('path')
+    expect(names()).toEqual(['Location: Whole path'])
+  })
+
   it('says when there is no field with that name', async () => {
     const { page, button, shows } = editor(empty())
-    await button('Product').trigger('click')
-    await shows().setValue('{Produkt}')
-    expect(page.text()).toContain('There is no field named: Produkt')
+    await button('Name').trigger('click')
+    await shows().setValue('{Nam}')
+    expect(page.text()).toContain('There is no field named: Nam')
   })
 
   it('moves, copies and removes with the keyboard, but not while someone types', async () => {
     const { value, button, box, shows } = editor(empty())
-    await button('Product').trigger('click')
+    await button('Name').trigger('click')
     const { x } = value.value.elements[0]
-    await box('{Product}').trigger('keydown', { key: 'ArrowRight' })
-    await box('{Product}').trigger('keydown', { key: 'ArrowLeft', shiftKey: true })
+    await box('{Name}').trigger('keydown', { key: 'ArrowRight' })
+    await box('{Name}').trigger('keydown', { key: 'ArrowLeft', shiftKey: true })
     expect(value.value.elements[0].x).toBe(x - 4.5)
-    await box('{Product}').trigger('keydown', { key: 'd', ctrlKey: true })
+    await box('{Name}').trigger('keydown', { key: 'd', ctrlKey: true })
     expect(value.value.elements).toHaveLength(2)
     expect(value.value.elements[1].id).not.toBe(value.value.elements[0].id)
     await shows().trigger('keydown', { key: 'Delete' })
     expect(value.value.elements).toHaveLength(2)
-    await box('{Product}').trigger('keydown', { key: 'Delete' })
+    await box('{Name}').trigger('keydown', { key: 'Delete' })
     expect(value.value.elements).toHaveLength(1)
   })
 
@@ -192,13 +209,13 @@ describe('EcLabelEditor', () => {
     const { value, page, button } = editor(old)
     expect(page.get('.ec-label-editor__image').html()).toContain('Moving light')
     expect(value.value.version).toBeUndefined()
-    await button('Location').trigger('click')
+    await button('Place').trigger('click')
     expect(value.value).toMatchObject({ version: 2, elements: [{ text: '{name}' }, { text: '{place}' }] })
   })
 
   it('starts over when the app gives another design', async () => {
     const { value, button } = editor(empty())
-    await button('Product').trigger('click')
+    await button('Name').trigger('click')
     value.value = labelDemo.readyMade[1].design
     await nextTick()
     expect(button('Undo').attributes('disabled')).toBeDefined()

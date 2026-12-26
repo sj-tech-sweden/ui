@@ -54,30 +54,12 @@
           <h3 class="ec-label-editor__heading">
             {{ group.title }}
           </h3>
-          <q-input
-            v-if="group.fields.length > 8"
-            v-model="search"
-            dense
-            outlined
-            clearable
-            :label="labels.searchFields"
-          >
-            <template #prepend>
-              <q-icon name="search" />
-            </template>
-          </q-input>
-          <div class="ec-label-editor__list">
-            <button
-              v-for="field in group.shown"
-              :key="field.key"
-              type="button"
-              class="ec-label-editor__field"
-              @click="add({ kind: 'text', text: `{${field.key}}` }, group.part)"
-            >
-              <span>{{ field.label }}</span>
-              <span class="ec-label-editor__value">{{ group.value(field) }}</span>
-            </button>
-          </div>
+          <ec-label-fields
+            :fields="group.fields"
+            :value="group.value"
+            :labels="labels"
+            @pick="(field) => add({ kind: 'text', text: `{${field.key}}` }, group.part)"
+          />
         </template>
       </div>
 
@@ -235,6 +217,7 @@
             :key="element.id"
             :element="element"
             :fields="fieldsFor(parent)"
+            :value="fieldValue"
             :logos="logos"
             :repeats="repeats"
             :labels="labels"
@@ -430,10 +413,11 @@
 // An older design is made into one in mm when it is opened, and the app gets it with the first change.
 // The app has the fields, the texts, the ready-made designs, the saving and the printing.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from 'vue'
-import { QBtn, QCheckbox, QIcon, QInput, QItem, QItemSection, QSelect, QSeparator, QSpace } from 'quasar'
+import { QBtn, QCheckbox, QIcon, QItem, QItemSection, QSelect, QSeparator, QSpace } from 'quasar'
 import { checkLabels, convertDesign, createElement, fitDesign, labelPages, labelRolls, pageSvg, unprintableMm } from '@sj-tech-sweden/label-printing'
 import EcDialog from './EcDialog.vue'
 import EcLabelElement from './EcLabelElement.vue'
+import EcLabelFields from './EcLabelFields.vue'
 import EcLabelPreview from './EcLabelPreview.vue'
 import EcNumberField from './EcNumberField.vue'
 import EcUndoRedo from './EcUndoRedo.vue'
@@ -441,7 +425,8 @@ import { find, GRID, mapElements, moved, resized, tidy, turned, withNames } from
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
-  // [{ key, label, code }]: what a text can show. `code` is for the one to put in a new barcode or QR code.
+  // [{ key, label, group, code }]: what a text can show. Those with the same `group`, such as the product of a device, are
+  // behind that name. `code` is for the one to put in a new barcode or QR code.
   fields: { type: Array, required: true },
   // The heading above them, such as "Fields of a device"
   fieldsTitle: { type: String, required: true },
@@ -709,10 +694,7 @@ const kinds = computed(() => [
   { kind: 'repeat', icon: 'view_column', on: props.repeats.length && !part.value },
 ].filter(({ on = true }) => on))
 
-const search = ref('')
 const groups = computed(() => {
-  const wanted = (search.value ?? '').trim().toLowerCase()
-  const matching = (fields) => fields.filter((field) => !wanted || field.label.toLowerCase().includes(wanted))
   const value = (field, of, whole) => String(props.content.value({ kind: 'text', source: field.key }, of, whole) ?? '')
   const all = []
   const repeat = repeatOf(part.value)
@@ -721,8 +703,11 @@ const groups = computed(() => {
     all.push({ title: repeat.fieldsTitle ?? repeat.label, fields: repeat.fields, part: part.value, value: (field) => (first === undefined ? '' : value(field, first, item.value)) })
   }
   all.push({ title: props.fieldsTitle, fields: props.fields, part: null, value: (field) => value(field, item.value) })
-  return all.map((group) => ({ ...group, shown: matching(group.fields) }))
+  return all
 })
+
+/** What a field shows, where the chosen element is */
+const fieldValue = (field) => groups.value.find(({ fields }) => fields.includes(field))?.value(field) ?? ''
 
 /** Puts something new in the middle, in the repeated part when that is chosen. */
 function add(partial, into = part.value) {

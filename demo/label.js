@@ -91,20 +91,24 @@ export const labelTexts = {
 export const labelDemo = {
   fieldsTitle: 'Fields of a device',
   fields: [
-    { key: 'name', label: 'Product' },
+    { key: 'name', label: 'Name' },
     { key: 'tag', label: 'Asset tag', code: true },
-    { key: 'place', label: 'Location' },
+    { key: 'place', label: 'Place' },
     { key: 'serial', label: 'Serial number' },
-    { key: 'owner', label: 'Company' },
-    { key: 'phone', label: 'Phone' },
+    { key: 'manufacturer', group: 'Product', label: 'Manufacturer' },
+    { key: 'category', group: 'Product', label: 'Category' },
+    { key: 'path', group: 'Location', label: 'Whole path' },
+    { key: 'shelfCode', group: 'Location', label: 'Code' },
+    { key: 'owner', group: 'Company', label: 'Name' },
+    { key: 'phone', group: 'Company', label: 'Phone' },
   ],
   repeats: [
     { key: 'sockets', label: 'Socket', fieldsTitle: 'Fields of a socket', fields: [{ key: 'number', label: 'Socket' }, { key: 'channel', label: 'Channel' }] },
   ],
   logos: [{ key: 'company', label: 'Company logo' }],
   items: [
-    { name: 'Moving light 300 W', tag: 'LGT-0042', place: 'Shelf B3', serial: 'A81-2207', ...owner, sockets: sockets(3) },
-    { name: 'Stage box 16 in, 8 out', tag: 'BOX-0007', place: '', serial: 'S16-0093', ...owner, sockets: sockets(6) },
+    { name: 'Moving light 300 W', tag: 'LGT-0042', place: 'Shelf B3', serial: 'A81-2207', manufacturer: 'Robe', category: 'Moving lights', path: 'Warehouse / Hall A / Shelf B3', shelfCode: 'A-B3', ...owner, sockets: sockets(3) },
+    { name: 'Stage box 16 in, 8 out', tag: 'BOX-0007', place: '', serial: 'S16-0093', manufacturer: 'Midas', category: 'Stage boxes', path: '', shelfCode: '', ...owner, sockets: sockets(6) },
   ],
   content: {
     value: (element, item, parent) => item?.[element.source] ?? parent?.[element.source],

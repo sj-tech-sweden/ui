@@ -20,7 +20,7 @@ const middle = ({ x, y, width, height }) => ({ x: x + width / 2, y: y + height /
 
 test('something is moved, lines up with the rest, is resized, and it can be undone', async ({ page }) => {
   const { editor, box, field } = await open(page)
-  const before = await box('{Product}').boundingBox()
+  const before = await box('{Name}').boundingBox()
   const scale = before.width / 36 // it is 36 mm wide
   await drag(page, middle(before), 0, 3 * scale)
   await page.mouse.up()
@@ -28,7 +28,7 @@ test('something is moved, lines up with the rest, is resized, and it can be undo
   await expect(field('From left')).toHaveValue('3')
 
   // Nearly in line with the QR code, whose upper edge is at 4 mm
-  await drag(page, middle(await box('{Product}').boundingBox()), 0, -3.2 * scale)
+  await drag(page, middle(await box('{Name}').boundingBox()), 0, -3.2 * scale)
   await expect(editor.locator('.ec-label-editor__guide--y')).toBeVisible()
   await page.mouse.up()
   await expect(field('From top')).toHaveValue('4')
@@ -55,10 +55,10 @@ test('nothing lies on top of something else when there is little height', async 
 test('a finger chooses first and moves then', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'needs a touch screen')
   const { box, field } = await open(page)
-  await box('{Product}').tap()
+  await box('{Name}').tap()
   await expect(field('From top')).toHaveValue('4')
-  const start = middle(await box('{Product}').boundingBox())
-  const scale = (await box('{Product}').boundingBox()).width / 36
+  const start = middle(await box('{Name}').boundingBox())
+  const scale = (await box('{Name}').boundingBox()).width / 36
   const client = await page.context().newCDPSession(page)
   const touch = (type, y) => client.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: start.x, y }] })
   await touch('touchStart', start.y)
@@ -110,7 +110,7 @@ for (const theme of ['light', 'dark']) {
   test(`the editor and its ready-made designs can be read, ${theme}`, async ({ page }) => {
     const { editor, box } = await open(page, theme)
     const faults = async () => (await new AxeBuilder({ page }).analyze()).violations.flatMap((fault) => fault.nodes.map((node) => `${fault.id}: ${node.html.slice(0, 160)}`))
-    await box('{Product}').click()
+    await box('{Name}').click()
     await expect(editor.locator('.is-chosen')).toBeVisible()
     expect(await faults()).toEqual([])
     await editor.getByRole('button', { name: 'Ready-made' }).click()
@@ -118,3 +118,14 @@ for (const theme of ['light', 'dark']) {
     expect(await faults()).toEqual([])
   })
 }
+
+test('a field of the product is put in a text, from the menu beside it', async ({ page }) => {
+  const { editor, box } = await open(page)
+  await box('{Name}').click()
+  await editor.getByRole('button', { name: 'Insert a field' }).click()
+  const menu = page.locator('.ec-label-editor__menu')
+  await menu.getByRole('button', { name: 'Product' }).click()
+  await menu.getByRole('button', { name: /^Manufacturer/ }).click()
+  await expect(menu).toBeHidden()
+  await expect(editor.getByRole('textbox', { name: 'Shows' })).toHaveValue(/\{Product: Manufacturer\}/)
+})

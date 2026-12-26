@@ -777,6 +777,8 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 }
 
 .ec-label-editor__field > :first-child { flex-shrink: 0; max-width: 65%; overflow-wrap: anywhere; }
+.ec-label-editor__field--inside { margin-left: var(--ec-space-md); }
+.ec-label-editor__menu { width: min(320px, 90vw); padding: var(--ec-space-sm); }
 .ec-label-editor__field:is(:hover, [aria-current]) { border-color: var(--ec-text-brand); }
 
 .ec-label-editor__value {

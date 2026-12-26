@@ -29,18 +29,14 @@
           :aria-label="labels.insertField"
         >
           <q-tooltip>{{ labels.insertField }}</q-tooltip>
-          <q-menu>
-            <q-list dense>
-              <q-item
-                v-for="field in fields"
-                :key="field.key"
-                v-close-popup
-                clickable
-                @click="insert(field)"
-              >
-                <q-item-section>{{ field.label }}</q-item-section>
-              </q-item>
-            </q-list>
+          <q-menu ref="menu">
+            <ec-label-fields
+              class="ec-label-editor__menu"
+              :fields="fields"
+              :value="value"
+              :labels="labels"
+              @pick="insert"
+            />
           </q-menu>
         </q-btn>
       </template>
@@ -170,8 +166,9 @@
 <script setup>
 // The settings of what is chosen in an EcLabelEditor. Not for use on its own.
 import { computed, nextTick, ref, watch } from 'vue'
-import { ClosePopup as vClosePopup, QBtn, QInput, QItem, QItemSection, QList, QMenu, QSelect, QToggle, QTooltip } from 'quasar'
+import { QBtn, QInput, QMenu, QSelect, QToggle, QTooltip } from 'quasar'
 import { fieldsIn } from '@sj-tech-sweden/label-printing'
+import EcLabelFields from './EcLabelFields.vue'
 import EcNumberField from './EcNumberField.vue'
 import { withKeys, withNames } from './labelDesign.js'
 
@@ -179,6 +176,8 @@ const props = defineProps({
   element: { type: Object, required: true },
   // The fields that it can show
   fields: { type: Array, required: true },
+  // Gives what a field shows
+  value: { type: Function, required: true },
   logos: { type: Array, required: true },
   repeats: { type: Array, required: true },
   labels: { type: Object, required: true },
@@ -188,6 +187,7 @@ const emit = defineEmits(['change', 'typing', 'turn', 'copy', 'remove'])
 
 // The text is kept as it was typed, also while a name is half written.
 const textField = ref(null)
+const menu = ref(null)
 const text = ref(withNames(props.element.text, props.fields))
 watch(() => [props.element.id, props.element.text], () => {
   if (withKeys(text.value, props.fields) !== props.element.text) text.value = withNames(props.element.text, props.fields)
@@ -199,6 +199,7 @@ function type(value) {
   emit('typing', { text: withKeys(text.value, props.fields) })
 }
 async function insert(field) {
+  menu.value.hide()
   const input = textField.value.nativeEl
   const at = input?.selectionStart ?? text.value.length
   const added = withNames(`{${field.key}}`, props.fields)

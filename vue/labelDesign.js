@@ -6,22 +6,25 @@ export const tidy = (value) => Math.round(value * 100) / 100
 export const onGrid = (value) => tidy(Math.round(value / GRID) * GRID)
 const within = (value, least, most) => Math.min(Math.max(value, least), Math.max(least, most))
 
+/** The name of a field, also outside its group: "Product: Manufacturer" */
+export const fullName = ({ group, label }) => (group ? `${group}: ${label}` : label)
+
 /** `{name}` as `{Product}`, for the user. Two fields with the same name keep their keys. */
 export function withNames(text, fields) {
   return String(text ?? '').replace(/\{([^{}]+)\}/g, (all, key) => {
     const field = fields.find((each) => each.key === key)
-    return field && nameOf(field, fields) ? `{${field.label}}` : all
+    return field && nameOf(field, fields) ? `{${fullName(field)}}` : all
   })
 }
 /** The other way round. Capitals don't matter. */
 export function withKeys(text, fields) {
   return String(text ?? '').replace(/\{([^{}]+)\}/g, (all, name) => {
     const wanted = name.trim().toLowerCase()
-    const field = fields.find((each) => each.label.toLowerCase() === wanted && nameOf(each, fields))
+    const field = fields.find((each) => fullName(each).toLowerCase() === wanted && nameOf(each, fields))
     return field ? `{${field.key}}` : all
   })
 }
-const nameOf = (field, fields) => fields.filter((each) => each.label.toLowerCase() === field.label.toLowerCase()).length === 1
+const nameOf = (field, fields) => fields.filter((each) => fullName(each).toLowerCase() === fullName(field).toLowerCase()).length === 1
 
 /** The element with this id and the repeated part that holds it. */
 export function find(design, id) {
