@@ -74,7 +74,30 @@
         >
           <div class="ec-label-editor__sheet">
             <div class="ec-label-editor__measure">
-              {{ measure }}
+              <span>{{ measure }}</span>
+              <template v-if="pages.length > 1">
+                <q-btn
+                  flat
+                  round
+                  dense
+                  size="sm"
+                  icon="chevron_left"
+                  :aria-label="labels.previousLabel"
+                  :disable="pageIndex <= 0"
+                  @click="shownPage = pageIndex - 1"
+                />
+                <span>{{ pageIndex + 1 }} / {{ pages.length }}</span>
+                <q-btn
+                  flat
+                  round
+                  dense
+                  size="sm"
+                  icon="chevron_right"
+                  :aria-label="labels.nextLabel"
+                  :disable="pageIndex >= pages.length - 1"
+                  @click="shownPage = pageIndex + 1"
+                />
+              </template>
             </div>
             <div
               class="ec-label-editor__label"
@@ -197,13 +220,13 @@
             v-for="problem in problems"
             :key="`${problem.id} ${problem.code}`"
             type="button"
-            @click="chosen = problem.id"
+            @click="look(problem)"
           >
             <q-icon
               name="warning"
               size="xs"
             />
-            <span><b>{{ problem.name }}</b> {{ labels.problems[problem.code] }}</span>
+            <span><b>{{ problem.name }}</b> {{ labels.problems[problem.code] }}{{ problem.items.length && items.length > 1 ? ` (${problem.items.length} / ${items.length})` : '' }}</span>
           </button>
         </div>
       </div>
@@ -414,7 +437,7 @@
 // The app has the fields, the texts, the ready-made designs, the saving and the printing.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from 'vue'
 import { QBtn, QCheckbox, QIcon, QItem, QItemSection, QSelect, QSeparator, QSpace } from 'quasar'
-import { checkLabels, convertDesign, createElement, fitDesign, labelPages, labelRolls, pageSvg, unprintableMm } from '@sj-tech-sweden/label-printing'
+import { checkItems, checkLabels, convertDesign, createElement, fitDesign, labelPages, labelRolls, pageSvg, unprintableMm } from '@sj-tech-sweden/label-printing'
 import EcDialog from './EcDialog.vue'
 import EcLabelElement from './EcLabelElement.vue'
 import EcLabelFields from './EcLabelFields.vue'
@@ -522,7 +545,11 @@ const item = computed(() => props.items[shownItem.value] ?? null)
 const drag = shallowRef(null)
 const shown = computed(() => (drag.value ? patched(design.value, drag.value.id, drag.value.patch) : design.value))
 const pages = computed(() => labelPages(shown.value, item.value, props.content))
-const page = computed(() => pages.value[0])
+// What doesn't fit goes on more labels. They can be looked at, and what is on them is changed on the first.
+const shownPage = ref(0)
+const pageIndex = computed(() => Math.min(shownPage.value, pages.value.length - 1))
+const page = computed(() => pages.value[pageIndex.value])
+watch([item, chosen], () => { shownPage.value = 0 })
 const image = computed(() => pageSvg(page.value, { width: '100%', height: '100%', skipBad: true }))
 const margin = computed(() => unprintableMm(shown.value))
 const mm = (value) => `${tidy(value)}`
@@ -531,13 +558,33 @@ const measure = computed(() => {
   const size = `${mm(page.value.widthMm)} × ${mm(page.value.heightMm)} mm`
   return [grow && props.labels.anyLength, size, pages.value.length > 1 && props.labels.severalLabels(pages.value.length)].filter(Boolean).join(' · ')
 })
-const problems = computed(() => checkLabels(pages.value, margin.value).map((problem) => {
-  const { element: each, parent: inside } = find(shown.value, problem.id)
-  return { ...problem, name: nameOf(each, inside) }
-}))
+// The label that is shown is checked at once. All the others take longer, so they wait until nothing changes for a moment.
+const others = shallowRef([])
+let checking = null
+watch([design, () => props.items], () => {
+  clearTimeout(checking)
+  checking = setTimeout(() => { others.value = checkItems(design.value, props.items, props.content) }, 300)
+}, { immediate: true })
+onBeforeUnmount(() => clearTimeout(checking))
+const problems = computed(() => {
+  const same = (one) => (other) => one.id === other.id && one.code === other.code
+  const here = checkLabels(pages.value, margin.value)
+  return [
+    ...here.map((problem) => ({ ...problem, items: others.value.find(same(problem))?.items ?? [] })),
+    ...others.value.filter((problem) => !problem.items.includes(shownItem.value) && !here.some(same(problem))),
+  ].flatMap((problem) => {
+    const { element: each, parent: inside } = find(shown.value, problem.id)
+    return each ? [{ ...problem, name: nameOf(each, inside) }] : []
+  })
+})
+/** Goes to what a problem is about, on a label that has it. */
+function look({ id, items: at }) {
+  chosen.value = id
+  if (at.length && !at.includes(shownItem.value)) [shownItem.value] = at
+}
 
 const itemsOf = (repeat) => props.content.items?.(repeat, item.value) ?? []
-const boxes = computed(() => shown.value.elements.flatMap((each) => {
+const boxes = computed(() => (pageIndex.value ? [] : shown.value.elements).flatMap((each) => {
   const drawn = page.value.parts.filter((one) => one.id === each.id)
   // What comes after a repeated part on a label that grows is moved.
   const at = each.kind !== 'repeat' && drawn.length ? drawn[0] : each
@@ -600,8 +647,8 @@ const roomFor = (repeat) => ({
   h: repeat ? repeat.h : design.value.grow === 'height' ? Infinity : design.value.heightMm,
 })
 
-/** The edges and middles of everything else, to line up with. */
-function targetsFor({ element: each, parent: repeat }) {
+/** The edges and middles of everything else, to line up with. A side that is pulled only lines up with edges. */
+function targetsFor({ element: each, parent: repeat }, middles) {
   const space = roomFor(repeat)
   const edge = repeat ? { x: 0, y: 0 } : margin.value
   const targets = { x: [edge.x], y: [edge.y] }
@@ -609,8 +656,11 @@ function targetsFor({ element: each, parent: repeat }) {
   if (Number.isFinite(space.h)) targets.y.push(space.h / 2, space.h - edge.y)
   for (const other of (repeat ?? design.value).elements) {
     if (other.id === each.id) continue
-    targets.x.push(other.x, other.x + other.w / 2, other.x + other.w)
-    targets.y.push(other.y, other.y + other.h / 2, other.y + other.h)
+    targets.x.push(other.x, other.x + other.w)
+    targets.y.push(other.y, other.y + other.h)
+    if (!middles) continue
+    targets.x.push(other.x + other.w / 2)
+    targets.y.push(other.y + other.h / 2)
   }
   return targets
 }
@@ -626,9 +676,12 @@ function grab(event, box, corner = '') {
   const found = find(design.value, box.id)
   const from = found.element
   const offset = { x: box.x - from.x, y: box.y - from.y }
-  const targets = targetsFor(found)
+  const targets = targetsFor(found, !corner)
   const start = { x: event.clientX, y: event.clientY, scale: scale.value }
   let started = false
+  const follow = ({ guides: near, ...patch }) => {
+    drag.value = { id: from.id, patch, guides: Object.fromEntries(Object.entries(near).map(([axis, at]) => [axis, at + offset[axis]])) }
+  }
 
   const move = (now) => {
     if (now.pointerId !== event.pointerId) return
@@ -637,13 +690,11 @@ function grab(event, box, corner = '') {
     started = true
     const by = [dx / start.scale, dy / start.scale]
     const space = roomFor(found.parent)
+    const reach = now.altKey ? 0 : 5 / start.scale
     if (corner) {
-      const patch = resized(from, corner, ...by, { room: space, square: from.kind === 'qrcode', least: from.kind === 'line' ? 0.3 : 1 })
-      drag.value = { id: from.id, patch, guides: {} }
-    } else {
-      const { guides: near, ...patch } = moved(from, ...by, { room: space, targets, reach: now.altKey ? 0 : 5 / start.scale })
-      drag.value = { id: from.id, patch, guides: Object.fromEntries(Object.entries(near).map(([axis, at]) => [axis, at + offset[axis]])) }
-    }
+      const options = { room: space, targets, reach, square: from.kind === 'qrcode', least: from.kind === 'line' ? 0.3 : 1 }
+      follow(resized(from, corner, ...by, options))
+    } else follow(moved(from, ...by, { room: space, targets, reach }))
   }
   const done = (now) => {
     if (now.pointerId !== undefined && now.pointerId !== event.pointerId) return
@@ -821,6 +872,8 @@ const readySizes = computed(() => {
   const known = sizeOptions.value.map((option) => (option.widthMm ? option : { ...option, widthMm: width, heightMm: height }))
   return [{ value: 'own', label: props.labels.ownSize }, ...known]
 })
+// The problems that come from the size of the label, and not from a value
+const CROWDED = ['small-code', 'close-code', 'text-cut', 'outside']
 const readyShown = computed(() => {
   if (!choosing.value) return []
   const size = readySizes.value.find((option) => option.value === readySize.value)
@@ -828,7 +881,7 @@ const readyShown = computed(() => {
   for (const { label, caption, group = '', design: made } of props.readyMade) {
     const own = convertDesign(made)
     const next = size?.widthMm ? fitted(own, measures(size, readyUpright.value)) : own
-    const tight = checkLabels(labelPages(next, item.value, props.content), unprintableMm(next)).length > 0
+    const tight = checkLabels(labelPages(next, item.value, props.content), unprintableMm(next)).some(({ code }) => CROWDED.includes(code))
     if (!groups.has(group)) groups.set(group, [])
     groups.get(group).push({ label, caption: caption || (size?.widthMm ? '' : sizeName(next)), design: next, tight })
   }

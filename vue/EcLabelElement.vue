@@ -18,7 +18,6 @@
       :error="Boolean(unknown)"
       :error-message="unknown ? `${labels.unknownField}: ${unknown}` : undefined"
       @update:model-value="type"
-      @keydown.enter.prevent
     >
       <template #append>
         <q-btn
@@ -43,7 +42,7 @@
     </q-input>
 
     <template v-if="element.kind === 'text'">
-      <div class="ec-label-editor__row">
+      <div class="ec-label-editor__fields">
         <ec-number-field
           :model-value="element.size"
           :label="labels.size"
@@ -55,38 +54,38 @@
           :decimals="2"
           @update:model-value="(size) => emit('change', { size })"
         />
-        <div
-          class="ec-label-editor__buttons"
-          role="group"
-          :aria-label="labels.look"
+        <ec-number-field
+          :model-value="element.lines"
+          :label="labels.lines"
+          :labels="labels.number"
+          integer
+          :min="1"
+          :max="9"
+          @update:model-value="(lines) => emit('change', { lines })"
+        />
+      </div>
+      <div
+        class="ec-label-editor__buttons"
+        role="group"
+        :aria-label="labels.look"
+      >
+        <q-btn
+          v-for="{ name, icon, on, patch } in looks"
+          :key="name"
+          flat
+          dense
+          :icon="icon"
+          :aria-label="labels[name]"
+          :aria-pressed="on ? 'true' : 'false'"
+          @click="emit('change', patch)"
         >
-          <q-btn
-            v-for="{ name, icon, on, patch } in looks"
-            :key="name"
-            flat
-            dense
-            :icon="icon"
-            :aria-label="labels[name]"
-            :aria-pressed="on ? 'true' : 'false'"
-            @click="emit('change', patch)"
-          >
-            <q-tooltip>{{ labels[name] }}</q-tooltip>
-          </q-btn>
-        </div>
+          <q-tooltip>{{ labels[name] }}</q-tooltip>
+        </q-btn>
       </div>
       <q-toggle
         :model-value="element.fit"
         :label="labels.fit"
         @update:model-value="(fit) => emit('change', { fit })"
-      />
-      <ec-number-field
-        :model-value="element.lines"
-        :label="labels.lines"
-        :labels="labels.number"
-        integer
-        :min="1"
-        :max="9"
-        @update:model-value="(lines) => emit('change', { lines })"
       />
     </template>
 
@@ -195,7 +194,8 @@ watch(() => [props.element.id, props.element.text], () => {
 const unknown = computed(() => fieldsIn(withKeys(text.value, props.fields)).find((key) => !props.fields.some((field) => field.key === key)))
 
 function type(value) {
-  text.value = String(value ?? '').replace(/\n/g, ' ')
+  // Only a text has more than one line
+  text.value = props.element.kind === 'text' ? String(value ?? '') : String(value ?? '').replace(/\n/g, ' ')
   emit('typing', { text: withKeys(text.value, props.fields) })
 }
 async function insert(field) {
@@ -211,6 +211,7 @@ async function insert(field) {
 const looks = computed(() => [
   { name: 'bold', icon: 'format_bold', on: props.element.bold, patch: { bold: !props.element.bold } },
   ...['left', 'center', 'right'].map((align) => ({ name: align, icon: `format_align_${align}`, on: props.element.align === align, patch: { align } })),
+  ...['top', 'middle', 'bottom'].map((valign) => ({ name: valign, icon: `vertical_align_${valign === 'middle' ? 'center' : valign}`, on: props.element.valign === valign, patch: { valign } })),
 ])
 const places = computed(() => {
   const least = props.element.kind === 'line' ? 0.1 : 1
