@@ -756,7 +756,7 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 .ec-label-editor__kinds .q-btn { padding: var(--ec-space-xs); }
 .ec-label-editor__kinds .q-btn__content { font-size: var(--ec-size-sm); }
 
-.ec-label-editor__list { display: grid; gap: var(--ec-space-xs); }
+.ec-label-editor__list { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--ec-space-xs); }
 .ec-label-editor__list + .ec-label-editor__heading { margin-top: var(--ec-space-md); }
 .q-field + .ec-label-editor__list { margin-top: var(--ec-space-sm); }
 
