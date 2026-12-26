@@ -124,7 +124,7 @@ describe('EcLabelEditor', () => {
   })
 
   it('takes a ready-made design, and steps through the items', async () => {
-    const { value, page, button } = editor(empty())
+    const { value, page, button } = editor(createDesign({ widthMm: 25, heightMm: 29, grow: 'width' }))
     await button('Ready-made').trigger('click')
     await nextTick()
     const strip = [...document.querySelectorAll('.ec-label-editor__ready button')].find((each) => each.textContent.includes('Port strip'))
@@ -135,6 +135,32 @@ describe('EcLabelEditor', () => {
     await button('Next').trigger('click')
     expect(page.get('.ec-label-editor__measure').text()).toBe('any length · 131 × 29 mm')
     expect(page.text()).toContain('Stage box 16 in, 8 out')
+  })
+
+  it('takes a ready-made design in the size of the label', async () => {
+    const { value, button } = editor(createDesign({ widthMm: 62, heightMm: 100 }))
+    await button('Ready-made').trigger('click')
+    await nextTick()
+    const ready = [...document.querySelectorAll('.ec-label-editor__ready button')]
+    expect(ready).toHaveLength(labelDemo.readyMade.length)
+    ready[0].click()
+    await nextTick()
+    expect(value.value).toMatchObject({ widthMm: 62, heightMm: 100, elements: [{ text: '{name}' }, { text: '{tag} · {place}' }, {}, { kind: 'qrcode' }] })
+    expect(Math.max(...value.value.elements.map((each) => each.y + each.h))).toBeGreaterThan(70)
+  })
+
+  it('fits what is on the label to another size, and back again', async () => {
+    const [{ design }] = labelDemo.readyMade
+    const { value, page, button } = editor(design)
+    await button('Turn the label').trigger('click')
+    expect(value.value).toMatchObject({ widthMm: 29, heightMm: 62 })
+    const under = [...value.value.elements].sort((a, b) => a.y - b.y)
+    expect(under.every((each) => each.x + each.w <= 29)).toBe(true)
+    await button('Turn the label').trigger('click')
+    expect(value.value).toEqual(design)
+    await page.get('.q-checkbox').trigger('click')
+    await button('Turn the label').trigger('click')
+    expect(value.value).toEqual({ ...design, widthMm: 29, heightMm: 62 })
   })
 
   it('turns the label, also one that grows', async () => {

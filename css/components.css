@@ -930,6 +930,9 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 .ec-label-editor__problems .q-icon { color: var(--ec-text-warning); }
 .ec-label-editor :is(.ec-label-editor__field, .ec-label-editor__stage, .ec-label-editor__problems button):focus-visible { outline: 2px solid var(--ec-text-brand); outline-offset: -2px; }
 
+.ec-label-editor__ready-size { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ec-space-sm); margin-bottom: var(--ec-space-md); }
+.ec-label-editor__ready-size .q-select { flex: 1 1 220px; max-width: 360px; }
+
 .ec-label-editor__ready {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
@@ -938,7 +941,8 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 
 .ec-label-editor__ready button {
   display: grid;
-  grid-template-rows: 130px auto auto;
+  grid-template-rows: 130px auto auto auto;
+  align-content: start;
   gap: var(--ec-space-xs);
   padding: var(--ec-space-sm);
   border: 1px solid var(--ec-border);
@@ -951,6 +955,8 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 }
 
 .ec-label-editor__ready button:is(:hover, :focus-visible) { border-color: var(--ec-text-brand); outline: 1px solid var(--ec-text-brand); }
+
+.ec-label-editor__tight { display: flex; align-items: center; gap: var(--ec-space-xs); color: var(--ec-text-warning); font-size: 0.8rem; }
 
 .ec-label-preview { display: grid; place-items: center; min-width: 0; min-height: 0; padding: var(--ec-space-sm); background: var(--ec-bg); }
 .ec-label-preview svg { width: auto; max-width: 100%; height: auto; max-height: 100%; background: #fff; box-shadow: var(--ec-shadow-card); }

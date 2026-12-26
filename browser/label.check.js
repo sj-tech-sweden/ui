@@ -15,6 +15,7 @@ async function drag(page, from, dx, dy) {
   await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 3 })
   await page.mouse.move(from.x + dx, from.y + dy, { steps: 3 })
 }
+const sizeIn = (part) => part.locator('.q-select', { hasText: 'Label size' })
 const middle = ({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 })
 
 test('something is moved, lines up with the rest, is resized, and it can be undone', async ({ page }) => {
@@ -58,17 +59,31 @@ test('a finger chooses first and moves then', async ({ page, isMobile }) => {
 
 test('another roll and a size of your own', async ({ page }) => {
   const { editor, field } = await open(page)
-  await editor.getByRole('combobox', { name: 'Label size' }).click({ force: true })
+  await sizeIn(editor).click()
   await page.getByRole('option', { name: '29 mm, any length' }).click()
-  await expect(editor.locator('.ec-label-editor__measure')).toHaveText(/^any length · 62 × 29 mm$/)
+  await expect(editor.locator('.ec-label-editor__measure')).toHaveText(/^any length · 70 × 29 mm$/)
   await field('Height').fill('50')
   await field('Height').press('Enter')
   await expect(editor.locator('.ec-label-editor__measure')).toContainText('× 50 mm')
 })
 
+test('a ready-made design is put on another size of label', async ({ page }) => {
+  const { editor } = await open(page)
+  await editor.getByRole('button', { name: 'Ready-made' }).click()
+  const dialog = page.getByRole('dialog')
+  await sizeIn(dialog).click()
+  await page.getByRole('option', { name: /^100 × 62 mm/ }).click()
+  await dialog.getByRole('button', { name: 'Turn the label' }).click()
+  await dialog.getByRole('button', { name: /Property of/ }).click()
+  await expect(editor.locator('.ec-label-editor__measure')).toHaveText('62 × 100 mm')
+  await expect(editor.locator('.ec-label-editor__problems')).toHaveCount(0)
+})
+
 test('a long label is scrolled, not made too small to read', async ({ page }) => {
   const { editor, box } = await open(page)
   await editor.getByRole('button', { name: 'Ready-made' }).click()
+  await sizeIn(page.getByRole('dialog')).click()
+  await page.getByRole('option', { name: 'As each one is made' }).click()
   await page.getByRole('button', { name: /Port strip/ }).click()
   await editor.getByRole('button', { name: 'Next', exact: true }).click()
   const stage = editor.locator('.ec-label-editor__stage')

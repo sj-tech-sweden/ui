@@ -315,7 +315,7 @@
               :max="1000"
               :step="1"
               :decimals="1"
-              @update:model-value="(value) => change({ ...design, [`${side}Mm`]: value })"
+              @update:model-value="(value) => resize({ [`${side}Mm`]: value })"
             />
           </div>
           <div class="ec-label-editor__actions">
@@ -329,6 +329,12 @@
               @click="turnLabel"
             />
           </div>
+          <q-checkbox
+            v-if="design.elements.length"
+            v-model="fitting"
+            dense
+            :label="labels.fitContent"
+          />
           <p class="ec-label-editor__help">
             {{ labels.help }}
           </p>
@@ -343,9 +349,42 @@
       :close-label="labels.close"
       size="lg"
     >
+      <div class="ec-label-editor__ready-size">
+        <q-select
+          v-model="readySize"
+          :options="readySizes"
+          emit-value
+          map-options
+          dense
+          outlined
+          hide-bottom-space
+          options-dense
+          :label="labels.labelSize"
+        >
+          <template #option="{ itemProps, opt }">
+            <q-item v-bind="itemProps">
+              <q-item-section>{{ opt.label }}</q-item-section>
+              <q-item-section
+                side
+                class="ec-label-editor__value"
+              >
+                {{ opt.caption }}
+              </q-item-section>
+            </q-item>
+          </template>
+        </q-select>
+        <q-btn
+          v-if="readySize !== 'own'"
+          outline
+          color="primary"
+          icon="screen_rotation"
+          :label="labels.turnLabel"
+          @click="readyUpright = !readyUpright"
+        />
+      </div>
       <div class="ec-label-editor__ready">
         <button
-          v-for="ready in readyMade"
+          v-for="ready in readyShown"
           :key="ready.label"
           type="button"
           @click="take(ready)"
@@ -357,7 +396,17 @@
             :label="ready.label"
           />
           <b>{{ ready.label }}</b>
-          <span class="ec-label-editor__value">{{ ready.caption || sizeName(ready.design) }}</span>
+          <span
+            v-if="ready.caption"
+            class="ec-label-editor__value"
+          >{{ ready.caption }}</span>
+          <span
+            v-if="ready.tight"
+            class="ec-label-editor__tight"
+          >
+            <q-icon name="warning" />
+            {{ labels.tight }}
+          </span>
         </button>
       </div>
     </ec-dialog>
@@ -370,8 +419,8 @@
 // An older design is made into one in mm when it is opened, and the app gets it with the first change.
 // The app has the fields, the texts, the ready-made designs, the saving and the printing.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from 'vue'
-import { QBtn, QIcon, QInput, QItem, QItemSection, QSelect, QSeparator, QSpace } from 'quasar'
-import { checkLabels, convertDesign, createElement, labelPages, labelRolls, pageSvg, unprintableMm } from '@sj-tech-sweden/label-printing'
+import { QBtn, QCheckbox, QIcon, QInput, QItem, QItemSection, QSelect, QSeparator, QSpace } from 'quasar'
+import { checkLabels, convertDesign, createElement, fitDesign, labelPages, labelRolls, pageSvg, unprintableMm } from '@sj-tech-sweden/label-printing'
 import EcDialog from './EcDialog.vue'
 import EcLabelElement from './EcLabelElement.vue'
 import EcLabelPreview from './EcLabelPreview.vue'
@@ -528,14 +577,14 @@ onMounted(() => {
 })
 onBeforeUnmount(() => observer?.disconnect())
 // A long label is not made so small that it can't be read: it is scrolled instead. Dragging doesn't change the scale.
-const fitting = computed(() => {
+const fullSize = computed(() => {
   const [page] = labelPages(design.value, item.value, props.content)
   const [width, height] = [(room.value.width - 48) / page.widthMm, (room.value.height - 72) / page.heightMm]
   const { grow } = design.value
   const across = grow === 'width' ? height : grow === 'height' ? width : 0
   return Math.max(1, Math.min(14, Math.max(Math.min(width, height), Math.min(across, 6))))
 })
-const scale = computed(() => fitting.value * zoom.value)
+const scale = computed(() => fullSize.value * zoom.value)
 
 // Something small gets a larger box to press on.
 const place = ({ x, y, w, h }) => {
@@ -728,29 +777,67 @@ const sizeOptions = computed(() => {
   if (options.some((option) => option.value === sizeKey.value)) return options
   return [{ value: sizeKey.value, label: sizeName(design.value) }, ...options]
 })
+/** What a size in the list is for a design: `{ widthMm, heightMm, grow }`. */
+function measures(size, upright, length = 20) {
+  if (!size.heightMm) return upright ? { widthMm: size.widthMm, heightMm: length, grow: 'height' } : { widthMm: length, heightMm: size.widthMm, grow: 'width' }
+  const [long, short] = [Math.max(size.widthMm, size.heightMm), Math.min(size.widthMm, size.heightMm)]
+  return { grow: '', widthMm: upright ? short : long, heightMm: upright ? long : short }
+}
+const isUpright = ({ widthMm, heightMm, grow }) => (grow ? grow === 'height' : heightMm > widthMm)
+/** The design on another size, with everything on it made to fit. A design that grows is as long as it is for this item. */
+const fitted = (from, size) => fitDesign(from, size, from.grow ? labelPages(from, item.value, props.content)[0][`${from.grow}Mm`] : undefined)
+
+// Whether what is on the label follows its size
+const fitting = ref(true)
+// Several sizes after each other all start from the same design, so that nothing is lost on the way.
+let before = { from: null, to: null }
+function resize(patch) {
+  const { widthMm, heightMm, grow } = { ...design.value, ...patch }
+  const size = { widthMm, heightMm, grow }
+  const same = grow && grow === design.value.grow && (grow === 'width' ? heightMm === design.value.heightMm : widthMm === design.value.widthMm)
+  if (!fitting.value || same) return change({ ...design.value, ...size })
+  const from = design.value === before.to ? before.from : design.value
+  change(fitted(from, size))
+  before = { from, to: design.value }
+}
 function chooseSize(key) {
   const size = sizeOptions.value.find((option) => option.value === key)
-  if (!size?.widthMm) return
-  const { widthMm, heightMm, grow } = design.value
-  const upright = grow ? grow === 'height' : heightMm > widthMm
-  if (!size.heightMm) {
-    const length = grow ? design.value[`${grow}Mm`] : 20
-    change({ ...design.value, grow: upright ? 'height' : 'width', widthMm: upright ? size.widthMm : length, heightMm: upright ? length : size.widthMm })
-    return
-  }
-  const [long, short] = [Math.max(size.widthMm, size.heightMm), Math.min(size.widthMm, size.heightMm)]
-  change({ ...design.value, grow: '', widthMm: upright ? short : long, heightMm: upright ? long : short })
+  const { grow } = design.value
+  if (size?.widthMm) resize(measures(size, isUpright(design.value), grow ? design.value[`${grow}Mm`] : undefined))
 }
 function turnLabel() {
   const { widthMm, heightMm, grow } = design.value
-  change({ ...design.value, widthMm: heightMm, heightMm: widthMm, grow: grow && (grow === 'width' ? 'height' : 'width') })
+  resize({ widthMm: heightMm, heightMm: widthMm, grow: grow && (grow === 'width' ? 'height' : 'width') })
 }
 
 // ── Ready-made designs ──
 const choosing = ref(false)
+// 'own', or one of the sizes. It starts as the size of the label.
+const readySize = ref('own')
+const readyUpright = ref(false)
+watch(choosing, (open) => {
+  if (!open) return
+  readySize.value = sizeKey.value
+  readyUpright.value = isUpright(design.value)
+})
+const readySizes = computed(() => {
+  const [width, height] = sizeOf(design.value)
+  const known = sizeOptions.value.map((option) => (option.widthMm ? option : { ...option, widthMm: width, heightMm: height }))
+  return [{ value: 'own', label: props.labels.ownSize }, ...known]
+})
+const readyShown = computed(() => {
+  if (!choosing.value) return []
+  const size = readySizes.value.find((option) => option.value === readySize.value)
+  return props.readyMade.map(({ label, caption, design: made }) => {
+    const own = convertDesign(made)
+    const next = size?.widthMm ? fitted(own, measures(size, readyUpright.value)) : own
+    const tight = checkLabels(labelPages(next, item.value, props.content), unprintableMm(next)).length > 0
+    return { label, caption: caption || (size?.widthMm ? '' : sizeName(next)), design: next, tight }
+  })
+})
 function take(ready) {
   chosen.value = null
-  change(convertDesign(ready.design))
+  change(ready.design)
   choosing.value = false
 }
 </script>
