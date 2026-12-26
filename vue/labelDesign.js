@@ -72,14 +72,22 @@ export function moved(box, dx, dy, { room, targets = { x: [], y: [] }, reach = 0
 }
 
 /** A box when one of its corners is dragged. `corner` holds n or s, and w or e. */
-export function resized(box, corner, dx, dy, { room, square = false, least = 1 }) {
+export function resized(box, corner, dx, dy, { room, targets = { x: [], y: [] }, reach = 0, square = false, least = 1 }) {
+  const guides = {}
   const side = (axis, length, by, first) => {
     const [from, to] = [box[axis], box[axis] + box[length]]
+    // A side that isn't pulled stays off the grid when it was.
+    if (!by) return [from, box[length]]
+    const [low, high] = first ? [0, to - least] : [from + least, room[length]]
+    const wanted = (first ? from : to) + by
+    const found = square ? null : snap([wanted], targets[axis], reach)
+    const edge = tidy(within(found ? found.at : onGrid(wanted), low, high))
+    if (found && edge === tidy(found.at)) guides[axis] = found.at
     if (first) {
-      const start = within(onGrid(from + by), 0, to - least)
+      const start = edge
       return [start, tidy(to - start)]
     }
-    return [from, tidy(within(onGrid(to + by), from + least, room[length]) - from)]
+    return [from, tidy(edge - from)]
   }
   let [x, w] = side('x', 'w', dx, corner.includes('w'))
   let [y, h] = side('y', 'h', dy, corner.includes('n'))
@@ -90,7 +98,7 @@ export function resized(box, corner, dx, dy, { room, square = false, least = 1 }
     if (corner.includes('n')) y = tidy(box.y + box.h - length)
     w = h = length
   }
-  return { x, y, w, h }
+  return { x, y, w, h, guides }
 }
 
 /** An element a quarter turn further, around its middle. */

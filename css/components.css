@@ -795,9 +795,7 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 .ec-label-editor__form > .ec-label-editor__heading:not(:first-child) { margin-top: var(--ec-space-sm); }
 .ec-label-editor__help { margin: 0; font-size: var(--ec-size-sm); color: var(--ec-text-secondary); }
 .ec-label-editor__fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ec-space-sm); }
-.ec-label-editor__row { display: flex; align-items: center; gap: var(--ec-space-xs); }
-.ec-label-editor__row > .q-field { flex: 1; min-width: 0; }
-.ec-label-editor__buttons { display: flex; flex-wrap: nowrap; }
+.ec-label-editor__buttons { display: flex; flex-wrap: wrap; }
 .ec-label-editor__buttons [aria-pressed="true"] { background: var(--ec-tint-success); color: var(--ec-text-brand); }
 .ec-label-editor__actions { display: flex; flex-wrap: wrap; gap: var(--ec-space-xs); }
 
@@ -826,6 +824,8 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 }
 
 .ec-label-editor__measure {
+  display: flex;
+  align-items: center;
   position: sticky;
   left: 0;
   margin-bottom: var(--ec-space-xs);
