@@ -120,7 +120,7 @@ export const labelDemo = {
         elements: [
           { id: 'name', kind: 'text', text: '{name}', x: 3, y: 4, w: 36, h: 5, size: 4, bold: true },
           { id: 'tag', kind: 'text', text: '{tag} · {place}', x: 3, y: 9.5, w: 36, h: 4, size: 3 },
-          { id: 'serial', kind: 'text', text: 'No. {serial}', x: 3, y: 17, w: 36, h: 5, size: 4 },
+          { id: 'serial', kind: 'text', text: 'No. {serial}', x: 3, y: 15, w: 36, h: 6, size: 4 },
           { id: 'code', kind: 'qrcode', text: '{tag}', x: 41, y: 4, w: 18, h: 18 },
         ],
       }),
