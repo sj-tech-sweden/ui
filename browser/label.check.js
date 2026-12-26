@@ -129,3 +129,24 @@ test('a field of the product is put in a text, from the menu beside it', async (
   await expect(menu).toBeHidden()
   await expect(editor.getByRole('textbox', { name: 'Shows' })).toHaveValue(/\{Product: Manufacturer\}/)
 })
+
+test('all ready-made designs can be reached with a finger on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'a mouse has a wheel')
+  const { editor } = await open(page)
+  await editor.getByRole('button', { name: 'Ready-made' }).tap()
+  const designs = page.locator('.ec-label-editor__ready button')
+  await expect(designs.first()).toBeInViewport()
+  await page.waitForTimeout(400) // until it has faded in
+  await expect(designs.last()).not.toBeInViewport()
+  const [first, second] = [await designs.nth(0).boundingBox(), await designs.nth(1).boundingBox()]
+  expect(second.y).toBe(first.y) // two beside each other
+  const finger = await page.context().newCDPSession(page)
+  const touch = (type, y) => finger.send('Input.dispatchTouchEvent', { type, touchPoints: y ? [{ x: first.x + 40, y }] : [] })
+  for (let swipe = 0; swipe < 8; swipe += 1) {
+    await touch('touchStart', 600)
+    for (let y = 570; y >= 200; y -= 30) await touch('touchMove', y)
+    await touch('touchEnd')
+    await page.waitForTimeout(100)
+  }
+  await expect(designs.last()).toBeInViewport()
+})

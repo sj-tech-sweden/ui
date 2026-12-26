@@ -424,6 +424,7 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   min-height: 0;
   padding: var(--ec-space-sm) var(--ec-space-md) var(--ec-space-md);
   overflow-y: auto;
+  overscroll-behavior: contain; /* a swipe scrolls this and not what is around it, such as an app that shows the page */
 }
 
 .q-dialog__inner--minimized > .ec-dialog--fill { height: 100%; }
@@ -939,6 +940,12 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: var(--ec-space-md);
+}
+
+/* Two beside each other on a phone, so that more of them are seen at once */
+@media (max-width: 599px) {
+  .ec-label-editor__ready { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: var(--ec-space-sm); }
+  .ec-label-editor__ready button { grid-template-rows: 90px auto auto auto; }
 }
 
 .ec-label-editor__ready + .ec-label-editor__heading { margin-top: var(--ec-space-lg); }
