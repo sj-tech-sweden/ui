@@ -105,5 +105,36 @@ export function resized(box, corner, dx, dy, { room, targets = { x: [], y: [] },
 export function turned(element) {
   const x = Math.max(0, tidy(element.x + (element.w - element.h) / 2))
   const y = Math.max(0, tidy(element.y + (element.h - element.w) / 2))
-  return { x, y, w: element.h, h: element.w, ...(element.kind !== 'line' && { rotate: (element.rotate + 90) % 360 }) }
+  return { x, y, w: element.h, h: element.w, ...(!['line', 'box'].includes(element.kind) && { rotate: (element.rotate + 90) % 360 }) }
+}
+
+/** The box around all of these. */
+export function around(elements) {
+  const x = Math.min(...elements.map((each) => each.x))
+  const y = Math.min(...elements.map((each) => each.y))
+  return {
+    x,
+    y,
+    w: tidy(Math.max(...elements.map((each) => each.x + each.w)) - x),
+    h: tidy(Math.max(...elements.map((each) => each.y + each.h)) - y),
+  }
+}
+
+/** Where each one goes when they are lined up: `{ id: { x } }` or `{ id: { y } }`. `at` is start, middle, end or spread. */
+export function linedUp(elements, axis, at) {
+  const side = axis === 'x' ? 'w' : 'h'
+  const all = around(elements)
+  if (at !== 'spread') {
+    const share = { start: 0, middle: 0.5, end: 1 }[at]
+    return Object.fromEntries(elements.map((each) => [each.id, { [axis]: tidy(all[axis] + (all[side] - each[side]) * share) }]))
+  }
+  // The same space between them, which is less than nothing when they overlap
+  const inOrder = [...elements].sort((a, b) => a[axis] + a[side] / 2 - b[axis] - b[side] / 2)
+  const space = (all[side] - inOrder.reduce((sum, each) => sum + each[side], 0)) / (inOrder.length - 1)
+  let from = all[axis]
+  return Object.fromEntries(inOrder.map((each) => {
+    const place = [each.id, { [axis]: tidy(from) }]
+    from += each[side] + space
+    return place
+  }))
 }

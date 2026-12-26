@@ -856,7 +856,12 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 /* Not a touch-action for the others: a finger on them may scroll. */
 .ec-label-editor__box.is-chosen { outline: 2px solid #2563eb; touch-action: none; }
 
-/* So that it can be dragged where something else covers it. Not a repeated part: that would cover what is in it. */
+/* Drawn with the mouse, around what is to be chosen */
+.ec-label-editor__band { position: absolute; z-index: 3; border: 1px solid #2563eb; background: rgba(37, 99, 235, 0.12); pointer-events: none; }
+.ec-label-editor__file { display: none; }
+.ec-label-editor__error { margin: var(--ec-space-sm) 0 0; font-size: var(--ec-size-sm); color: var(--ec-text-danger); }
+
+/* So that it can be dragged where something else covers it. Not a repeated part or a box: that would cover what is in it. */
 .ec-label-editor__box.is-on-top { z-index: 1; }
 
 .ec-label-editor__empty {

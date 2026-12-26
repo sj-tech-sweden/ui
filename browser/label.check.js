@@ -68,6 +68,63 @@ test('a finger chooses first and moves then', async ({ page, isMobile }) => {
   await expect(field('From top')).toHaveValue(/^(9\.5|10)$/)
 })
 
+test('several things are chosen with the mouse, and moved together', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'needs a mouse')
+  const { editor, box, field } = await open(page)
+  const [name, tag] = [await box('{Name}').boundingBox(), await box('{Asset tag} · {Place}').boundingBox()]
+  const scale = name.width / 36
+  // Around both, from below and beside them
+  await drag(page, { x: name.x - 2 * scale, y: tag.y + tag.height + 0.7 * scale }, 5 * scale, -8 * scale)
+  await expect(editor.locator('.ec-label-editor__band')).toBeVisible()
+  await page.mouse.up()
+  await expect(editor.locator('.ec-label-editor__band')).toHaveCount(0)
+  await expect(editor.getByText('2 chosen')).toBeVisible()
+  await drag(page, middle(await box('{Name}').boundingBox()), 0, -3 * scale)
+  await page.mouse.up()
+  await expect(editor.getByText('2 chosen')).toBeVisible()
+  // One press on one of them chooses only that
+  await box('{Asset tag} · {Place}').click()
+  const top = Number(await field('From top').inputValue())
+  expect(top).toBeLessThan(8)
+  await box('{Name}').click()
+  await expect(field('From top')).toHaveValue(String(top - 5.5))
+  await box('{Asset tag} · {Place}').click({ modifiers: ['Shift'] })
+  await expect(editor.getByText('2 chosen')).toBeVisible()
+  await editor.getByRole('button', { name: 'Undo change' }).click()
+  await box('{Name}').click()
+  await expect(field('From top')).toHaveValue('4')
+})
+
+test('what is in a frame can be pressed', async ({ page }) => {
+  const { editor, box, field } = await open(page)
+  await editor.getByRole('button', { name: 'Box', exact: true }).click()
+  for (const [name, value] of [['From left', '1'], ['From top', '1'], ['Width', '60'], ['Height', '27']]) {
+    await field(name).fill(value)
+    await field(name).press('Enter')
+  }
+  await box('{Name}').click()
+  await expect(box('{Name}')).toHaveAttribute('aria-pressed', 'true')
+  const frame = await box('Box').boundingBox()
+  await page.mouse.click(frame.x + 3, frame.y + frame.height / 2)
+  await expect(box('Box')).toHaveAttribute('aria-pressed', 'true')
+})
+
+test('a picture from the computer becomes a part of the design', async ({ page }) => {
+  const { editor, box, field } = await open(page)
+  const input = editor.locator('input[type="file"]')
+  await editor.getByRole('button', { name: 'Picture', exact: true }).click()
+  await input.setInputFiles({ name: 'note.png', mimeType: 'image/png', buffer: Buffer.from('no picture') })
+  await expect(editor.getByRole('alert')).toHaveText('That file can’t be used as a picture.')
+  const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="80" height="40"><path d="M0 40L40 0l40 40z"/></svg>'
+  await editor.getByRole('button', { name: 'Picture', exact: true }).click()
+  await expect(editor.getByRole('alert')).toHaveCount(0)
+  await input.setInputFiles({ name: 'hill.svg', mimeType: 'image/svg+xml', buffer: Buffer.from(svg) })
+  await expect(box('Picture')).toBeVisible()
+  await expect(field('Width')).toHaveValue('20')
+  await expect(field('Height')).toHaveValue('10')
+  await expect(editor.locator('.ec-label-editor__image image')).toHaveAttribute('href', /^data:image\/(webp|png);base64,/)
+})
+
 test('another roll and a size of your own', async ({ page }) => {
   const { editor, field } = await open(page)
   await sizeIn(editor).click()

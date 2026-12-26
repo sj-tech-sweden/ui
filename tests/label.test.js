@@ -6,7 +6,7 @@ import { h, nextTick, ref } from 'vue'
 import { labelDemo } from '../demo/label.js'
 import EcLabelEditor from '../vue/EcLabelEditor.vue'
 import EcLabelPreview from '../vue/EcLabelPreview.vue'
-import { moved, resized, turned, withKeys, withNames } from '../vue/labelDesign.js'
+import { linedUp, moved, resized, turned, withKeys, withNames } from '../vue/labelDesign.js'
 
 // jsdom can't measure text. label-printing makes a guess then.
 beforeAll(() => { HTMLCanvasElement.prototype.getContext = () => null })
@@ -54,6 +54,13 @@ describe('moving and resizing', () => {
     const targets = { x: [31], y: [] }
     expect(resized(box, 'se', 15.8, 0, { room, targets, reach: 0.7 })).toEqual({ x: 5, y: 5, w: 26, h: 4, guides: { x: 31 } })
     expect(resized({ ...box, y: 5.3 }, 'ne', 3, 0, { room })).toMatchObject({ y: 5.3, h: 4 })
+  })
+
+  it('lines up, and spreads with the same space between', () => {
+    const three = [{ id: 'a', x: 0, y: 5, w: 10, h: 4 }, { id: 'b', x: 30, y: 7, w: 20, h: 4 }, { id: 'c', x: 12, y: 1, w: 4, h: 2 }]
+    expect(linedUp(three, 'y', 'start')).toEqual({ a: { y: 1 }, b: { y: 1 }, c: { y: 1 } })
+    expect(linedUp(three, 'x', 'end')).toEqual({ a: { x: 40 }, b: { x: 30 }, c: { x: 46 } })
+    expect(linedUp(three, 'x', 'spread')).toEqual({ a: { x: 0 }, c: { x: 18 }, b: { x: 30 } })
   })
 
   it('turns around the middle', () => {
@@ -168,6 +175,59 @@ describe('EcLabelEditor', () => {
     expect(value.value.elements).toHaveLength(2)
     await box('{Name}').trigger('keydown', { key: 'Delete' })
     expect(value.value.elements).toHaveLength(1)
+  })
+
+  it('moves, lines up, copies and removes several at once', async () => {
+    const elements = ['a', 'b', 'c'].map((id, index) => ({ id, kind: 'text', text: id, x: 5 + index, y: 5 + index * 6, w: 20, h: 5 }))
+    const { value, page, button, box } = editor(createDesign({ widthMm: 62, heightMm: 29, elements }))
+    const at = () => value.value.elements.map(({ x, y }) => [x, y])
+    await box('a').trigger('click')
+    await box('c').trigger('click', { shiftKey: true })
+    expect(page.findAll('.is-chosen')).toHaveLength(2)
+    expect(page.text()).toContain('2 chosen')
+    await box('c').trigger('keydown', { key: 'ArrowRight' })
+    expect(at()).toEqual([[5.5, 5], [6, 11], [7.5, 17]])
+    await button('Line up to the left').trigger('click')
+    expect(at()).toEqual([[5.5, 5], [6, 11], [5.5, 17]])
+    await box('c').trigger('keydown', { key: 'd', ctrlKey: true })
+    expect(at()).toHaveLength(5)
+    expect(page.findAll('.is-chosen')).toHaveLength(2)
+    await button('Remove').trigger('click')
+    expect(value.value.elements.map(({ id }) => id)).toEqual(['a', 'b', 'c'])
+
+    // With the button, for who has no shift key
+    await button('Choose several').trigger('click')
+    for (const id of ['a', 'b', 'c', 'b']) await box(id).trigger('click')
+    expect(page.findAll('.is-chosen').map((each) => each.attributes('aria-label'))).toEqual(['a', 'c'])
+    await button('Choose several').trigger('click')
+    expect(page.findAll('.is-chosen')).toHaveLength(0)
+    await box('a').trigger('keydown', { key: 'a', ctrlKey: true })
+    await box('a').trigger('keydown', { key: 'Delete' })
+    expect(value.value.elements).toEqual([])
+    await button('Undo change').trigger('click')
+    expect(value.value.elements).toHaveLength(3)
+  })
+
+  it('keeps what is in a repeated part apart from what is outside it', async () => {
+    const { page, box } = editor(labelDemo.readyMade.find(({ label }) => label === 'Port strip').design)
+    await box('{Socket}').trigger('click')
+    await box('{Channel}').trigger('click', { shiftKey: true })
+    expect(page.findAll('.is-chosen')).toHaveLength(2)
+    await box('{Asset tag}').trigger('click', { shiftKey: true })
+    expect(page.findAll('.is-chosen').map((each) => each.attributes('aria-label'))).toEqual(['{Asset tag}'])
+  })
+
+  it('puts a box behind the rest, and makes a text white on black', async () => {
+    const { value, page, button, box } = editor(createDesign({ elements: [{ id: 'a', kind: 'text', text: 'Name', x: 10, y: 9, w: 20, h: 6 }] }))
+    await button('Box').trigger('click')
+    expect(value.value.elements.map(({ kind }) => kind)).toEqual(['box', 'text'])
+    await page.findAll('.q-toggle').find((each) => each.text() === 'All black').trigger('click')
+    expect(value.value.elements[0].fill).toBe(true)
+    expect(page.find('.ec-label-editor__problems').text()).toContain('black on black')
+    await box('Name').trigger('click')
+    await button('White on black').trigger('click')
+    expect(value.value.elements[1].invert).toBe(true)
+    expect(page.find('.ec-label-editor__problems').exists()).toBe(false)
   })
 
   it('puts new things in the repeated part when that is chosen', async () => {

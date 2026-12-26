@@ -103,6 +103,54 @@
       @update:model-value="(source) => emit('change', { source })"
     />
 
+    <template v-if="element.kind === 'picture'">
+      <q-btn
+        outline
+        color="primary"
+        icon="image"
+        :label="labels.otherPicture"
+        @click="emit('picture')"
+      />
+      <q-toggle
+        :model-value="element.photo"
+        :label="labels.photo"
+        @update:model-value="(photo) => emit('change', { photo })"
+      />
+    </template>
+
+    <template v-if="element.kind === 'box'">
+      <q-toggle
+        :model-value="element.fill"
+        :label="labels.fill"
+        @update:model-value="(fill) => emit('change', { fill })"
+      />
+      <div class="ec-label-editor__fields">
+        <ec-number-field
+          v-if="!element.fill"
+          :model-value="element.stroke"
+          :label="labels.stroke"
+          :labels="labels.number"
+          suffix="mm"
+          :min="0.1"
+          :max="20"
+          :step="0.1"
+          :decimals="2"
+          @update:model-value="(stroke) => emit('change', { stroke })"
+        />
+        <ec-number-field
+          :model-value="element.radius"
+          :label="labels.radius"
+          :labels="labels.number"
+          suffix="mm"
+          :min="0"
+          :max="100"
+          :step="0.5"
+          :decimals="2"
+          @update:model-value="(radius) => emit('change', { radius })"
+        />
+      </div>
+    </template>
+
     <template v-if="element.kind === 'repeat'">
       <q-select
         :model-value="element.direction"
@@ -182,7 +230,7 @@ const props = defineProps({
   labels: { type: Object, required: true },
 })
 // `typing` is a change that belongs to the one before it, for undo.
-const emit = defineEmits(['change', 'typing', 'turn', 'copy', 'remove'])
+const emit = defineEmits(['change', 'typing', 'picture', 'turn', 'copy', 'remove'])
 
 // The text is kept as it was typed, also while a name is half written.
 const textField = ref(null)
@@ -212,6 +260,7 @@ const looks = computed(() => [
   { name: 'bold', icon: 'format_bold', on: props.element.bold, patch: { bold: !props.element.bold } },
   ...['left', 'center', 'right'].map((align) => ({ name: align, icon: `format_align_${align}`, on: props.element.align === align, patch: { align } })),
   ...['top', 'middle', 'bottom'].map((valign) => ({ name: valign, icon: `vertical_align_${valign === 'middle' ? 'center' : valign}`, on: props.element.valign === valign, patch: { valign } })),
+  { name: 'invert', icon: 'invert_colors', on: props.element.invert, patch: { invert: !props.element.invert } },
 ])
 const places = computed(() => {
   const least = props.element.kind === 'line' ? 0.1 : 1
