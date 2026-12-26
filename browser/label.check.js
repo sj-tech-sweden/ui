@@ -1,0 +1,94 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, test } from '@playwright/test'
+
+const open = async (page, theme = 'light') => {
+  await page.goto(`/?theme=${theme}`)
+  await page.evaluate(() => document.fonts.ready)
+  const editor = page.locator('.ec-label-editor')
+  await editor.locator('.ec-label-editor__stage').scrollIntoViewIfNeeded()
+  return { editor, box: (name) => editor.locator('.ec-label-editor__stage').getByRole('button', { name, exact: true }), field: (name) => editor.getByRole('textbox', { name, exact: true }) }
+}
+
+async function drag(page, from, dx, dy) {
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(from.x + dx / 2, from.y + dy / 2, { steps: 3 })
+  await page.mouse.move(from.x + dx, from.y + dy, { steps: 3 })
+}
+const middle = ({ x, y, width, height }) => ({ x: x + width / 2, y: y + height / 2 })
+
+test('something is moved, lines up with the rest, is resized, and it can be undone', async ({ page }) => {
+  const { editor, box, field } = await open(page)
+  const before = await box('{Product}').boundingBox()
+  const scale = before.width / 36 // it is 36 mm wide
+  await drag(page, middle(before), 0, 3 * scale)
+  await page.mouse.up()
+  await expect(field('From top')).toHaveValue('7')
+  await expect(field('From left')).toHaveValue('3')
+
+  // Nearly in line with the QR code, whose upper edge is at 4 mm
+  await drag(page, middle(await box('{Product}').boundingBox()), 0, -3.2 * scale)
+  await expect(editor.locator('.ec-label-editor__guide--y')).toBeVisible()
+  await page.mouse.up()
+  await expect(field('From top')).toHaveValue('4')
+  await expect(editor.locator('.ec-label-editor__guide')).toHaveCount(0)
+
+  await drag(page, middle(await editor.locator('.ec-label-editor__handle--se').boundingBox()), -6 * scale, 2 * scale)
+  await page.mouse.up()
+  await expect(field('Width')).toHaveValue('30')
+  await expect(field('Height')).toHaveValue('7')
+  await editor.getByRole('button', { name: 'Undo change' }).click()
+  await expect(field('Width')).toHaveValue('36')
+})
+
+test('a finger chooses first and moves then', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'needs a touch screen')
+  const { box, field } = await open(page)
+  await box('{Product}').tap()
+  await expect(field('From top')).toHaveValue('4')
+  const start = middle(await box('{Product}').boundingBox())
+  const scale = (await box('{Product}').boundingBox()).width / 36
+  const client = await page.context().newCDPSession(page)
+  const touch = (type, y) => client.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: start.x, y }] })
+  await touch('touchStart', start.y)
+  for (const part of [0.25, 0.5, 0.75, 1]) await touch('touchMove', start.y + part * 6 * scale)
+  await touch('touchEnd')
+  await expect(field('From top')).toHaveValue('10')
+})
+
+test('another roll and a size of your own', async ({ page }) => {
+  const { editor, field } = await open(page)
+  await editor.getByRole('combobox', { name: 'Label size' }).click({ force: true })
+  await page.getByRole('option', { name: '29 mm, any length' }).click()
+  await expect(editor.locator('.ec-label-editor__measure')).toHaveText(/^any length · 62 × 29 mm$/)
+  await field('Height').fill('50')
+  await field('Height').press('Enter')
+  await expect(editor.locator('.ec-label-editor__measure')).toContainText('× 50 mm')
+})
+
+test('a long label is scrolled, not made too small to read', async ({ page }) => {
+  const { editor, box } = await open(page)
+  await editor.getByRole('button', { name: 'Ready-made' }).click()
+  await page.getByRole('button', { name: /Port strip/ }).click()
+  await editor.getByRole('button', { name: 'Next', exact: true }).click()
+  const stage = editor.locator('.ec-label-editor__stage')
+  expect(await stage.evaluate((element) => element.scrollWidth > element.clientWidth)).toBe(true)
+  expect((await box('{Socket}').boundingBox()).width).toBeGreaterThan(60)
+  // What is chosen in one socket is changed in all of them.
+  await box('{Socket}').click()
+  await expect(editor.locator('.is-same')).toHaveCount(5)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})
+
+for (const theme of ['light', 'dark']) {
+  test(`the editor and its ready-made designs can be read, ${theme}`, async ({ page }) => {
+    const { editor, box } = await open(page, theme)
+    const faults = async () => (await new AxeBuilder({ page }).analyze()).violations.flatMap((fault) => fault.nodes.map((node) => `${fault.id}: ${node.html.slice(0, 160)}`))
+    await box('{Product}').click()
+    await expect(editor.locator('.is-chosen')).toBeVisible()
+    expect(await faults()).toEqual([])
+    await editor.getByRole('button', { name: 'Ready-made' }).click()
+    await page.waitForTimeout(400) // until it has faded in
+    expect(await faults()).toEqual([])
+  })
+}

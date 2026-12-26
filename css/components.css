@@ -698,3 +698,274 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 /* ── Filters behind a button on a phone ── */
 .ec-filters { margin-bottom: var(--ec-space-md); }
 .ec-filters__toggle + div { margin-top: var(--ec-space-sm); }
+
+/* ── Label editor ── */
+.ec-label-editor {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  container-type: inline-size;
+  overflow: hidden;
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-lg);
+  background: var(--ec-surface);
+  color: var(--ec-text);
+}
+
+.ec-label-editor__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--ec-space-sm);
+  padding: var(--ec-space-sm) var(--ec-space-md);
+  border-bottom: 1px solid var(--ec-border);
+}
+
+.ec-label-editor__main {
+  display: grid;
+  flex: 1;
+  grid-template-columns: 230px minmax(0, 1fr) 270px;
+  min-height: 0;
+}
+
+.ec-label-editor--view .ec-label-editor__main { grid-template-columns: minmax(0, 1fr); }
+
+.ec-label-editor__side {
+  overflow-y: auto;
+  padding: var(--ec-space-md);
+  border-left: 1px solid var(--ec-border);
+}
+
+.ec-label-editor__side--add { border-width: 0 1px 0 0; border-right: 1px solid var(--ec-border); }
+
+.ec-label-editor__heading {
+  margin: 0 0 var(--ec-space-sm);
+  font-size: var(--ec-size-base);
+  font-weight: var(--ec-font-semibold);
+  line-height: 1.4;
+}
+
+.ec-label-editor__heading:not(:first-child) { margin-top: var(--ec-space-md); }
+
+.ec-label-editor__kinds {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: var(--ec-space-xs);
+}
+
+.ec-label-editor__kinds .q-btn { padding: var(--ec-space-xs); }
+.ec-label-editor__kinds .q-btn__content { font-size: var(--ec-size-sm); }
+
+.ec-label-editor__list { display: grid; gap: var(--ec-space-xs); }
+.ec-label-editor__list + .ec-label-editor__heading { margin-top: var(--ec-space-md); }
+.q-field + .ec-label-editor__list { margin-top: var(--ec-space-sm); }
+
+.ec-label-editor__field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ec-space-sm);
+  min-height: 36px;
+  padding: var(--ec-space-xs) var(--ec-space-sm);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ec-label-editor__field > :first-child { flex-shrink: 0; max-width: 65%; overflow-wrap: anywhere; }
+.ec-label-editor__field:is(:hover, [aria-current]) { border-color: var(--ec-text-brand); }
+
+.ec-label-editor__value {
+  overflow: hidden;
+  font-size: var(--ec-size-sm);
+  color: var(--ec-text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ec-label-editor__form { display: grid; gap: var(--ec-space-sm); }
+.ec-label-editor__form > .ec-label-editor__heading { margin-bottom: 0; }
+.ec-label-editor__form > .ec-label-editor__heading:not(:first-child) { margin-top: var(--ec-space-sm); }
+.ec-label-editor__help { margin: 0; font-size: var(--ec-size-sm); color: var(--ec-text-secondary); }
+.ec-label-editor__fields { display: grid; grid-template-columns: 1fr 1fr; gap: var(--ec-space-sm); }
+.ec-label-editor__row { display: flex; align-items: center; gap: var(--ec-space-xs); }
+.ec-label-editor__row > .q-field { flex: 1; min-width: 0; }
+.ec-label-editor__buttons { display: flex; flex-wrap: nowrap; }
+.ec-label-editor__buttons [aria-pressed="true"] { background: var(--ec-tint-success); color: var(--ec-text-brand); }
+.ec-label-editor__actions { display: flex; flex-wrap: wrap; gap: var(--ec-space-xs); }
+
+.ec-label-editor__middle {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+.ec-label-editor__stage {
+  flex: 1;
+  min-height: 320px;
+  overflow: auto;
+  background: var(--ec-bg);
+}
+
+/* In the middle, but all of it can be reached when it is larger than the stage. */
+.ec-label-editor__sheet {
+  display: grid;
+  place-content: safe center;
+  width: max-content;
+  min-width: 100%;
+  min-height: 100%;
+  padding: var(--ec-space-lg);
+}
+
+.ec-label-editor__measure {
+  position: sticky;
+  left: 0;
+  margin-bottom: var(--ec-space-xs);
+  font-size: var(--ec-size-sm);
+  color: var(--ec-text-secondary);
+}
+
+/* A label is white in both themes, as on the roll. */
+.ec-label-editor__label { position: relative; background: #fff; box-shadow: var(--ec-shadow-elevated); }
+.ec-label-editor__image { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.ec-label-editor__image svg { display: block; }
+
+.ec-label-editor__margin {
+  position: absolute;
+  border: 1px dashed rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+}
+
+.ec-label-editor__box {
+  position: absolute;
+  cursor: move;
+  user-select: none;
+}
+
+.ec-label-editor__box:hover { outline: 1px solid #2563eb; }
+.ec-label-editor__box.is-empty { outline: 1px dashed #64748b; }
+.ec-label-editor__box.is-same { outline: 1px dashed #2563eb; }
+/* Not a touch-action for the others: a finger on them may scroll. */
+.ec-label-editor__box.is-chosen { outline: 2px solid #2563eb; touch-action: none; }
+
+/* So that it can be dragged where something else covers it. Not a repeated part: that would cover what is in it. */
+.ec-label-editor__box.is-on-top { z-index: 1; }
+
+.ec-label-editor__empty {
+  display: block;
+  overflow: hidden;
+  padding: 0 2px;
+  font-size: var(--ec-size-xs);
+  color: #475569;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ec-label-editor__handle {
+  position: absolute;
+  z-index: 2;
+  width: 28px;
+  height: 28px;
+  margin: -14px;
+  touch-action: none;
+}
+
+.ec-label-editor__handle::after {
+  position: absolute;
+  inset: 8px;
+  border: 2px solid #2563eb;
+  border-radius: 50%;
+  background: #fff;
+  content: "";
+}
+
+/* Mostly outside the box, so that a small one can still be taken in the middle. */
+.ec-label-editor__handle:is(.ec-label-editor__handle--nw, .ec-label-editor__handle--se) { cursor: nwse-resize; }
+.ec-label-editor__handle:is(.ec-label-editor__handle--ne, .ec-label-editor__handle--sw) { cursor: nesw-resize; }
+.ec-label-editor__handle--nw { clip-path: polygon(0 0, 100% 0, 100% 72%, 72% 72%, 72% 100%, 0 100%); }
+.ec-label-editor__handle--ne { clip-path: polygon(0 0, 100% 0, 100% 100%, 28% 100%, 28% 72%, 0 72%); }
+.ec-label-editor__handle--sw { clip-path: polygon(0 0, 72% 0, 72% 28%, 100% 28%, 100% 100%, 0 100%); }
+.ec-label-editor__handle--se { clip-path: polygon(28% 0, 100% 0, 100% 100%, 0 100%, 0 28%, 28% 28%); }
+
+.ec-label-editor__guide { position: absolute; z-index: 2; background: #db2777; pointer-events: none; }
+.ec-label-editor__guide--x { top: -8px; bottom: -8px; width: 1px; }
+.ec-label-editor__guide--y { right: -8px; left: -8px; height: 1px; }
+
+.ec-label-editor__foot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--ec-space-xs);
+  padding: var(--ec-space-xs) var(--ec-space-sm);
+  border-top: 1px solid var(--ec-border);
+}
+
+.ec-label-editor__item { overflow: hidden; min-width: 0; text-overflow: ellipsis; white-space: nowrap; }
+
+.ec-label-editor__problems {
+  display: grid;
+  max-height: 120px;
+  overflow-y: auto;
+  border-top: 1px solid var(--ec-border);
+}
+
+.ec-label-editor__problems button {
+  display: flex;
+  align-items: center;
+  gap: var(--ec-space-sm);
+  padding: var(--ec-space-xs) var(--ec-space-md);
+  border: 0;
+  background: var(--ec-tint-warning);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ec-label-editor__problems .q-icon { color: var(--ec-text-warning); }
+.ec-label-editor :is(.ec-label-editor__field, .ec-label-editor__stage, .ec-label-editor__problems button):focus-visible { outline: 2px solid var(--ec-text-brand); outline-offset: -2px; }
+
+.ec-label-editor__ready {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--ec-space-md);
+}
+
+.ec-label-editor__ready button {
+  display: grid;
+  grid-template-rows: 130px auto auto;
+  gap: var(--ec-space-xs);
+  padding: var(--ec-space-sm);
+  border: 1px solid var(--ec-border);
+  border-radius: var(--ec-radius-md);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ec-label-editor__ready button:is(:hover, :focus-visible) { border-color: var(--ec-text-brand); outline: 1px solid var(--ec-text-brand); }
+
+.ec-label-preview { display: grid; place-items: center; min-width: 0; min-height: 0; padding: var(--ec-space-sm); background: var(--ec-bg); }
+.ec-label-preview svg { width: auto; max-width: 100%; height: auto; max-height: 100%; background: #fff; box-shadow: var(--ec-shadow-card); }
+
+/* On a tablet that stands up, and on a phone: the label first, then what is chosen, then what can be added. */
+@container (max-width: 900px) {
+  .ec-label-editor__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; overflow-y: auto; }
+  .ec-label-editor__middle { grid-column: 1 / -1; }
+  .ec-label-editor__side { overflow: visible; border-width: 1px 0 0; border-top: 1px solid var(--ec-border); }
+  .ec-label-editor__side--add { order: 1; border-right: 0; border-left: 1px solid var(--ec-border); }
+  .ec-label-editor__stage { flex: none; height: 340px; }
+}
+
+@container (max-width: 560px) {
+  .ec-label-editor__main { grid-template-columns: minmax(0, 1fr); }
+  .ec-label-editor__side--add { border-left: 0; }
+  .ec-label-editor__stage { height: 260px; min-height: 0; }
+}

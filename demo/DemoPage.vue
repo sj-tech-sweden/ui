@@ -319,6 +319,32 @@
           </div>
         </demo-section>
 
+        <demo-section title="EcLabelEditor">
+          <ec-label-editor
+            v-model="label.design"
+            class="demo-label"
+            v-bind="label.props"
+          >
+            <template #actions>
+              <q-btn
+                color="primary"
+                icon="save"
+                label="Save label"
+              />
+            </template>
+          </ec-label-editor>
+          <p class="q-mt-md">
+            EcLabelPreview
+          </p>
+          <ec-label-preview
+            class="demo-label-preview"
+            :design="label.design"
+            :item="label.props.items[1]"
+            :content="label.props.content"
+            label="The label of the second device"
+          />
+        </demo-section>
+
         <demo-section title="EcNumberField, EcDateField">
           <div class="demo-grid">
             <ec-number-field
@@ -617,7 +643,7 @@
 
 <script setup>
 // Shows every shared component with made-up content. It is not part of the npm package.
-import { ref, watch } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { ClosePopup as vClosePopup, QBadge, QBtn, QCard, QDrawer, QInput, QItem, QItemSection, QLayout, QList, QMenu, QPage, QPageContainer, QTab, QTable, QTabs, useQuasar } from 'quasar'
 import logo from '../assets/logo-mark.svg'
 import EcAsyncBtn from '../vue/EcAsyncBtn.vue'
@@ -634,6 +660,8 @@ import EcEmptyState from '../vue/EcEmptyState.vue'
 import EcFileField from '../vue/EcFileField.vue'
 import EcFilters from '../vue/EcFilters.vue'
 import EcHeader from '../vue/EcHeader.vue'
+import EcLabelEditor from '../vue/EcLabelEditor.vue'
+import EcLabelPreview from '../vue/EcLabelPreview.vue'
 import EcMetricCard from '../vue/EcMetricCard.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
 import EcPageHeader from '../vue/EcPageHeader.vue'
@@ -651,6 +679,7 @@ import EcTimeField from '../vue/EcTimeField.vue'
 import EcUndoRedo from '../vue/EcUndoRedo.vue'
 import { tones } from '../vue/tones.js'
 import DemoSection from './DemoSection.vue'
+import { labelDemo } from './label.js'
 
 const $q = useQuasar()
 const theme = ref($q.dark.mode === 'auto' ? 'auto' : $q.dark.isActive ? 'dark' : 'light')
@@ -715,6 +744,8 @@ const from = ref('2026-12-24')
 const to = ref('2026-12-27')
 const file = ref(null)
 
+const label = reactive({ design: labelDemo.readyMade[0].design, props: labelDemo })
+
 const color = ref('#3f873f')
 const presets = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa']
 
@@ -748,6 +779,8 @@ async function save() {
 </script>
 
 <style>
+@media (min-width: 1024px) { .demo-label { height: 640px; } }
+.demo-label-preview { height: 160px; }
 .demo-page { max-width: 1000px; margin: 0 auto; padding: var(--ec-space-md); }
 .demo-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--ec-space-md); }
 .demo-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ec-space-sm); }
