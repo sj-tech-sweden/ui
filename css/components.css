@@ -963,7 +963,7 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
 
 /* On a tablet that stands up, and on a phone: the label first, then what is chosen, then what can be added. */
 @container (max-width: 900px) {
-  .ec-label-editor__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-content: start; overflow-y: auto; }
+  .ec-label-editor__main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-rows: max-content; align-content: start; overflow-y: auto; }
   .ec-label-editor__middle { grid-column: 1 / -1; }
   .ec-label-editor__side { overflow: visible; border-width: 1px 0 0; border-top: 1px solid var(--ec-border); }
   .ec-label-editor__side--add { order: 1; border-right: 0; border-left: 1px solid var(--ec-border); }

@@ -42,6 +42,16 @@ test('something is moved, lines up with the rest, is resized, and it can be undo
   await expect(field('Width')).toHaveValue('36')
 })
 
+test('nothing lies on top of something else when there is little height', async ({ page }) => {
+  const { editor } = await open(page)
+  await editor.evaluate((element) => { element.style.cssText = 'height: 500px; width: 380px' })
+  const boxes = await editor.locator('.ec-label-editor__main > *').evaluateAll((all) => all.map((each) => each.getBoundingClientRect().toJSON()).sort((a, b) => a.top - b.top))
+  expect(boxes).toHaveLength(3)
+  boxes.slice(1).forEach((each, index) => expect(each.top).toBeGreaterThanOrEqual(boxes[index].bottom - 1))
+  const middle = editor.locator('.ec-label-editor__middle')
+  expect(await middle.evaluate((element) => element.scrollHeight - element.clientHeight)).toBeLessThanOrEqual(1)
+})
+
 test('a finger chooses first and moves then', async ({ page, isMobile }) => {
   test.skip(!isMobile, 'needs a touch screen')
   const { box, field } = await open(page)

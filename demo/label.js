@@ -32,7 +32,7 @@ export const labelTexts = {
   close: 'Close',
   add: 'Add',
   addToRepeat: 'Add to the repeated part',
-  kinds: { text: 'Text', qrcode: 'QR code', barcode: 'Name and barcode', logo: 'Logo', line: 'Line', repeat: 'Repeat' },
+  kinds: { text: 'Text', qrcode: 'QR code', barcode: 'Barcode', logo: 'Logo', line: 'Line', repeat: 'Repeat' },
   newText: 'Text',
   searchFields: 'Search fields',
   stage: 'The label',
