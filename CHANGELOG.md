@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.10.0](https://github.com/sj-tech-sweden/ui/compare/v0.9.0...v0.10.0) (2026-12-26)
+
+
+### Features
+
+* **table:** leave columns out of a card and add a slot at its bottom ([#28](https://github.com/sj-tech-sweden/ui/issues/28)) ([f24c0e0](https://github.com/sj-tech-sweden/ui/commit/f24c0e0cd412bd8643e5b0ad33ad2a9a2d0371ad))
+
 ## [0.9.0](https://github.com/sj-tech-sweden/ui/compare/v0.8.0...v0.9.0) (2026-12-25)
 
 
