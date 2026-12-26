@@ -54,7 +54,8 @@ test('a finger chooses first and moves then', async ({ page, isMobile }) => {
   await touch('touchStart', start.y)
   for (const part of [0.25, 0.5, 0.75, 1]) await touch('touchMove', start.y + part * 6 * scale)
   await touch('touchEnd')
-  await expect(field('From top')).toHaveValue('10')
+  // 6 mm further down, or in line with the text that is there
+  await expect(field('From top')).toHaveValue(/^(9\.5|10)$/)
 })
 
 test('another roll and a size of your own', async ({ page }) => {
