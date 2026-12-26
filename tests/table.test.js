@@ -162,6 +162,7 @@ it('EcTable makes a card of each row on a phone, from the cells of the table', a
   page = mount(EcTable, {
     props: { columns, rows: [...rows, { id: 3, name: 'C', notes: '' }], rowKey: 'id', storageKey: 'table', labels: { ...labels, sort: 'Sort' }, testPrefix: 'gear', cards: 600, onRowClick, selection: 'multiple', selected: [], 'onUpdate:selected': onSelect },
     slots: {
+      'card-end': ({ row }) => `More about ${row.id}`,
       'body-cell-notes': (scope) => h(QTd, { props: scope }, () => `<${scope.value}>`),
       'body-cell-actions': ({ row }) => h('button', { class: 'edit', onClick: (event) => { event.stopPropagation(); onEdit(row.id) } }, 'Edit'),
     },
@@ -171,7 +172,7 @@ it('EcTable makes a card of each row on a phone, from the cells of the table', a
   await nextTick()
   const cards = () => page.findAll('[data-testid="gear-card"]')
   expect(page.find('table').exists()).toBe(false)
-  expect(cards().map((card) => card.text())).toEqual(['BNotes<x>Edit', 'ANotes<y>Edit', 'CNotes<>Edit'])
+  expect(cards().map((card) => card.text())).toEqual(['BNotes<x>EditMore about 1', 'ANotes<y>EditMore about 2', 'CNotes<>EditMore about 3'])
   await cards()[1].trigger('click')
   expect(onRowClick.mock.calls[0][1]).toEqual(rows[1])
   await cards()[0].get('.edit').trigger('click')
@@ -186,6 +187,11 @@ it('EcTable makes a card of each row on a phone, from the cells of the table', a
   expect(cards()[0].text()).toContain('A')
   await page.setProps({ columns: columns.map((column) => ({ ...column, cardTitle: column.name === 'notes' })) })
   expect(cards()[0].get('.ec-table__card-title').text()).toBe('<y>')
+  expect(page.find('[data-testid="gear-columns"]').exists()).toBe(true)
+  await page.setProps({ columns: columns.map((column) => ({ ...column, card: column.name !== 'notes' })) })
+  expect(cards()[0].text()).toBe('AEditMore about 2')
+  // No column is left to choose
+  expect(page.find('[data-testid="gear-columns"]').exists()).toBe(false)
   Screen.lt.sm = false
   Screen.width = width
 })

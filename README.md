@@ -73,7 +73,7 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcCopyField` | A link or a key that can be copied | `value`, `labels` | `copied` |
 | `EcScan` | Takes in a code: typed, with the camera, from an NFC tag, or as text in a picture | `labels`, `active`, `initial`, `readText` | `captured` |
 | `EcScanDialog` | The same in a dialog that closes when it has a code | `v-model`, `title`, `labels`, `initial`, `readText` | `captured` |
-| `EcTable` | A `q-table` where the user chooses columns and their widths, with the column names always in view, and rows as cards on a phone | `columns`, `storageKey`, `labels`, `cards`, `testPrefix` | all of `q-table`, `toolbar` |
+| `EcTable` | A `q-table` where the user chooses columns and their widths, with the column names always in view, and rows as cards on a phone | `columns`, `storageKey`, `labels`, `cards`, `testPrefix` | all of `q-table`, `toolbar`, `card-end` (more at the bottom of a card) |
 | `EcUndoRedo` | Undo, redo and history buttons | `canUndo`, `canRedo`, `busy`, `undoTip`, `redoTip`, `labels` | `undo`, `redo`, `history` |
 | `EcFileField` | Choose or drop a file, with a message when it is refused | `v-model`, `labels`, `icon`, `maxSize` | `append`, `after` |
 | `EcColorField` | A colour, typed or picked | `v-model`, `labels`, `presets` | |

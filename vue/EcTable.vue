@@ -52,7 +52,7 @@
               {{ labels.hint }}
             </q-item-label>
             <q-item
-              v-for="column in all"
+              v-for="column in choices"
               :key="column.name"
               tag="label"
               :disable="column.required"
@@ -112,7 +112,7 @@
               @click.stop
             />
             <template
-              v-for="column in scope.cols"
+              v-for="column in scope.cols.filter((one) => one.card !== false)"
               :key="column.name"
             >
               <div
@@ -134,6 +134,16 @@
                 <span v-else>{{ column.value }}</span>
               </div>
             </template>
+            <div
+              v-if="$slots['card-end']"
+              class="ec-table__card-end"
+              @click.stop
+            >
+              <slot
+                name="card-end"
+                v-bind="scope"
+              />
+            </div>
           </div>
         </div>
       </template>
@@ -237,7 +247,8 @@
 // page scrolls past them. On a phone it is a plain q-table with the chosen columns, and with `grid` one with
 // cards, which show what the app puts in them. Everything that q-table takes, its slots too, goes on to it.
 // With `cards` a phone shows a card for each row, made from the same cells as the table: the first column, or
-// the one with `cardTitle`, is the title and `actions` stand at the bottom. A table with a `body` slot stays a table.
+// the one with `cardTitle`, is the title and `actions` stand at the bottom. The `card-end` slot puts more
+// below them. Where there is room, the cards stand side by side. A table with a `body` slot stays a table.
 // See columns.js for what a column can have.
 import { ClosePopup as vClosePopup, QBtn, QCheckbox, QIcon, QItem, QItemLabel, QItemSection, QList, QMenu, QSeparator, QTable, QTh, useQuasar } from 'quasar'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, useAttrs, useSlots, watch } from 'vue'
@@ -264,11 +275,11 @@ const $q = useQuasar()
 const grid = computed(() => attrs.grid === '' || !!attrs.grid)
 const asCards = computed(() => !grid.value && $q.screen.width < props.cards && !slots.body && !slots.item)
 const plain = computed(() => $q.screen.lt.sm || grid.value || asCards.value)
-const canChoose = computed(() => !!props.labels.columns && !grid.value)
+const canChoose = computed(() => !!props.labels.columns && !grid.value && choices.value.some((column) => !column.required))
 const canSort = computed(() => asCards.value && !!props.labels.sort && visible.value.some((column) => column.sortable))
 const cellSlot = (column) => (slots[`body-cell-${column.name}`] ? `body-cell-${column.name}` : 'body-cell')
 const isEmpty = (value) => value === null || value === undefined || value === ''
-const passedSlots = computed(() => Object.keys(slots).filter((name) => !['header-cell', 'toolbar'].includes(name)))
+const passedSlots = computed(() => Object.keys(slots).filter((name) => !['header-cell', 'toolbar', 'card-end'].includes(name)))
 const testId = (part) => (props.testPrefix ? `${props.testPrefix}-${part}` : undefined)
 const nameOf = (column) => column.chooserLabel || column.label || props.labels[column.name] || column.name
 
@@ -276,9 +287,11 @@ const nameOf = (column) => column.chooserLabel || column.label || props.labels[c
 const layout = ref(loadLayout(props.storageKey))
 watch(() => props.storageKey, (key) => { layout.value = loadLayout(key) })
 const all = computed(() => props.columns.map(withDefaults))
+// A column that is never on a card can't be chosen there.
+const choices = computed(() => all.value.filter((column) => !asCards.value || column.card !== false))
 const visible = computed(() => all.value.filter((column) => isVisible(column, layout.value)))
 const titleName = computed(() =>
-  (visible.value.find((column) => column.cardTitle) ?? visible.value.find((column) => column.name !== 'actions'))?.name)
+  (visible.value.find((column) => column.cardTitle) ?? visible.value.find((column) => column.card !== false && column.name !== 'actions'))?.name)
 
 function save(change) {
   layout.value = { ...layout.value, ...change }
