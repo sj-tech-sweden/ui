@@ -38,6 +38,17 @@ it('EcSelect says when nothing fits, and searches every word', async () => {
   expect(rows().map((row) => row.textContent)).toEqual(['Nothing fits'])
 })
 
+it('EcSelect shows status labels, and does not search them', async () => {
+  const options = [{ ...venues[0], chips: [{ label: 'Open', tone: 'success' }, { label: 'Far away', tone: 'warning' }] }, venues[1]]
+  const { type } = await search(null, { options }, 'arena')
+  expect([...rows()[0].querySelectorAll('.ec-chip')].map((chip) => [chip.textContent, chip.className])).toEqual([
+    ['Open', 'ec-chip ec-chip--success'], ['Far away', 'ec-chip ec-chip--warning'],
+  ])
+  await type('far away')
+  await wait()
+  expect(rows().map((row) => row.textContent)).toEqual(['Nothing fits'])
+})
+
 it('EcSelect asks the app to create what is missing', async () => {
   const onCreate = vi.fn()
   const { sent } = await search(null, { newLabel: (text) => `Create ${text}`, onCreate }, ' Arenan ')

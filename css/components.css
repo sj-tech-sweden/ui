@@ -334,6 +334,9 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   gap: var(--ec-space-sm);
 }
 
+.ec-select__caption { white-space: pre-line; }
+.ec-select__chips { gap: var(--ec-space-xs); }
+
 .ec-select__none { color: var(--ec-text-secondary); }
 
 .ec-select__new {
@@ -442,6 +445,23 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   gap: var(--ec-space-sm);
   padding: var(--ec-space-sm) var(--ec-space-md);
   border-top: 1px solid var(--ec-border);
+}
+
+/* ── Side panel ── An EcDialog along a side of the screen */
+.ec-side-panel > .q-dialog__inner--minimized { padding: 0; }
+
+.ec-side-panel > :is(.q-dialog__inner--right, .q-dialog__inner--left) > .ec-dialog {
+  height: 100%;
+  max-height: 100%;
+  border-width: 0 0 0 1px;
+  border-radius: 0;
+}
+.ec-side-panel > .q-dialog__inner--left > .ec-dialog { border-width: 0 1px 0 0; }
+
+.ec-side-panel > .q-dialog__inner--bottom > .ec-dialog {
+  max-height: 80%;
+  border-width: 1px 0 0;
+  border-radius: var(--ec-radius-md) var(--ec-radius-md) 0 0;
 }
 
 /* ── Table with columns that can be chosen ── */

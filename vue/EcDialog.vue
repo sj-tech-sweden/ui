@@ -64,7 +64,7 @@
 // A dialog with a title, content that scrolls, and buttons that stay in view. A picture before the title
 // goes in the slot `before`. All other q-dialog props,
 // such as `persistent`, pass through.
-// The filled button in `actions`, and Enter, do nothing while a number, date or colour field in the dialog is wrong.
+// The filled button in `actions`, and Enter, do nothing while a number, date, time or colour field in the dialog is wrong.
 import { ClosePopup as vClosePopup, QBtn, QCard, QDialog, QForm, QIcon } from 'quasar'
 import { useFieldsInDialog } from './formCheck.js'
 

@@ -6,6 +6,7 @@ import EcConfirmDialog from '../vue/EcConfirmDialog.vue'
 import EcDialog from '../vue/EcDialog.vue'
 import EcNumberField from '../vue/EcNumberField.vue'
 import EcPromptDialog from '../vue/EcPromptDialog.vue'
+import EcSidePanel from '../vue/EcSidePanel.vue'
 
 const plugins = [[Quasar, { plugins: { Dialog } }]]
 const wait = (ms = 0) => new Promise((done) => setTimeout(done, ms))
@@ -17,9 +18,9 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-function open(props, slots) {
+function open(props, slots, component = EcDialog) {
   const shown = ref(true)
-  page = mount({ render: () => h(EcDialog, { ...props, modelValue: shown.value, 'onUpdate:modelValue': (next) => { shown.value = next } }, slots) }, { global: { plugins } })
+  page = mount({ render: () => h(component, { ...props, modelValue: shown.value, 'onUpdate:modelValue': (next) => { shown.value = next } }, slots) }, { global: { plugins } })
   return shown
 }
 
@@ -88,6 +89,30 @@ async function ask(props) {
   await wait(20)
   return { ok, cancel, problem }
 }
+
+it('EcSidePanel is a dialog at a side, with the same parts', async () => {
+  const onSubmit = vi.fn()
+  const shown = open({ title: 'History', subtitle: 'J-1', closeLabel: 'Close', form: true, onSubmit, 'data-testid': 'history' }, { default: () => 'changes', actions: () => h('button', { type: 'submit' }, 'Save') }, EcSidePanel)
+  await wait()
+  const panel = document.querySelector('.ec-side-panel')
+  expect(panel.dataset.testid).toBe('history')
+  expect(panel.getAttribute('aria-modal')).toBe('true')
+  expect(find('.q-dialog__inner--right .ec-dialog--sm').textContent).toMatch(/History.*J-1.*changes.*Save/s)
+  button('Save').click()
+  await wait(20)
+  expect(onSubmit).toHaveBeenCalledOnce()
+  button('Close').click()
+  await wait(50)
+  expect(shown.value).toBe(false)
+})
+
+it('EcSidePanel can leave the page usable', async () => {
+  open({ title: 'Catalogue', beside: true, side: 'left' }, {}, EcSidePanel)
+  await wait()
+  expect(document.querySelector('.ec-side-panel').getAttribute('aria-modal')).toBe('false')
+  expect(find('.q-dialog__backdrop')).toBeNull()
+  expect(find('.q-dialog__inner--left')).not.toBeNull()
+})
 
 it('EcConfirmDialog tells which button was pressed', async () => {
   const first = await ask({ danger: true })

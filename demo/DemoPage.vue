@@ -348,6 +348,11 @@
               label="Date and time"
               :labels="dateLabels"
             />
+            <ec-time-field
+              v-model="clock"
+              label="Time"
+              :labels="{ pick: 'Open the clock', invalid: 'Not a time', done: 'OK' }"
+            />
           </div>
         </demo-section>
 
@@ -370,6 +375,13 @@
               empty-label="No tag fits"
               :options="['Audio', 'Light', 'Video', 'Rigging']"
               :new-label="(text) => `Add “${text}”`"
+            />
+            <ec-select
+              v-model="computer"
+              label="Computer"
+              clearable
+              empty-label="No computer fits"
+              :options="computers"
             />
             <ec-date-range
               v-model:from="from"
@@ -489,6 +501,58 @@
           </ec-dialog>
         </demo-section>
 
+        <demo-section title="EcSidePanel">
+          <div class="demo-line">
+            <q-btn
+              v-for="one in ['right', 'left', 'bottom']"
+              :key="one"
+              flat
+              color="primary"
+              :label="`Panel ${one}`"
+              @click="side = one; beside = false; panel = true"
+            />
+            <q-btn
+              flat
+              color="primary"
+              label="Panel beside the page"
+              @click="side = 'right'; beside = true; panel = true"
+            />
+          </div>
+          <ec-side-panel
+            v-model="panel"
+            :side="side"
+            :beside="beside"
+            title="History"
+            subtitle="Every change to this job"
+            close-label="Close"
+          >
+            <q-list separator>
+              <q-item
+                v-for="n in side === 'bottom' ? 3 : 20"
+                :key="n"
+              >
+                <q-item-section>Change {{ n }}</q-item-section>
+                <q-item-section side>
+                  <q-btn
+                    flat
+                    dense
+                    color="primary"
+                    label="Undo"
+                  />
+                </q-item-section>
+              </q-item>
+            </q-list>
+            <template #actions>
+              <q-btn
+                v-close-popup
+                unelevated
+                color="primary"
+                label="Undo the last one"
+              />
+            </template>
+          </ec-side-panel>
+        </demo-section>
+
         <demo-section title="EcColorField, EcColorPicker">
           <div class="demo-grid">
             <ec-color-field
@@ -579,9 +643,11 @@ import EcScan from '../vue/EcScan.vue'
 import EcScanDialog from '../vue/EcScanDialog.vue'
 import EcSelect from '../vue/EcSelect.vue'
 import EcSideMenu from '../vue/EcSideMenu.vue'
+import EcSidePanel from '../vue/EcSidePanel.vue'
 import EcStatusChip from '../vue/EcStatusChip.vue'
 import EcTable from '../vue/EcTable.vue'
 import EcThemeSwitch from '../vue/EcThemeSwitch.vue'
+import EcTimeField from '../vue/EcTimeField.vue'
 import EcUndoRedo from '../vue/EcUndoRedo.vue'
 import { tones } from '../vue/tones.js'
 import DemoSection from './DemoSection.vue'
@@ -624,6 +690,7 @@ const amount = ref(100)
 const length = ref(235)
 const day = ref('2026-12-24')
 const moment = ref('2026-12-24T18:30')
+const clock = ref('09:30')
 const numberLabels = { help: 'You can type a sum here', invalid: 'Not a number', range: ({ min }) => `At least ${min}` }
 const dateLabels = { pick: 'Open the calendar', invalid: 'Not a date', done: 'OK' }
 
@@ -638,6 +705,12 @@ function createVenue(label) {
   venues.value.push({ label, value: venue.value })
 }
 const tags = ref(['Audio'])
+const computers = [
+  { label: 'Sound desk', value: 'a', caption: 'macOS 2.4.0\nOn: FOH, Summer gala', chips: [{ label: 'Connected', tone: 'success' }] },
+  { label: 'Light desk', value: 'b', caption: 'Windows 2.1.0', chips: [{ label: 'Connected', tone: 'success' }, { label: 'Old version', tone: 'warning' }] },
+  { label: 'Spare laptop', value: 'c', caption: 'Windows 2.4.0', chips: [{ label: 'Not connected', tone: 'neutral' }] },
+]
+const computer = ref(null)
 const from = ref('2026-12-24')
 const to = ref('2026-12-27')
 const file = ref(null)
@@ -648,6 +721,9 @@ const presets = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa
 const dialog = ref(false)
 const numbers = ref(false)
 const tab = ref('Sound')
+const panel = ref(false)
+const side = ref('right')
+const beside = ref(false)
 const dialogSize = ref('md')
 function ask() {
   $q.dialog({
