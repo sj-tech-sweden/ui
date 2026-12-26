@@ -939,6 +939,8 @@ button.ec-metric-card:focus-visible { outline: 2px solid var(--ec-text-brand); o
   gap: var(--ec-space-md);
 }
 
+.ec-label-editor__ready + .ec-label-editor__heading { margin-top: var(--ec-space-lg); }
+
 .ec-label-editor__ready button {
   display: grid;
   grid-template-rows: 130px auto auto auto;

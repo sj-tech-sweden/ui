@@ -382,33 +382,44 @@
           @click="readyUpright = !readyUpright"
         />
       </div>
-      <div class="ec-label-editor__ready">
-        <button
-          v-for="ready in readyShown"
-          :key="ready.label"
-          type="button"
-          @click="take(ready)"
+      <template
+        v-for="[group, shownIn] in readyShown"
+        :key="group"
+      >
+        <h3
+          v-if="group"
+          class="ec-label-editor__heading"
         >
-          <ec-label-preview
-            :design="ready.design"
-            :item="item"
-            :content="content"
-            :label="ready.label"
-          />
-          <b>{{ ready.label }}</b>
-          <span
-            v-if="ready.caption"
-            class="ec-label-editor__value"
-          >{{ ready.caption }}</span>
-          <span
-            v-if="ready.tight"
-            class="ec-label-editor__tight"
+          {{ group }}
+        </h3>
+        <div class="ec-label-editor__ready">
+          <button
+            v-for="(ready, index) in shownIn"
+            :key="index"
+            type="button"
+            @click="take(ready)"
           >
-            <q-icon name="warning" />
-            {{ labels.tight }}
-          </span>
-        </button>
-      </div>
+            <ec-label-preview
+              :design="ready.design"
+              :item="item"
+              :content="content"
+              :label="ready.label"
+            />
+            <b>{{ ready.label }}</b>
+            <span
+              v-if="ready.caption"
+              class="ec-label-editor__value"
+            >{{ ready.caption }}</span>
+            <span
+              v-if="ready.tight"
+              class="ec-label-editor__tight"
+            >
+              <q-icon name="warning" />
+              {{ labels.tight }}
+            </span>
+          </button>
+        </div>
+      </template>
     </ec-dialog>
   </div>
 </template>
@@ -445,7 +456,7 @@ const props = defineProps({
   content: { type: Object, required: true },
   // [{ widthMm, heightMm, name }] with a heightMm of 0 for a continuous roll
   sizes: { type: Array, default: () => labelRolls() },
-  // [{ label, caption, design }]
+  // [{ label, caption, group, design }]: those with the same `group` are shown under it, such as the ones that users saved.
   readyMade: { type: Array, default: () => [] },
   // Only look, zoom and step through the items
   readonly: Boolean,
@@ -828,12 +839,15 @@ const readySizes = computed(() => {
 const readyShown = computed(() => {
   if (!choosing.value) return []
   const size = readySizes.value.find((option) => option.value === readySize.value)
-  return props.readyMade.map(({ label, caption, design: made }) => {
+  const groups = new Map()
+  for (const { label, caption, group = '', design: made } of props.readyMade) {
     const own = convertDesign(made)
     const next = size?.widthMm ? fitted(own, measures(size, readyUpright.value)) : own
     const tight = checkLabels(labelPages(next, item.value, props.content), unprintableMm(next)).length > 0
-    return { label, caption: caption || (size?.widthMm ? '' : sizeName(next)), design: next, tight }
-  })
+    if (!groups.has(group)) groups.set(group, [])
+    groups.get(group).push({ label, caption: caption || (size?.widthMm ? '' : sizeName(next)), design: next, tight })
+  }
+  return [...groups]
 })
 function take(ready) {
   chosen.value = null

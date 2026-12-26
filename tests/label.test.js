@@ -137,6 +137,16 @@ describe('EcLabelEditor', () => {
     expect(page.text()).toContain('Stage box 16 in, 8 out')
   })
 
+  it('shows the designs that users saved under their own heading', async () => {
+    const saved = ['A', 'A'].map((label) => ({ label, group: 'Saved', design: empty() }))
+    const { button } = editor(empty(), { readyMade: [...saved, ...labelDemo.readyMade] })
+    await button('Ready-made').trigger('click')
+    await nextTick()
+    const lists = [...document.querySelectorAll('.ec-label-editor__ready')]
+    expect(lists.map((list) => list.children.length)).toEqual([2, labelDemo.readyMade.length])
+    expect(lists[0].previousElementSibling.textContent.trim()).toBe('Saved')
+  })
+
   it('takes a ready-made design in the size of the label', async () => {
     const { value, button } = editor(createDesign({ widthMm: 62, heightMm: 100 }))
     await button('Ready-made').trigger('click')
