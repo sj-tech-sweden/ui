@@ -147,7 +147,7 @@
           <q-btn
             flat
             dense
-            :label="`${Math.round(zoom * 100)} %`"
+            :label="`${Math.round(zoom * 100)}\u00a0%`"
             :title="labels.zoomFit"
             @click="zoom = 1"
           />
