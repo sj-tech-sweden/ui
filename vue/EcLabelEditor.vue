@@ -872,6 +872,8 @@ const readySizes = computed(() => {
   const known = sizeOptions.value.map((option) => (option.widthMm ? option : { ...option, widthMm: width, heightMm: height }))
   return [{ value: 'own', label: props.labels.ownSize }, ...known]
 })
+// The problems that come from the size of the label, and not from a value
+const CROWDED = ['small-code', 'close-code', 'text-cut', 'outside']
 const readyShown = computed(() => {
   if (!choosing.value) return []
   const size = readySizes.value.find((option) => option.value === readySize.value)
@@ -879,7 +881,7 @@ const readyShown = computed(() => {
   for (const { label, caption, group = '', design: made } of props.readyMade) {
     const own = convertDesign(made)
     const next = size?.widthMm ? fitted(own, measures(size, readyUpright.value)) : own
-    const tight = checkLabels(labelPages(next, item.value, props.content), unprintableMm(next)).length > 0
+    const tight = checkLabels(labelPages(next, item.value, props.content), unprintableMm(next)).some(({ code }) => CROWDED.includes(code))
     if (!groups.has(group)) groups.set(group, [])
     groups.get(group).push({ label, caption: caption || (size?.widthMm ? '' : sizeName(next)), design: next, tight })
   }

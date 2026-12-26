@@ -208,6 +208,17 @@ describe('EcLabelEditor', () => {
     expect(lists[0].previousElementSibling.textContent.trim()).toBe('Saved')
   })
 
+  it('says which ready-made designs are too crowded, but not because a value is missing', async () => {
+    const made = (text, w) => createDesign({ widthMm: 62, heightMm: 29, elements: [{ kind: 'text', text, x: 5, y: 5, w, h: 4 }] })
+    const readyMade = [{ label: 'Cut', design: made('A long text that has no room at all', 3) }, { label: 'No value', design: made('{gone}', 30) }]
+    readyMade.push({ label: 'No code', design: createDesign({ widthMm: 62, heightMm: 29, elements: [{ kind: 'qrcode', text: '{gone}', x: 5, y: 5, w: 18, h: 18 }] }) })
+    const { button } = editor(empty(), { readyMade })
+    await button('Ready-made').trigger('click')
+    await nextTick()
+    const tight = [...document.querySelectorAll('.ec-label-editor__ready button')].map((each) => !!each.querySelector('.ec-label-editor__tight'))
+    expect(tight).toEqual([true, false, false])
+  })
+
   it('takes a ready-made design in the size of the label', async () => {
     const { value, button } = editor(createDesign({ widthMm: 62, heightMm: 100 }))
     await button('Ready-made').trigger('click')
