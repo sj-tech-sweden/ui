@@ -1,0 +1,101 @@
+// The parts of EcLabelEditor that need no screen: names of fields, moving and resizing. All sizes are in mm.
+
+export const GRID = 0.5
+
+export const tidy = (value) => Math.round(value * 100) / 100
+export const onGrid = (value) => tidy(Math.round(value / GRID) * GRID)
+const within = (value, least, most) => Math.min(Math.max(value, least), Math.max(least, most))
+
+/** The name of a field, also outside its group: "Product: Manufacturer" */
+export const fullName = ({ group, label }) => (group ? `${group}: ${label}` : label)
+
+/** `{name}` as `{Product}`, for the user. Two fields with the same name keep their keys. */
+export function withNames(text, fields) {
+  return String(text ?? '').replace(/\{([^{}]+)\}/g, (all, key) => {
+    const field = fields.find((each) => each.key === key)
+    return field && nameOf(field, fields) ? `{${fullName(field)}}` : all
+  })
+}
+/** The other way round. Capitals don't matter. */
+export function withKeys(text, fields) {
+  return String(text ?? '').replace(/\{([^{}]+)\}/g, (all, name) => {
+    const wanted = name.trim().toLowerCase()
+    const field = fields.find((each) => fullName(each).toLowerCase() === wanted && nameOf(each, fields))
+    return field ? `{${field.key}}` : all
+  })
+}
+const nameOf = (field, fields) => fields.filter((each) => fullName(each).toLowerCase() === fullName(field).toLowerCase()).length === 1
+
+/** The element with this id and the repeated part that holds it. */
+export function find(design, id) {
+  for (const element of design.elements) {
+    if (element.id === id) return { element, parent: null }
+    const child = element.elements?.find((each) => each.id === id)
+    if (child) return { element: child, parent: element }
+  }
+  return { element: null, parent: null }
+}
+
+/** The design with other elements: `change` gets each one and gives one, or null to remove it. */
+export function mapElements(design, change) {
+  const through = (elements) => elements.map((element) => {
+    const next = change(element)
+    return next?.elements ? { ...next, elements: through(next.elements) } : next
+  }).filter(Boolean)
+  return { ...design, elements: through(design.elements) }
+}
+
+/** How far to move so that one of `edges` lands on one of `targets`: `{ by, at }`, or null when none is near. */
+export function snap(edges, targets, reach) {
+  let best = null
+  for (const edge of edges) {
+    for (const at of targets) {
+      const by = at - edge
+      if (Math.abs(by) <= reach && (!best || Math.abs(by) < Math.abs(best.by))) best = { by, at }
+    }
+  }
+  return best
+}
+
+/** Where a box ends up when it is moved. `room` is `{ w, h }`, infinite on a side that grows. */
+export function moved(box, dx, dy, { room, targets = { x: [], y: [] }, reach = 0 }) {
+  const guides = {}
+  const along = (axis, side, by) => {
+    const from = box[axis] + by
+    const found = snap([from, from + box[side] / 2, from + box[side]], targets[axis], reach)
+    const wanted = found ? tidy(from + found.by) : onGrid(from)
+    const at = within(wanted, 0, room[side] - box[side])
+    if (found && at === wanted) guides[axis] = found.at
+    return tidy(at)
+  }
+  return { x: along('x', 'w', dx), y: along('y', 'h', dy), guides }
+}
+
+/** A box when one of its corners is dragged. `corner` holds n or s, and w or e. */
+export function resized(box, corner, dx, dy, { room, square = false, least = 1 }) {
+  const side = (axis, length, by, first) => {
+    const [from, to] = [box[axis], box[axis] + box[length]]
+    if (first) {
+      const start = within(onGrid(from + by), 0, to - least)
+      return [start, tidy(to - start)]
+    }
+    return [from, tidy(within(onGrid(to + by), from + least, room[length]) - from)]
+  }
+  let [x, w] = side('x', 'w', dx, corner.includes('w'))
+  let [y, h] = side('y', 'h', dy, corner.includes('n'))
+  if (square) {
+    const most = Math.min(corner.includes('w') ? box.x + box.w : room.w - box.x, corner.includes('n') ? box.y + box.h : room.h - box.y)
+    const length = tidy(Math.min(Math.max(w, h), most))
+    if (corner.includes('w')) x = tidy(box.x + box.w - length)
+    if (corner.includes('n')) y = tidy(box.y + box.h - length)
+    w = h = length
+  }
+  return { x, y, w, h }
+}
+
+/** An element a quarter turn further, around its middle. */
+export function turned(element) {
+  const x = Math.max(0, tidy(element.x + (element.w - element.h) / 2))
+  const y = Math.max(0, tidy(element.y + (element.h - element.w) / 2))
+  return { x, y, w: element.h, h: element.w, ...(element.kind !== 'line' && { rotate: (element.rotate + 90) % 360 }) }
+}

@@ -80,6 +80,8 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcColorField` | A colour, typed or picked | `v-model`, `labels`, `presets` | |
 | `EcColorPicker` | Ready-made colours and a free choice, for a menu or a dialog | `v-model`, `presets`, `clearLabel` | |
 | `EcFilters` | Fields that narrow a list. On a phone they are behind a button | `label`, `active` (how many are in use) | default (the fields) |
+| `EcLabelEditor` | Makes a label: text with fields, codes, logos, lines and repeated parts, on any size. What is on it, and the ready-made designs, can be fitted to another size. A `group` on a ready-made design puts it under a heading, such as the ones that users saved. A `group` on a field puts it behind a name, such as the product of a device | `v-model` (the design), `fields`, `fieldsTitle`, `repeats`, `logos`, `items`, `itemName`, `content`, `sizes`, `readyMade`, `readonly`, `labels` | `start`, `actions` (Save, Print) |
+| `EcLabelPreview` | A label as it is printed | `design`, `item`, `content`, `label` | |
 | `EcDialog` | A dialog with a title, content that scrolls and buttons that stay in view | `v-model`, `title`, `subtitle`, `icon`, `closeLabel`, `size`, `fill`, `form` | default (content), `before`, `title`, `actions` · `submit` |
 | `EcSidePanel` | The same along a side of the screen, for a history or the details of what is chosen. On a phone it fills the screen | those of `EcDialog`, `side` (`right`, `left`, `bottom`), `beside` (the page stays usable) | those of `EcDialog` |
 | `EcConfirmDialog` | A question before something is done, opened with `$q.dialog` | `title`, `message`, `okLabel`, `cancelLabel`, `danger`, `action` | `ok`, `cancel` |
@@ -90,6 +92,10 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 while a number, date, time or colour field in it shows that something is wrong, and the filled button of an `EcDialog`
 does nothing until it is repaired. The comments in each
 file say what `labels` holds.
+
+The two label components need `npm install @sj-tech-sweden/label-printing`, which holds the design, draws it and prints it.
+[`demo/label.js`](demo/label.js) has everything that an app gives to the editor, with all texts in `labels`. Give the editor a
+height when it stands beside other things: its columns then scroll on their own.
 
 With `base.css` every `q-card` looks like `ec-card`. Use `ec-card--inset` for a card inside another card, and
 `ec-card-title` for its title. `ec-sticky-header` keeps the column names of a scrolling table in view, and

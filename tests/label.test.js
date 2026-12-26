@@ -1,0 +1,238 @@
+import { mount } from '@vue/test-utils'
+import { createDesign, normalizeElement } from '@sj-tech-sweden/label-printing'
+import { Quasar } from 'quasar'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { h, nextTick, ref } from 'vue'
+import { labelDemo } from '../demo/label.js'
+import EcLabelEditor from '../vue/EcLabelEditor.vue'
+import EcLabelPreview from '../vue/EcLabelPreview.vue'
+import { moved, resized, turned, withKeys, withNames } from '../vue/labelDesign.js'
+
+// jsdom can't measure text. label-printing makes a guess then.
+beforeAll(() => { HTMLCanvasElement.prototype.getContext = () => null })
+afterEach(() => { document.body.innerHTML = '' })
+
+const fields = [{ key: 'name', label: 'Product' }, { key: 'a', label: 'Name' }, { key: 'b', label: 'name' }]
+
+describe('names of fields', () => {
+  it('are shown instead of the keys, and understood without capitals', () => {
+    expect(withNames('No {name} {gone}', fields)).toBe('No {Product} {gone}')
+    expect(withKeys('No {product} {gone}', fields)).toBe('No {name} {gone}')
+  })
+
+  it('are not used when two fields share one', () => {
+    expect(withNames('{a}', fields)).toBe('{a}')
+    expect(withKeys('{b}', fields)).toBe('{b}')
+  })
+})
+
+describe('moving and resizing', () => {
+  const box = { x: 5, y: 5, w: 10, h: 4 }
+  const room = { w: 62, h: 29 }
+
+  it('stays on the grid and on the label', () => {
+    expect(moved(box, 1.3, -20, { room })).toMatchObject({ x: 6.5, y: 0 })
+    expect(moved(box, 100, 100, { room })).toMatchObject({ x: 52, y: 25 })
+    expect(moved(box, 100, 0, { room: { w: Infinity, h: 29 } }).x).toBe(105)
+  })
+
+  it('lines up with what is near, by its edges or its middle', () => {
+    const near = moved(box, 20.6, 0, { room, targets: { x: [31], y: [] }, reach: 0.7 })
+    expect(near).toMatchObject({ x: 26, guides: { x: 31 } })
+    expect(moved(box, 18, 0, { room, targets: { x: [31], y: [] }, reach: 0.7 }).guides).toEqual({})
+  })
+
+  it('keeps the other corner where it is, and a QR code square', () => {
+    expect(resized(box, 'nw', 2, 1, { room })).toEqual({ x: 7, y: 6, w: 8, h: 3 })
+    expect(resized(box, 'se', -30, 100, { room })).toEqual({ x: 5, y: 5, w: 1, h: 24 })
+    const square = { x: 40, y: 5, w: 10, h: 10 }
+    expect(resized(square, 'se', 30, 2, { room, square: true })).toEqual({ x: 40, y: 5, w: 22, h: 22 })
+    expect(resized(square, 'nw', -2, 0, { room, square: true })).toEqual({ x: 38, y: 3, w: 12, h: 12 })
+  })
+
+  it('turns around the middle', () => {
+    expect(turned({ kind: 'text', x: 5, y: 10, w: 10, h: 4, rotate: 270 })).toEqual({ x: 8, y: 7, w: 4, h: 10, rotate: 0 })
+    expect(turned({ kind: 'line', x: 5, y: 10, w: 10, h: 4 })).not.toHaveProperty('rotate')
+  })
+})
+
+function editor(design, props = {}) {
+  const value = ref(design)
+  const page = mount(
+    { render: () => h(EcLabelEditor, { ...labelDemo, ...props, modelValue: value.value, 'onUpdate:modelValue': (next) => { value.value = next } }) },
+    { global: { plugins: [[Quasar, {}]] }, attachTo: document.body },
+  )
+  const button = (name) => page.findAll('button').find((each) => (each.attributes('aria-label') ?? each.text()).includes(name))
+  return { value, page, button, box: (name) => page.find(`.ec-label-editor__box[aria-label="${name}"]`), shows: () => page.get('.ec-label-editor__form textarea') }
+}
+const empty = () => createDesign({ widthMm: 62, heightMm: 29 })
+
+describe('EcLabelEditor', () => {
+  it('adds a field, changes its text, and undoes the typing in one step', async () => {
+    const { value, page, button, shows } = editor(empty())
+    await button('Asset tag').trigger('click')
+    expect(value.value.elements).toMatchObject([{ kind: 'text', text: '{tag}' }])
+    expect(page.get('.ec-label-editor__image').html()).toContain('LGT-0042')
+    expect(shows().element.value).toBe('{Asset tag}')
+    await shows().setValue('{Asset tag} · {pla')
+    await shows().setValue('{Asset tag} · {place}')
+    expect(value.value.elements[0].text).toBe('{tag} · {place}')
+    expect(page.get('.ec-label-editor__image').html()).toContain('LGT-0042 · Shelf B3')
+    await button('Undo').trigger('click')
+    expect(value.value.elements[0].text).toBe('{tag}')
+    await button('Undo').trigger('click')
+    expect(value.value.elements).toEqual([])
+    await button('Redo').trigger('click')
+    expect(value.value.elements).toHaveLength(1)
+  })
+
+  it('keeps the fields of the product behind its name, and finds them with a search', async () => {
+    const { value, page, button, shows } = editor(empty())
+    const names = () => page.findAll('.ec-label-editor__side--add .ec-label-editor__field').map((each) => each.find('span').text())
+    expect(names()).toEqual(['Name', 'Asset tag', 'Place', 'Serial number', 'Product', 'Location', 'Company'])
+    const group = page.findAll('.ec-label-editor__side--add [aria-expanded]')[0]
+    await group.trigger('click')
+    expect(group.attributes('aria-expanded')).toBe('true')
+    expect(names()).toEqual(['Name', 'Asset tag', 'Place', 'Serial number', 'Product', 'Manufacturer', 'Category', 'Location', 'Company'])
+    await button('Manufacturer').trigger('click')
+    expect(value.value.elements[0].text).toBe('{manufacturer}')
+    expect(shows().element.value).toBe('{Product: Manufacturer}')
+    await shows().setValue('{product: category}')
+    expect(value.value.elements[0].text).toBe('{category}')
+    await page.get('.ec-label-editor__side--add input').setValue('path')
+    expect(names()).toEqual(['Location: Whole path'])
+  })
+
+  it('says when there is no field with that name', async () => {
+    const { page, button, shows } = editor(empty())
+    await button('Name').trigger('click')
+    await shows().setValue('{Nam}')
+    expect(page.text()).toContain('There is no field named: Nam')
+  })
+
+  it('moves, copies and removes with the keyboard, but not while someone types', async () => {
+    const { value, button, box, shows } = editor(empty())
+    await button('Name').trigger('click')
+    const { x } = value.value.elements[0]
+    await box('{Name}').trigger('keydown', { key: 'ArrowRight' })
+    await box('{Name}').trigger('keydown', { key: 'ArrowLeft', shiftKey: true })
+    expect(value.value.elements[0].x).toBe(x - 4.5)
+    await box('{Name}').trigger('keydown', { key: 'd', ctrlKey: true })
+    expect(value.value.elements).toHaveLength(2)
+    expect(value.value.elements[1].id).not.toBe(value.value.elements[0].id)
+    await shows().trigger('keydown', { key: 'Delete' })
+    expect(value.value.elements).toHaveLength(2)
+    await box('{Name}').trigger('keydown', { key: 'Delete' })
+    expect(value.value.elements).toHaveLength(1)
+  })
+
+  it('puts new things in the repeated part when that is chosen', async () => {
+    const { value, page, button, box } = editor(empty())
+    await button('Repeat').trigger('click')
+    expect(value.value.elements[0]).toMatchObject({ kind: 'repeat', source: 'sockets', elements: [{ text: '{number}' }] })
+    expect(page.text()).toContain('Fields of a socket')
+    await button('Channel').trigger('click')
+    expect(value.value.elements[0].elements.map((child) => child.text)).toEqual(['{number}', '{channel}'])
+    expect(page.get('.ec-label-editor__image').html()).toContain('Snare top')
+    await box('{Channel}').trigger('keydown', { key: 'Delete' })
+    expect(value.value.elements[0].elements).toHaveLength(1)
+    // what holds it is chosen then
+    expect(box('Repeat: Socket').attributes('aria-pressed')).toBe('true')
+  })
+
+  it('takes a ready-made design, and steps through the items', async () => {
+    const { value, page, button } = editor(createDesign({ widthMm: 25, heightMm: 29, grow: 'width' }))
+    await button('Ready-made').trigger('click')
+    await nextTick()
+    const strip = [...document.querySelectorAll('.ec-label-editor__ready button')].find((each) => each.textContent.includes('Port strip'))
+    strip.click()
+    await nextTick()
+    expect(value.value.grow).toBe('width')
+    expect(page.get('.ec-label-editor__measure').text()).toBe('any length · 71 × 29 mm')
+    await button('Next').trigger('click')
+    expect(page.get('.ec-label-editor__measure').text()).toBe('any length · 131 × 29 mm')
+    expect(page.text()).toContain('Stage box 16 in, 8 out')
+  })
+
+  it('shows the designs that users saved under their own heading', async () => {
+    const saved = ['A', 'A'].map((label) => ({ label, group: 'Saved', design: empty() }))
+    const { button } = editor(empty(), { readyMade: [...saved, ...labelDemo.readyMade] })
+    await button('Ready-made').trigger('click')
+    await nextTick()
+    const lists = [...document.querySelectorAll('.ec-label-editor__ready')]
+    expect(lists.map((list) => list.children.length)).toEqual([2, labelDemo.readyMade.length])
+    expect(lists[0].previousElementSibling.textContent.trim()).toBe('Saved')
+  })
+
+  it('takes a ready-made design in the size of the label', async () => {
+    const { value, button } = editor(createDesign({ widthMm: 62, heightMm: 100 }))
+    await button('Ready-made').trigger('click')
+    await nextTick()
+    const ready = [...document.querySelectorAll('.ec-label-editor__ready button')]
+    expect(ready).toHaveLength(labelDemo.readyMade.length)
+    ready[0].click()
+    await nextTick()
+    expect(value.value).toMatchObject({ widthMm: 62, heightMm: 100, elements: [{ text: '{name}' }, { text: '{tag} · {place}' }, {}, { kind: 'qrcode' }] })
+    expect(Math.max(...value.value.elements.map((each) => each.y + each.h))).toBeGreaterThan(70)
+  })
+
+  it('fits what is on the label to another size, and back again', async () => {
+    const [{ design }] = labelDemo.readyMade
+    const { value, page, button } = editor(design)
+    await button('Turn the label').trigger('click')
+    expect(value.value).toMatchObject({ widthMm: 29, heightMm: 62 })
+    const under = [...value.value.elements].sort((a, b) => a.y - b.y)
+    expect(under.every((each) => each.x + each.w <= 29)).toBe(true)
+    await button('Turn the label').trigger('click')
+    expect(value.value).toEqual(design)
+    await page.get('.q-checkbox').trigger('click')
+    await button('Turn the label').trigger('click')
+    expect(value.value).toEqual({ ...design, widthMm: 29, heightMm: 62 })
+  })
+
+  it('turns the label, also one that grows', async () => {
+    const { value, button } = editor(createDesign({ widthMm: 25, heightMm: 62, grow: 'width' }))
+    await button('Turn the label').trigger('click')
+    expect(value.value).toMatchObject({ widthMm: 62, heightMm: 25, grow: 'height' })
+  })
+
+  it('warns about what will not come out well', async () => {
+    const { page } = editor(createDesign({ elements: [{ id: 'a', kind: 'barcode', text: 'Åäö', x: 5, y: 5 }, { id: 'b', kind: 'qrcode', text: '{tag}', x: 55, y: 5 }] }))
+    const problems = page.findAll('.ec-label-editor__problems button')
+    expect(problems.map((each) => each.text())).toEqual([expect.stringContaining('barcode can’t hold'), expect.stringContaining('outside')])
+    await problems[1].trigger('click')
+    expect(page.find('.is-chosen').attributes('aria-label')).toBe('{Asset tag}')
+  })
+
+  it('opens an older design in mm, and sends nothing until it is changed', async () => {
+    const old = { canvas: { width: 620, height: 290 }, widthMm: 62, heightMm: 29, elements: [normalizeElement({ kind: 'field', source: 'name', x: 100, w: 300, fontSize: 40 })] }
+    const { value, page, button } = editor(old)
+    expect(page.get('.ec-label-editor__image').html()).toContain('Moving light')
+    expect(value.value.version).toBeUndefined()
+    await button('Place').trigger('click')
+    expect(value.value).toMatchObject({ version: 2, elements: [{ text: '{name}' }, { text: '{place}' }] })
+  })
+
+  it('starts over when the app gives another design', async () => {
+    const { value, button } = editor(empty())
+    await button('Name').trigger('click')
+    value.value = labelDemo.readyMade[1].design
+    await nextTick()
+    expect(button('Undo').attributes('disabled')).toBeDefined()
+    expect(value.value.elements).toHaveLength(2)
+  })
+
+  it('can only be looked at when it is read-only', async () => {
+    const { page, button } = editor(labelDemo.readyMade[0].design, { readonly: true })
+    expect(page.find('.ec-label-editor__box').exists()).toBe(false)
+    expect(button('Undo')).toBeUndefined()
+    expect(button('Next')).toBeDefined()
+  })
+})
+
+it('EcLabelPreview shows a label', () => {
+  const [ready] = labelDemo.readyMade
+  const page = mount(EcLabelPreview, { props: { design: ready.design, item: labelDemo.items[0], content: labelDemo.content, label: 'Example' } })
+  expect(page.attributes()).toMatchObject({ role: 'img', 'aria-label': 'Example' })
+  expect(page.html()).toContain('LGT-0042 · Shelf B3')
+})

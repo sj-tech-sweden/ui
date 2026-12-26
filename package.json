@@ -42,10 +42,14 @@
     "demo:build": "vite build --config demo/vite.config.js --logLevel warn"
   },
   "peerDependencies": {
+    "@sj-tech-sweden/label-printing": "^0.2.0",
     "quasar": "^2.0.0",
     "vue": "^3.0.0"
   },
   "peerDependenciesMeta": {
+    "@sj-tech-sweden/label-printing": {
+      "optional": true
+    },
     "quasar": {
       "optional": true
     },
@@ -60,6 +64,7 @@
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.63.0",
     "@quasar/extras": "^2.1.0",
+    "@sj-tech-sweden/label-printing": "^0.2.0",
     "@vitejs/plugin-vue": "^6.1.2",
     "@vue/test-utils": "^2.6.0",
     "jsdom": "^31.3.0",
