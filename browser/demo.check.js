@@ -130,6 +130,10 @@ test('a panel from below is as high as its content', async ({ page }) => {
   const { y, height } = await card.boundingBox()
   expect(Math.round(y + height)).toBe(page.viewportSize().height)
   expect(height).toBeLessThan(page.viewportSize().height * 0.8)
+  // With more in it, some of the page stays in view, and the content scrolls.
+  await card.locator('.q-item').first().evaluate((row) => { for (let i = 0; i < 30; i++) row.after(row.cloneNode(true)) })
+  expect((await card.boundingBox()).height).toBeCloseTo(page.viewportSize().height * 0.8, 0)
+  await expect(page.getByRole('button', { name: 'Undo the last one' })).toBeInViewport()
 })
 
 test('the page beside a panel can be used, and Esc and a click there leave the panel open', async ({ page, isMobile }) => {
