@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.12.0](https://github.com/sj-tech-sweden/ui/compare/v0.11.1...v0.12.0) (2026-12-27)
+
+
+### Features
+
+* add a label editor and a label preview ([#34](https://github.com/sj-tech-sweden/ui/issues/34)) ([af7eef7](https://github.com/sj-tech-sweden/ui/commit/af7eef78fac04c5684c46ab918fdc1b00a3f0ad0))
+* **labels:** add boxes, pictures, white on black and choosing several things, and check all labels ([#36](https://github.com/sj-tech-sweden/ui/issues/36)) ([38cea81](https://github.com/sj-tech-sweden/ui/commit/38cea81e917d5aeb704a8cb639ced27ff9ec0b37))
+
 ## [0.11.1](https://github.com/sj-tech-sweden/ui/compare/v0.11.0...v0.11.1) (2026-12-26)
 
 
