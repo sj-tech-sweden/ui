@@ -72,14 +72,22 @@ export function moved(box, dx, dy, { room, targets = { x: [], y: [] }, reach = 0
 }
 
 /** A box when one of its corners is dragged. `corner` holds n or s, and w or e. */
-export function resized(box, corner, dx, dy, { room, square = false, least = 1 }) {
+export function resized(box, corner, dx, dy, { room, targets = { x: [], y: [] }, reach = 0, square = false, least = 1 }) {
+  const guides = {}
   const side = (axis, length, by, first) => {
     const [from, to] = [box[axis], box[axis] + box[length]]
+    // A side that isn't pulled stays off the grid when it was.
+    if (!by) return [from, box[length]]
+    const [low, high] = first ? [0, to - least] : [from + least, room[length]]
+    const wanted = (first ? from : to) + by
+    const found = square ? null : snap([wanted], targets[axis], reach)
+    const edge = tidy(within(found ? found.at : onGrid(wanted), low, high))
+    if (found && edge === tidy(found.at)) guides[axis] = found.at
     if (first) {
-      const start = within(onGrid(from + by), 0, to - least)
+      const start = edge
       return [start, tidy(to - start)]
     }
-    return [from, tidy(within(onGrid(to + by), from + least, room[length]) - from)]
+    return [from, tidy(edge - from)]
   }
   let [x, w] = side('x', 'w', dx, corner.includes('w'))
   let [y, h] = side('y', 'h', dy, corner.includes('n'))
@@ -90,12 +98,43 @@ export function resized(box, corner, dx, dy, { room, square = false, least = 1 }
     if (corner.includes('n')) y = tidy(box.y + box.h - length)
     w = h = length
   }
-  return { x, y, w, h }
+  return { x, y, w, h, guides }
 }
 
 /** An element a quarter turn further, around its middle. */
 export function turned(element) {
   const x = Math.max(0, tidy(element.x + (element.w - element.h) / 2))
   const y = Math.max(0, tidy(element.y + (element.h - element.w) / 2))
-  return { x, y, w: element.h, h: element.w, ...(element.kind !== 'line' && { rotate: (element.rotate + 90) % 360 }) }
+  return { x, y, w: element.h, h: element.w, ...(!['line', 'box'].includes(element.kind) && { rotate: (element.rotate + 90) % 360 }) }
+}
+
+/** The box around all of these. */
+export function around(elements) {
+  const x = Math.min(...elements.map((each) => each.x))
+  const y = Math.min(...elements.map((each) => each.y))
+  return {
+    x,
+    y,
+    w: tidy(Math.max(...elements.map((each) => each.x + each.w)) - x),
+    h: tidy(Math.max(...elements.map((each) => each.y + each.h)) - y),
+  }
+}
+
+/** Where each one goes when they are lined up: `{ id: { x } }` or `{ id: { y } }`. `at` is start, middle, end or spread. */
+export function linedUp(elements, axis, at) {
+  const side = axis === 'x' ? 'w' : 'h'
+  const all = around(elements)
+  if (at !== 'spread') {
+    const share = { start: 0, middle: 0.5, end: 1 }[at]
+    return Object.fromEntries(elements.map((each) => [each.id, { [axis]: tidy(all[axis] + (all[side] - each[side]) * share) }]))
+  }
+  // The same space between them, which is less than nothing when they overlap
+  const inOrder = [...elements].sort((a, b) => a[axis] + a[side] / 2 - b[axis] - b[side] / 2)
+  const space = (all[side] - inOrder.reduce((sum, each) => sum + each[side], 0)) / (inOrder.length - 1)
+  let from = all[axis]
+  return Object.fromEntries(inOrder.map((each) => {
+    const place = [each.id, { [axis]: tidy(from) }]
+    from += each[side] + space
+    return place
+  }))
 }

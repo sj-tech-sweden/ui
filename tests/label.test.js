@@ -1,12 +1,12 @@
 import { mount } from '@vue/test-utils'
 import { createDesign, normalizeElement } from '@sj-tech-sweden/label-printing'
 import { Quasar } from 'quasar'
-import { afterEach, beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { h, nextTick, ref } from 'vue'
 import { labelDemo } from '../demo/label.js'
 import EcLabelEditor from '../vue/EcLabelEditor.vue'
 import EcLabelPreview from '../vue/EcLabelPreview.vue'
-import { moved, resized, turned, withKeys, withNames } from '../vue/labelDesign.js'
+import { linedUp, moved, resized, turned, withKeys, withNames } from '../vue/labelDesign.js'
 
 // jsdom can't measure text. label-printing makes a guess then.
 beforeAll(() => { HTMLCanvasElement.prototype.getContext = () => null })
@@ -43,11 +43,24 @@ describe('moving and resizing', () => {
   })
 
   it('keeps the other corner where it is, and a QR code square', () => {
-    expect(resized(box, 'nw', 2, 1, { room })).toEqual({ x: 7, y: 6, w: 8, h: 3 })
-    expect(resized(box, 'se', -30, 100, { room })).toEqual({ x: 5, y: 5, w: 1, h: 24 })
+    expect(resized(box, 'nw', 2, 1, { room })).toMatchObject({ x: 7, y: 6, w: 8, h: 3 })
+    expect(resized(box, 'se', -30, 100, { room })).toMatchObject({ x: 5, y: 5, w: 1, h: 24 })
     const square = { x: 40, y: 5, w: 10, h: 10 }
-    expect(resized(square, 'se', 30, 2, { room, square: true })).toEqual({ x: 40, y: 5, w: 22, h: 22 })
-    expect(resized(square, 'nw', -2, 0, { room, square: true })).toEqual({ x: 38, y: 3, w: 12, h: 12 })
+    expect(resized(square, 'se', 30, 2, { room, square: true })).toMatchObject({ x: 40, y: 5, w: 22, h: 22 })
+    expect(resized(square, 'nw', -2, 0, { room, square: true })).toMatchObject({ x: 38, y: 3, w: 12, h: 12 })
+  })
+
+  it('lines up a side that is pulled, and leaves the others alone', () => {
+    const targets = { x: [31], y: [] }
+    expect(resized(box, 'se', 15.8, 0, { room, targets, reach: 0.7 })).toEqual({ x: 5, y: 5, w: 26, h: 4, guides: { x: 31 } })
+    expect(resized({ ...box, y: 5.3 }, 'ne', 3, 0, { room })).toMatchObject({ y: 5.3, h: 4 })
+  })
+
+  it('lines up, and spreads with the same space between', () => {
+    const three = [{ id: 'a', x: 0, y: 5, w: 10, h: 4 }, { id: 'b', x: 30, y: 7, w: 20, h: 4 }, { id: 'c', x: 12, y: 1, w: 4, h: 2 }]
+    expect(linedUp(three, 'y', 'start')).toEqual({ a: { y: 1 }, b: { y: 1 }, c: { y: 1 } })
+    expect(linedUp(three, 'x', 'end')).toEqual({ a: { x: 40 }, b: { x: 30 }, c: { x: 46 } })
+    expect(linedUp(three, 'x', 'spread')).toEqual({ a: { x: 0 }, c: { x: 18 }, b: { x: 30 } })
   })
 
   it('turns around the middle', () => {
@@ -103,6 +116,44 @@ describe('EcLabelEditor', () => {
     expect(names()).toEqual(['Location: Whole path'])
   })
 
+  it('checks the labels of all items, and shows one that has the problem', async () => {
+    vi.useFakeTimers()
+    try {
+      const design = createDesign({ elements: [{ kind: 'barcode', text: '{code}', x: 3, y: 3, w: 56, h: 11 }] })
+      const items = [{ name: 'One', code: 'A' }, { name: 'Two', code: '' }, { name: 'Three', code: '' }]
+      const { page } = editor(design, { items, fields: [{ key: 'code', label: 'Code' }] })
+      expect(page.find('.ec-label-editor__problems').exists()).toBe(false)
+      vi.advanceTimersByTime(400)
+      await nextTick()
+      expect(page.get('.ec-label-editor__problems').text()).toContain('is left out, because it has no value. (2 / 3)')
+      await page.get('.ec-label-editor__problems button').trigger('click')
+      expect(page.get('.ec-label-editor__item').text()).toBe('Two')
+      expect(page.findAll('.ec-label-editor__problems button')).toHaveLength(1)
+    } finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('has line breaks and a place in its height for a text', async () => {
+    const { value, button, shows } = editor(empty())
+    await button('Asset tag').trigger('click')
+    await shows().setValue('{Asset tag}\n{Place}')
+    expect(value.value.elements[0].text).toBe('{tag}\n{place}')
+    await button('At the bottom').trigger('click')
+    expect(value.value.elements[0].valign).toBe('bottom')
+  })
+
+  it('shows the next label when not everything fits on one', async () => {
+    const design = createDesign({ widthMm: 50, elements: [{ kind: 'repeat', source: 'sockets', w: 25, elements: [{ kind: 'text', text: '{number}', w: 20 }] }] })
+    const { page, button } = editor(design)
+    const shown = () => page.findAll('.ec-label-editor__image text').map((each) => each.text())
+    expect(shown()).toEqual(['1', '2'])
+    await button('Next label').trigger('click')
+    expect(shown()).toEqual(['3'])
+    expect(page.find('.ec-label-editor__box').exists()).toBe(false)
+    expect(button('Next label').attributes('disabled')).toBeDefined()
+  })
+
   it('says when there is no field with that name', async () => {
     const { page, button, shows } = editor(empty())
     await button('Name').trigger('click')
@@ -124,6 +175,59 @@ describe('EcLabelEditor', () => {
     expect(value.value.elements).toHaveLength(2)
     await box('{Name}').trigger('keydown', { key: 'Delete' })
     expect(value.value.elements).toHaveLength(1)
+  })
+
+  it('moves, lines up, copies and removes several at once', async () => {
+    const elements = ['a', 'b', 'c'].map((id, index) => ({ id, kind: 'text', text: id, x: 5 + index, y: 5 + index * 6, w: 20, h: 5 }))
+    const { value, page, button, box } = editor(createDesign({ widthMm: 62, heightMm: 29, elements }))
+    const at = () => value.value.elements.map(({ x, y }) => [x, y])
+    await box('a').trigger('click')
+    await box('c').trigger('click', { shiftKey: true })
+    expect(page.findAll('.is-chosen')).toHaveLength(2)
+    expect(page.text()).toContain('2 chosen')
+    await box('c').trigger('keydown', { key: 'ArrowRight' })
+    expect(at()).toEqual([[5.5, 5], [6, 11], [7.5, 17]])
+    await button('Line up to the left').trigger('click')
+    expect(at()).toEqual([[5.5, 5], [6, 11], [5.5, 17]])
+    await box('c').trigger('keydown', { key: 'd', ctrlKey: true })
+    expect(at()).toHaveLength(5)
+    expect(page.findAll('.is-chosen')).toHaveLength(2)
+    await button('Remove').trigger('click')
+    expect(value.value.elements.map(({ id }) => id)).toEqual(['a', 'b', 'c'])
+
+    // With the button, for who has no shift key
+    await button('Choose several').trigger('click')
+    for (const id of ['a', 'b', 'c', 'b']) await box(id).trigger('click')
+    expect(page.findAll('.is-chosen').map((each) => each.attributes('aria-label'))).toEqual(['a', 'c'])
+    await button('Choose several').trigger('click')
+    expect(page.findAll('.is-chosen')).toHaveLength(0)
+    await box('a').trigger('keydown', { key: 'a', ctrlKey: true })
+    await box('a').trigger('keydown', { key: 'Delete' })
+    expect(value.value.elements).toEqual([])
+    await button('Undo change').trigger('click')
+    expect(value.value.elements).toHaveLength(3)
+  })
+
+  it('keeps what is in a repeated part apart from what is outside it', async () => {
+    const { page, box } = editor(labelDemo.readyMade.find(({ label }) => label === 'Port strip').design)
+    await box('{Socket}').trigger('click')
+    await box('{Channel}').trigger('click', { shiftKey: true })
+    expect(page.findAll('.is-chosen')).toHaveLength(2)
+    await box('{Asset tag}').trigger('click', { shiftKey: true })
+    expect(page.findAll('.is-chosen').map((each) => each.attributes('aria-label'))).toEqual(['{Asset tag}'])
+  })
+
+  it('puts a box behind the rest, and makes a text white on black', async () => {
+    const { value, page, button, box } = editor(createDesign({ elements: [{ id: 'a', kind: 'text', text: 'Name', x: 10, y: 9, w: 20, h: 6 }] }))
+    await button('Box').trigger('click')
+    expect(value.value.elements.map(({ kind }) => kind)).toEqual(['box', 'text'])
+    await page.findAll('.q-toggle').find((each) => each.text() === 'All black').trigger('click')
+    expect(value.value.elements[0].fill).toBe(true)
+    expect(page.find('.ec-label-editor__problems').text()).toContain('black on black')
+    await box('Name').trigger('click')
+    await button('White on black').trigger('click')
+    expect(value.value.elements[1].invert).toBe(true)
+    expect(page.find('.ec-label-editor__problems').exists()).toBe(false)
   })
 
   it('puts new things in the repeated part when that is chosen', async () => {
@@ -162,6 +266,17 @@ describe('EcLabelEditor', () => {
     const lists = [...document.querySelectorAll('.ec-label-editor__ready')]
     expect(lists.map((list) => list.children.length)).toEqual([2, labelDemo.readyMade.length])
     expect(lists[0].previousElementSibling.textContent.trim()).toBe('Saved')
+  })
+
+  it('says which ready-made designs are too crowded, but not because a value is missing', async () => {
+    const made = (text, w) => createDesign({ widthMm: 62, heightMm: 29, elements: [{ kind: 'text', text, x: 5, y: 5, w, h: 4 }] })
+    const readyMade = [{ label: 'Cut', design: made('A long text that has no room at all', 3) }, { label: 'No value', design: made('{gone}', 30) }]
+    readyMade.push({ label: 'No code', design: createDesign({ widthMm: 62, heightMm: 29, elements: [{ kind: 'qrcode', text: '{gone}', x: 5, y: 5, w: 18, h: 18 }] }) })
+    const { button } = editor(empty(), { readyMade })
+    await button('Ready-made').trigger('click')
+    await nextTick()
+    const tight = [...document.querySelectorAll('.ec-label-editor__ready button')].map((each) => !!each.querySelector('.ec-label-editor__tight'))
+    expect(tight).toEqual([true, false, false])
   })
 
   it('takes a ready-made design in the size of the label', async () => {

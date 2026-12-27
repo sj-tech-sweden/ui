@@ -44,9 +44,16 @@
             color="primary"
             :icon="icon"
             :label="labels.kinds[kind]"
-            @click="add({ kind })"
+            @click="kind === 'picture' ? choosePicture() : add({ kind })"
           />
         </div>
+        <p
+          v-if="badPicture"
+          class="ec-label-editor__error"
+          role="alert"
+        >
+          {{ labels.badPicture }}
+        </p>
         <template
           v-for="group in groups"
           :key="group.title"
@@ -70,11 +77,34 @@
           tabindex="0"
           role="group"
           :aria-label="labels.stage"
-          @pointerdown="chosen = $event.target.closest('.ec-label-editor__box, .ec-label-editor__handle') ? chosen : null"
+          @pointerdown="pressStage"
         >
           <div class="ec-label-editor__sheet">
             <div class="ec-label-editor__measure">
-              {{ measure }}
+              <span>{{ measure }}</span>
+              <template v-if="pages.length > 1">
+                <q-btn
+                  flat
+                  round
+                  dense
+                  size="sm"
+                  icon="chevron_left"
+                  :aria-label="labels.previousLabel"
+                  :disable="pageIndex <= 0"
+                  @click="shownPage = pageIndex - 1"
+                />
+                <span>{{ pageIndex + 1 }} / {{ pages.length }}</span>
+                <q-btn
+                  flat
+                  round
+                  dense
+                  size="sm"
+                  icon="chevron_right"
+                  :aria-label="labels.nextLabel"
+                  :disable="pageIndex >= pages.length - 1"
+                  @click="shownPage = pageIndex + 1"
+                />
+              </template>
             </div>
             <div
               class="ec-label-editor__label"
@@ -103,17 +133,18 @@
                   v-for="box in boxes"
                   :key="box.key"
                   class="ec-label-editor__box"
-                  :class="{ 'is-chosen': box.id === chosen && box.first, 'is-same': box.id === chosen && !box.first, 'is-empty': box.empty, 'is-on-top': box.id === chosen && box.first && box.kind !== 'repeat' }"
+                  :class="{ 'is-chosen': selected.includes(box.id) && box.first, 'is-same': selected.includes(box.id) && !box.first, 'is-empty': box.empty, 'is-on-top': selected.includes(box.id) && box.first && !['repeat', 'box'].includes(box.kind) }"
                   :style="place(box)"
                   :role="box.first ? 'button' : undefined"
                   :tabindex="box.first ? 0 : undefined"
                   :aria-hidden="box.first ? undefined : 'true'"
                   :aria-label="box.first ? box.name : undefined"
-                  :aria-pressed="box.first ? (box.id === chosen ? 'true' : 'false') : undefined"
+                  :aria-pressed="box.first ? (selected.includes(box.id) ? 'true' : 'false') : undefined"
                   @pointerdown="grab($event, box)"
-                  @click="chosen = box.id"
-                  @focus="chosen = box.id"
-                  @keydown.enter.prevent="chosen = box.id"
+                  @click="pick($event, box)"
+                  @focus="focused(box)"
+                  @keydown.enter.prevent="pick($event, box)"
+                  @keydown.space.prevent="pick($event, box)"
                 >
                   <span
                     v-if="box.empty"
@@ -130,11 +161,34 @@
                     @pointerdown="grab($event, chosenBox, corner)"
                   />
                 </template>
+                <div
+                  v-if="band"
+                  class="ec-label-editor__band"
+                  :style="{ left: `${band.x * scale}px`, top: `${band.y * scale}px`, width: `${band.w * scale}px`, height: `${band.h * scale}px` }"
+                />
               </template>
             </div>
           </div>
         </div>
         <div class="ec-label-editor__foot">
+          <template v-if="!readonly">
+            <q-btn
+              flat
+              round
+              dense
+              icon="library_add_check"
+              :color="several ? 'primary' : undefined"
+              :aria-label="labels.several"
+              :aria-pressed="several ? 'true' : 'false'"
+              @click="several = !several"
+            >
+              <q-tooltip>{{ labels.severalHelp }}</q-tooltip>
+            </q-btn>
+            <q-separator
+              vertical
+              inset
+            />
+          </template>
           <q-btn
             flat
             round
@@ -197,13 +251,13 @@
             v-for="problem in problems"
             :key="`${problem.id} ${problem.code}`"
             type="button"
-            @click="chosen = problem.id"
+            @click="look(problem)"
           >
             <q-icon
               name="warning"
               size="xs"
             />
-            <span><b>{{ problem.name }}</b> {{ labels.problems[problem.code] }}</span>
+            <span><b>{{ problem.name }}</b> {{ labels.problems[problem.code] }}{{ problem.items.length && items.length > 1 ? ` (${problem.items.length} / ${items.length})` : '' }}</span>
           </button>
         </div>
       </div>
@@ -212,7 +266,56 @@
         v-if="!readonly"
         class="ec-label-editor__side"
       >
-        <template v-if="element">
+        <div
+          v-if="elements.length > 1"
+          class="ec-label-editor__form"
+        >
+          <h3
+            class="ec-label-editor__heading"
+            aria-live="polite"
+          >
+            {{ labels.chosen(elements.length) }}
+          </h3>
+          <div
+            class="ec-label-editor__buttons"
+            role="group"
+            :aria-label="labels.lineUp"
+          >
+            <q-btn
+              v-for="{ name, icon, axis, at } in lineUps"
+              :key="name"
+              flat
+              dense
+              :icon="icon"
+              :aria-label="labels[name]"
+              :disable="at === 'spread' && elements.length < 3"
+              @click="updateAll(linedUp(elements, axis, at))"
+            >
+              <q-tooltip>{{ labels[name] }}</q-tooltip>
+            </q-btn>
+          </div>
+          <div class="ec-label-editor__actions">
+            <q-btn
+              outline
+              dense
+              padding="xs sm"
+              color="primary"
+              icon="content_copy"
+              :label="labels.copy"
+              @click="copy"
+            />
+            <q-btn
+              outline
+              dense
+              padding="xs sm"
+              color="negative"
+              icon="delete"
+              :label="labels.remove"
+              @click="remove"
+            />
+          </div>
+        </div>
+        <template v-else-if="element">
           <ec-label-element
             :key="element.id"
             :element="element"
@@ -223,6 +326,7 @@
             :labels="labels"
             @change="(patch) => update(element.id, patch)"
             @typing="(patch) => update(element.id, patch, `text ${element.id}`)"
+            @picture="choosePicture(element.id)"
             @turn="update(element.id, turned(element))"
             @copy="copy"
             @remove="remove"
@@ -325,6 +429,16 @@
       </div>
     </div>
 
+    <input
+      ref="pictureInput"
+      class="ec-label-editor__file"
+      type="file"
+      accept="image/*"
+      tabindex="-1"
+      aria-hidden="true"
+      @change="takePicture"
+    >
+
     <ec-dialog
       v-model="choosing"
       :title="labels.readyMade"
@@ -408,20 +522,21 @@
 </template>
 
 <script setup>
-// Makes a label: text with fields, codes, logos, lines and a part that is repeated, on a label of any size. It shows the
+// Makes a label: text with fields, codes, logos, pictures, lines, boxes and a part that is repeated, on a label of any size. It shows the
 // label as @sj-tech-sweden/label-printing prints it, which the app must install. The value is a design of that package.
 // An older design is made into one in mm when it is opened, and the app gets it with the first change.
 // The app has the fields, the texts, the ready-made designs, the saving and the printing.
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, toRaw, watch } from 'vue'
-import { QBtn, QCheckbox, QIcon, QItem, QItemSection, QSelect, QSeparator, QSpace } from 'quasar'
-import { checkLabels, convertDesign, createElement, fitDesign, labelPages, labelRolls, pageSvg, unprintableMm } from '@sj-tech-sweden/label-printing'
+import { QBtn, QCheckbox, QIcon, QItem, QItemSection, QSelect, QSeparator, QSpace, QTooltip } from 'quasar'
+import { checkItems, checkLabels, convertDesign, createElement, fitDesign, labelPages, labelRolls, pageSvg, unprintableMm } from '@sj-tech-sweden/label-printing'
 import EcDialog from './EcDialog.vue'
 import EcLabelElement from './EcLabelElement.vue'
 import EcLabelFields from './EcLabelFields.vue'
 import EcLabelPreview from './EcLabelPreview.vue'
 import EcNumberField from './EcNumberField.vue'
 import EcUndoRedo from './EcUndoRedo.vue'
-import { find, GRID, mapElements, moved, resized, tidy, turned, withNames } from './labelDesign.js'
+import { around, find, GRID, linedUp, mapElements, moved, resized, tidy, turned, withNames } from './labelDesign.js'
+import { readPicture } from './labelPicture.js'
 
 const props = defineProps({
   modelValue: { type: Object, required: true },
@@ -454,7 +569,12 @@ const emit = defineEmits(['update:modelValue'])
 const design = shallowRef(convertDesign(props.modelValue))
 const past = shallowRef([])
 const future = shallowRef([])
-const chosen = ref(null)
+// The ids of what is chosen. All of them are on the label itself, or in the same repeated part.
+const selected = ref([])
+const chosen = computed({
+  get: () => (selected.value.length === 1 ? selected.value[0] : null),
+  set: (id) => { selected.value = id ? [id] : [] },
+})
 let sent = null
 // What is being typed is one step to undo.
 let typing = ''
@@ -467,7 +587,7 @@ watch(() => props.modelValue, (value) => {
   chosen.value = null
   typing = ''
 })
-watch(chosen, () => { typing = '' })
+watch(selected, () => { typing = '' })
 
 function send(next) {
   design.value = next
@@ -487,17 +607,23 @@ function step(from, to) {
   from.value = from.value.slice(0, -1)
   typing = ''
   send(next)
-  if (!element.value) chosen.value = null
+  if (elements.value.length < selected.value.length) selected.value = elements.value.map((each) => each.id)
 }
 const undo = () => step(past, future)
 const redo = () => step(future, past)
 
 const update = (id, patch, key) => change(patched(design.value, id, patch), key)
-const patched = (from, id, patch) => mapElements(from, (each) => (each.id === id ? { ...each, ...patch } : each))
+const patched = (from, id, patch) => allPatched(from, { [id]: patch })
+// `patches` has the id of each one: `{ id: { x, y } }`
+const allPatched = (from, patches) => mapElements(from, (each) => (patches[each.id] ? { ...each, ...patches[each.id] } : each))
+function updateAll(patches, key) {
+  if (elements.value.some((each) => Object.entries(patches[each.id] ?? {}).some(([name, value]) => each[name] !== value))) change(allPatched(design.value, patches), key)
+}
 
 // ── What is chosen ──
 const element = computed(() => find(design.value, chosen.value).element)
-const parent = computed(() => find(design.value, chosen.value).parent)
+const elements = computed(() => selected.value.map((id) => find(design.value, id).element).filter(Boolean))
+const parent = computed(() => find(design.value, selected.value[0]).parent)
 // The repeated part that is chosen, or that holds what is chosen
 const part = computed(() => parent.value ?? (element.value?.kind === 'repeat' ? element.value : null))
 
@@ -520,10 +646,14 @@ watch(() => props.items.length, (count) => { shownItem.value = Math.min(shownIte
 const item = computed(() => props.items[shownItem.value] ?? null)
 // While something is dragged, only the picture follows.
 const drag = shallowRef(null)
-const shown = computed(() => (drag.value ? patched(design.value, drag.value.id, drag.value.patch) : design.value))
+const shown = computed(() => (drag.value ? allPatched(design.value, drag.value.patches) : design.value))
 const pages = computed(() => labelPages(shown.value, item.value, props.content))
-const page = computed(() => pages.value[0])
-const image = computed(() => pageSvg(page.value, { width: '100%', height: '100%', skipBad: true }))
+// What doesn't fit goes on more labels. They can be looked at, and what is on them is changed on the first.
+const shownPage = ref(0)
+const pageIndex = computed(() => Math.min(shownPage.value, pages.value.length - 1))
+const page = computed(() => pages.value[pageIndex.value])
+watch([item, selected], () => { shownPage.value = 0 })
+const image = computed(() => pageSvg(page.value, { width: '100%', height: '100%', skipBad: true, asPrinted: true }))
 const margin = computed(() => unprintableMm(shown.value))
 const mm = (value) => `${tidy(value)}`
 const measure = computed(() => {
@@ -531,17 +661,39 @@ const measure = computed(() => {
   const size = `${mm(page.value.widthMm)} × ${mm(page.value.heightMm)} mm`
   return [grow && props.labels.anyLength, size, pages.value.length > 1 && props.labels.severalLabels(pages.value.length)].filter(Boolean).join(' · ')
 })
-const problems = computed(() => checkLabels(pages.value, margin.value).map((problem) => {
-  const { element: each, parent: inside } = find(shown.value, problem.id)
-  return { ...problem, name: nameOf(each, inside) }
-}))
+// The label that is shown is checked at once. All the others take longer, so they wait until nothing changes for a moment.
+const others = shallowRef([])
+let checking = null
+watch([design, () => props.items], () => {
+  clearTimeout(checking)
+  checking = setTimeout(() => { others.value = checkItems(design.value, props.items, props.content) }, 300)
+}, { immediate: true })
+onBeforeUnmount(() => clearTimeout(checking))
+const problems = computed(() => {
+  const same = (one) => (other) => one.id === other.id && one.code === other.code
+  const here = checkLabels(pages.value, margin.value)
+  return [
+    ...here.map((problem) => ({ ...problem, items: others.value.find(same(problem))?.items ?? [] })),
+    ...others.value.filter((problem) => !problem.items.includes(shownItem.value) && !here.some(same(problem))),
+  ].flatMap((problem) => {
+    const { element: each, parent: inside } = find(shown.value, problem.id)
+    return each ? [{ ...problem, name: nameOf(each, inside) }] : []
+  })
+})
+/** Goes to what a problem is about, on a label that has it. */
+function look({ id, items: at }) {
+  chosen.value = id
+  if (at.length && !at.includes(shownItem.value)) [shownItem.value] = at
+}
 
 const itemsOf = (repeat) => props.content.items?.(repeat, item.value) ?? []
-const boxes = computed(() => shown.value.elements.flatMap((each) => {
+const boxes = computed(() => (pageIndex.value ? [] : shown.value.elements).flatMap((each) => {
   const drawn = page.value.parts.filter((one) => one.id === each.id)
   // What comes after a repeated part on a label that grows is moved.
   const at = each.kind !== 'repeat' && drawn.length ? drawn[0] : each
   const box = boxOf(each, at.x, at.y, null, !drawn.length)
+  // A frame around a label that grows becomes longer with it.
+  if (each.kind === 'box') Object.assign(box, { w: at.w, h: at.h, frame: each.fill ? 0 : each.stroke })
   if (each.kind !== 'repeat') return [box]
   const down = each.direction === 'down'
   const [axis, side, all] = down ? ['y', 'h', 'heightMm'] : ['x', 'w', 'widthMm']
@@ -583,10 +735,16 @@ const fullSize = computed(() => {
 const scale = computed(() => fullSize.value * zoom.value)
 
 // Something small gets a larger box to press on.
-const place = ({ x, y, w, h }) => {
+const place = ({ x, y, w, h, frame }) => {
   const least = (length) => Math.max(0, 10 - length * scale.value) / 2
   const [more, higher] = [least(w), least(h)]
-  return { left: `${x * scale.value - more}px`, top: `${y * scale.value - higher}px`, width: `${w * scale.value + 2 * more}px`, height: `${h * scale.value + 2 * higher}px` }
+  return { left: `${x * scale.value - more}px`, top: `${y * scale.value - higher}px`, width: `${w * scale.value + 2 * more}px`, height: `${h * scale.value + 2 * higher}px`, ...(frame && { clipPath: ring(frame) }) }
+}
+// A frame is empty inside, so what is there can be pressed. Its outline is outside of it.
+const ring = (frame) => {
+  const [low, high] = [`${Math.max(10, frame * scale.value)}px`, `calc(100% - ${Math.max(10, frame * scale.value)}px)`]
+  const [out, far] = ['-4px', 'calc(100% + 4px)']
+  return `polygon(evenodd, ${out} ${out}, ${far} ${out}, ${far} ${far}, ${out} ${far}, ${out} ${out}, ${low} ${low}, ${high} ${low}, ${high} ${high}, ${low} ${high}, ${low} ${low})`
 }
 const handle = (corner) => {
   const { x, y, w, h } = chosenBox.value
@@ -600,49 +758,140 @@ const roomFor = (repeat) => ({
   h: repeat ? repeat.h : design.value.grow === 'height' ? Infinity : design.value.heightMm,
 })
 
-/** The edges and middles of everything else, to line up with. */
-function targetsFor({ element: each, parent: repeat }) {
+/** The edges and middles of everything that isn't chosen, to line up with. A side that is pulled only lines up with edges. */
+function targetsFor(repeat, middles) {
   const space = roomFor(repeat)
   const edge = repeat ? { x: 0, y: 0 } : margin.value
   const targets = { x: [edge.x], y: [edge.y] }
   if (Number.isFinite(space.w)) targets.x.push(space.w / 2, space.w - edge.x)
   if (Number.isFinite(space.h)) targets.y.push(space.h / 2, space.h - edge.y)
   for (const other of (repeat ?? design.value).elements) {
-    if (other.id === each.id) continue
-    targets.x.push(other.x, other.x + other.w / 2, other.x + other.w)
-    targets.y.push(other.y, other.y + other.h / 2, other.y + other.h)
+    if (selected.value.includes(other.id)) continue
+    targets.x.push(other.x, other.x + other.w)
+    targets.y.push(other.y, other.y + other.h)
+    if (!middles) continue
+    targets.x.push(other.x + other.w / 2)
+    targets.y.push(other.y + other.h / 2)
   }
   return targets
 }
 
+// ── Choosing ──
+// Every press adds to what is chosen, or takes away from it. For a finger, which has no shift key.
+const several = ref(false)
+watch(several, (on) => { if (!on && selected.value.length > 1) chosen.value = null })
+const adding = (event) => several.value || event.shiftKey || event.ctrlKey || event.metaKey
+let dragged = false
+let pressing = false
+
+function pick(event, box) {
+  // The end of a move is a click too.
+  if (dragged && event.type === 'click') {
+    dragged = false
+    return
+  }
+  if (adding(event)) toggle(box.id)
+  else chosen.value = box.id
+}
+function toggle(id) {
+  if (selected.value.includes(id)) selected.value = selected.value.filter((each) => each !== id)
+  else if (elements.value.length && find(design.value, id).parent?.id === parent.value?.id) selected.value = [...selected.value, id]
+  else chosen.value = id
+}
+// With the tab key. A press chooses by itself.
+function focused(box) {
+  if (!pressing && !several.value && !selected.value.includes(box.id)) chosen.value = box.id
+}
+
+// A box that is drawn around things with the mouse chooses them.
+const band = ref(null)
+function pressStage(event) {
+  if (props.readonly || event.target.closest('.ec-label-editor__box, .ec-label-editor__handle, button')) return
+  const before = adding(event) ? selected.value : []
+  if (!adding(event)) chosen.value = null
+  if (release || event.button || event.pointerType === 'touch' || pageIndex.value || !event.target.closest('.ec-label-editor__sheet')) return
+  const label = stage.value.querySelector('.ec-label-editor__label')
+  const at = ({ clientX, clientY }) => {
+    const { left, top } = label.getBoundingClientRect()
+    return { x: (clientX - left) / scale.value, y: (clientY - top) / scale.value }
+  }
+  const from = at(event)
+  const move = (now) => {
+    if (now.pointerId !== event.pointerId) return
+    const to = at(now)
+    if (!band.value && Math.hypot(now.clientX - event.clientX, now.clientY - event.clientY) < 4) return
+    band.value = { x: Math.min(from.x, to.x), y: Math.min(from.y, to.y), w: Math.abs(to.x - from.x), h: Math.abs(to.y - from.y) }
+    const { x, y, w, h } = band.value
+    const inside = boxes.value.filter((box) => {
+      if (!box.first || !design.value.elements.some((each) => each.id === box.id)) return false
+      // A frame is only chosen when the whole of it is inside, as it is around other things.
+      if (box.kind === 'box') return box.x >= x && box.y >= y && box.x + box.w <= x + w && box.y + box.h <= y + h
+      return box.x < x + w && box.x + box.w > x && box.y < y + h && box.y + box.h > y
+    }).map((box) => box.id)
+    // What was chosen in a repeated part can't be together with what is outside it.
+    const kept = before.filter((id) => !inside.includes(id) && design.value.elements.some((each) => each.id === id))
+    selected.value = [...kept, ...inside]
+  }
+  const done = (now) => {
+    if (now.pointerId !== undefined && now.pointerId !== event.pointerId) return
+    release()
+    band.value = null
+  }
+  follows({ pointermove: move, pointerup: done, pointercancel: done })
+}
+
+const lineUps = [
+  ...['start', 'middle', 'end'].map((at, index) => ({ name: ['alignLeft', 'alignCenter', 'alignRight'][index], icon: ['align_horizontal_left', 'align_horizontal_center', 'align_horizontal_right'][index], axis: 'x', at })),
+  ...['start', 'middle', 'end'].map((at, index) => ({ name: ['alignTop', 'alignMiddle', 'alignBottom'][index], icon: ['align_vertical_top', 'align_vertical_center', 'align_vertical_bottom'][index], axis: 'y', at })),
+  { name: 'spreadAcross', icon: 'horizontal_distribute', axis: 'x', at: 'spread' },
+  { name: 'spreadDown', icon: 'vertical_distribute', axis: 'y', at: 'spread' },
+]
+
 let release = null
 function grab(event, box, corner = '') {
   if (event.button || release) return
+  dragged = false
+  const more = adding(event)
   // A finger on something that isn't chosen may be about to scroll.
-  if (event.pointerType === 'touch' && !corner && chosen.value !== box.id) return
+  if (event.pointerType === 'touch' && !corner && !selected.value.includes(box.id)) return
   event.preventDefault()
-  chosen.value = box.id
-  if (!corner) event.currentTarget.focus({ preventScroll: true })
+  if (!corner) {
+    pressing = true
+    event.currentTarget.focus({ preventScroll: true })
+    pressing = false
+  }
+  if (!selected.value.includes(box.id)) {
+    // With shift it is added when the button is released.
+    if (more) return
+    chosen.value = box.id
+  }
   const found = find(design.value, box.id)
   const from = found.element
   const offset = { x: box.x - from.x, y: box.y - from.y }
-  const targets = targetsFor(found)
+  const all = elements.value
+  const bounds = around(all)
+  const targets = targetsFor(found.parent, !corner)
   const start = { x: event.clientX, y: event.clientY, scale: scale.value }
   let started = false
+  const follow = (near, patches) => {
+    drag.value = { patches, guides: Object.fromEntries(Object.entries(near).map(([axis, at]) => [axis, at + offset[axis]])) }
+  }
 
   const move = (now) => {
     if (now.pointerId !== event.pointerId) return
     const [dx, dy] = [now.clientX - start.x, now.clientY - start.y]
     if (!started && Math.hypot(dx, dy) < 3) return
-    started = true
+    started = dragged = true
     const by = [dx / start.scale, dy / start.scale]
     const space = roomFor(found.parent)
+    const reach = now.altKey ? 0 : 5 / start.scale
     if (corner) {
-      const patch = resized(from, corner, ...by, { room: space, square: from.kind === 'qrcode', least: from.kind === 'line' ? 0.3 : 1 })
-      drag.value = { id: from.id, patch, guides: {} }
+      const options = { room: space, targets, reach, square: from.kind === 'qrcode', least: from.kind === 'line' ? 0.3 : 1 }
+      const { guides: near, ...patch } = resized(from, corner, ...by, options)
+      follow(near, { [from.id]: patch })
     } else {
-      const { guides: near, ...patch } = moved(from, ...by, { room: space, targets, reach: now.altKey ? 0 : 5 / start.scale })
-      drag.value = { id: from.id, patch, guides: Object.fromEntries(Object.entries(near).map(([axis, at]) => [axis, at + offset[axis]])) }
+      const { guides: near, x, y } = moved(bounds, ...by, { room: space, targets, reach })
+      follow(near, Object.fromEntries(all.map((each) => [each.id, { x: tidy(each.x + x - bounds.x), y: tidy(each.y + y - bounds.y) }])))
     }
   }
   const done = (now) => {
@@ -650,9 +899,12 @@ function grab(event, box, corner = '') {
     release()
     const last = drag.value
     drag.value = null
-    if (last && now.type === 'pointerup' && Object.keys(last.patch).some((key) => last.patch[key] !== from[key])) update(last.id, last.patch)
+    if (last && now.type === 'pointerup') updateAll(last.patches)
   }
-  const listeners = { pointermove: move, pointerup: done, pointercancel: done }
+  follows({ pointermove: move, pointerup: done, pointercancel: done })
+}
+/** Listens to the pointer until `release` is called. */
+function follows(listeners) {
   for (const [name, listener] of Object.entries(listeners)) window.addEventListener(name, listener)
   release = () => {
     for (const [name, listener] of Object.entries(listeners)) window.removeEventListener(name, listener)
@@ -669,7 +921,8 @@ function keys(event) {
   const onStage = stage.value.contains(event.target)
   if (command && key === 'z') event.shiftKey ? redo() : undo()
   else if (command && key === 'y') redo()
-  else if (!element.value || !onStage) return
+  else if (command && key === 'a' && onStage) selected.value = (parent.value ?? design.value).elements.map((each) => each.id)
+  else if (!elements.value.length || !onStage) return
   else if (command && key === 'd') copy()
   else if (!command && ['delete', 'backspace'].includes(key)) remove()
   else if (key === 'escape') chosen.value = null
@@ -677,9 +930,10 @@ function keys(event) {
     const by = event.shiftKey ? 5 : GRID
     const space = roomFor(parent.value)
     const [dx, dy] = ARROWS[event.key]
-    const { x, y, w, h, id } = element.value
+    const { x, y, w, h } = around(elements.value)
     const at = (from, way, most) => (way ? tidy(Math.min(Math.max(0, from + way * by), Math.max(0, most))) : from)
-    update(id, { x: at(x, dx, space.w - w), y: at(y, dy, space.h - h) }, `arrows ${id}`)
+    const [right, down] = [at(x, dx, space.w - w) - x, at(y, dy, space.h - h) - y]
+    updateAll(Object.fromEntries(elements.value.map((each) => [each.id, { x: tidy(each.x + right), y: tidy(each.y + down) }])), `arrows ${selected.value}`)
   } else return
   event.preventDefault()
 }
@@ -690,7 +944,9 @@ const kinds = computed(() => [
   { kind: 'qrcode', icon: 'qr_code_2' },
   { kind: 'barcode', icon: 'view_week' },
   { kind: 'logo', icon: 'image', on: props.logos.length },
+  { kind: 'picture', icon: 'add_photo_alternate' },
   { kind: 'line', icon: 'horizontal_rule' },
+  { kind: 'box', icon: 'crop_square' },
   { kind: 'repeat', icon: 'view_column', on: props.repeats.length && !part.value },
 ].filter(({ on = true }) => on))
 
@@ -740,20 +996,51 @@ function add(partial, into = part.value) {
     next.x = tidy(next.x + 1)
     next.y = tidy(next.y + 1)
   }
-  insert(next, repeat)
+  insert([next], repeat)
 }
-function insert(next, repeat) {
-  change(repeat ? patched(design.value, repeat.id, { elements: [...repeat.elements, next] }) : { ...design.value, elements: [...design.value.elements, next] })
-  chosen.value = next.id
+function insert(added, repeat) {
+  const before = (repeat ?? design.value).elements
+  // A box is behind the rest, which can be put in it.
+  const all = added.every((each) => each.kind === 'box') ? [...added, ...before] : [...before, ...added]
+  change(repeat ? patched(design.value, repeat.id, { elements: all }) : { ...design.value, elements: all })
+  selected.value = added.map((each) => each.id)
 }
 function copy() {
-  const { id: _, elements, ...rest } = element.value
-  insert(createElement({ ...rest, x: tidy(rest.x + 1), y: tidy(rest.y + 1), ...(elements && { elements: elements.map(({ id: __, ...child }) => child) }) }), parent.value)
+  // In the order that they lie on each other
+  const all = (parent.value ?? design.value).elements.filter((each) => selected.value.includes(each.id))
+  insert(all.map(({ id: _, elements: inside, ...rest }) =>
+    createElement({ ...rest, x: tidy(rest.x + 1), y: tidy(rest.y + 1), ...(inside && { elements: inside.map(({ id: __, ...child }) => child) }) })), parent.value)
 }
 function remove() {
-  const id = chosen.value
+  const ids = selected.value
   chosen.value = parent.value?.id ?? null
-  change(mapElements(design.value, (each) => (each.id === id ? null : each)))
+  change(mapElements(design.value, (each) => (ids.includes(each.id) ? null : each)))
+}
+
+// ── Pictures of the user ──
+const pictureInput = ref(null)
+const badPicture = ref(false)
+let pictureFor = null
+/** Opens the files of the user, for a new picture or to change the one with this id. */
+function choosePicture(id = null) {
+  pictureFor = id
+  badPicture.value = false
+  pictureInput.value.click()
+}
+async function takePicture({ target }) {
+  const [file] = target.files
+  if (!file) return
+  const id = pictureFor
+  try {
+    const { src, width, height } = await readPicture(file)
+    if (id) return update(id, { src })
+    const side = 20 / Math.max(width, height)
+    add({ kind: 'picture', src, w: Math.max(1, tidy(width * side)), h: Math.max(1, tidy(height * side)) })
+  } catch {
+    badPicture.value = true
+  } finally {
+    target.value = '' // so that the same file can be chosen again
+  }
 }
 
 // ── The size of the label ──
@@ -821,6 +1108,8 @@ const readySizes = computed(() => {
   const known = sizeOptions.value.map((option) => (option.widthMm ? option : { ...option, widthMm: width, heightMm: height }))
   return [{ value: 'own', label: props.labels.ownSize }, ...known]
 })
+// The problems that come from the size of the label, and not from a value
+const CROWDED = ['small-code', 'close-code', 'hidden', 'text-cut', 'outside']
 const readyShown = computed(() => {
   if (!choosing.value) return []
   const size = readySizes.value.find((option) => option.value === readySize.value)
@@ -828,7 +1117,7 @@ const readyShown = computed(() => {
   for (const { label, caption, group = '', design: made } of props.readyMade) {
     const own = convertDesign(made)
     const next = size?.widthMm ? fitted(own, measures(size, readyUpright.value)) : own
-    const tight = checkLabels(labelPages(next, item.value, props.content), unprintableMm(next)).length > 0
+    const tight = checkLabels(labelPages(next, item.value, props.content), unprintableMm(next)).some(({ code }) => CROWDED.includes(code))
     if (!groups.has(group)) groups.set(group, [])
     groups.get(group).push({ label, caption: caption || (size?.widthMm ? '' : sizeName(next)), design: next, tight })
   }

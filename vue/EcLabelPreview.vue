@@ -24,6 +24,6 @@ const props = defineProps({
 
 const image = computed(() => {
   const [page] = labelPages(convertDesign(props.design), props.item, props.content)
-  return pageSvg(page, { width: '100%', height: '100%', skipBad: true })
+  return pageSvg(page, { width: '100%', height: '100%', skipBad: true, asPrinted: true })
 })
 </script>
