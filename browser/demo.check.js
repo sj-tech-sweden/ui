@@ -49,6 +49,19 @@ test('the page is not wider than the screen', async ({ page }) => {
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
 })
 
+test('on a phone the buttons of a page header with a subtitle go below it, so the subtitle has the whole width', async ({ page, isMobile }) => {
+  await open(page)
+  const header = page.locator('.ec-page-header').first()
+  const text = await header.locator('.ec-page-header__text').boundingBox()
+  const actions = await header.locator('.ec-page-header__actions').boundingBox()
+  if (isMobile) {
+    expect(actions.y).toBeGreaterThanOrEqual(text.y + text.height)
+    expect(text.width).toBeGreaterThan((await header.boundingBox()).width - 1)
+  } else {
+    expect(actions.x).toBeGreaterThanOrEqual(text.x + text.width)
+  }
+})
+
 test('the rows of a table are cards on a phone only', async ({ page, isMobile }) => {
   await open(page)
   await expect(page.locator('.ec-table__card')).toHaveCount(isMobile ? 30 : 0)

@@ -150,6 +150,11 @@ body.body--dark .ec-header :is(.text-primary, .text-positive) { color: var(--ec-
   max-width: 100%;
 }
 
+/* On a phone a subtitle needs the whole width, so the buttons go on their own line below it. */
+@media (max-width: 599px) {
+  .ec-page-header--subtitle .ec-page-header__actions { flex-basis: 100%; }
+}
+
 /* Works on any element, so it can also be used on its own. */
 .ec-page-title {
   margin: 0;
