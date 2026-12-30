@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.1](https://github.com/sj-tech-sweden/ui/compare/v0.12.0...v0.12.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **page-header:** put the buttons below a subtitle on a phone ([#37](https://github.com/sj-tech-sweden/ui/issues/37)) ([51a7eeb](https://github.com/sj-tech-sweden/ui/commit/51a7eeb88cebe776fd0cbcbb07bff96e2e3b326c))
+
 ## [0.12.0](https://github.com/sj-tech-sweden/ui/compare/v0.11.1...v0.12.0) (2026-12-27)
 
 
