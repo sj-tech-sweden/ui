@@ -1,7 +1,7 @@
 <template>
   <div
     class="ec-page-header"
-    :class="{ 'ec-page-header--lead': backLabel || $slots.before }"
+    :class="{ 'ec-page-header--lead': backLabel || $slots.before, 'ec-page-header--subtitle': subtitle }"
   >
     <q-btn
       v-if="backLabel"
