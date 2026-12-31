@@ -66,6 +66,7 @@ body.body--dark {
   --ec-bg: radial-gradient(circle at top left, #14222a 0%, #0c1114 55%, #090d10 100%);
   --ec-surface: #182228;
   --ec-border: #243138;
+  --ec-border-field: #8A9D95;
   --ec-drawer-bg: #11181D;
   --ec-drawer-text: #B8CCC4;
   --ec-text: #E9F1EE;
@@ -85,6 +86,7 @@ body.body--light {
   --ec-bg: linear-gradient(90deg, #f7fcf7, #f3f9f3 40%);
   --ec-surface: #FFFFFF;
   --ec-border: #DCE6DF;
+  --ec-border-field: #73857D;
   --ec-drawer-bg: #F6FAF6;
   --ec-drawer-text: #2F3A3A;
   --ec-text: #111827;

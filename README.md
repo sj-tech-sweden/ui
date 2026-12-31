@@ -54,7 +54,7 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 
 | Component | What it is | Props | Slots and events |
 | --- | --- | --- | --- |
-| `EcHeader` | The bar at the top of the app, in the surface colour | `title`, `logo`, `menuLabel` | default (buttons), `title`, `below` · `menu` |
+| `EcHeader` | The bar at the top of the app, in the surface colour | `title`, `logo`, `menuLabel`, `skipLabel` (a button past the menu, for the keyboard) | default (buttons), `title`, `below` · `menu` |
 | `EcSideMenu` | The pages of the app, in groups or as icons only, for a `q-drawer` | `items`, `path`, `title`, `mini`, `v-model:expanded` | `navigate` |
 | `EcThemeSwitch` | Header button for light, dark or auto | `v-model`, `label`, `labels` | |
 | `EcThemeOptions` | The same choice as items for an existing menu | `v-model`, `labels` | |
@@ -77,7 +77,7 @@ import EcPageHeader from '@sj-tech-sweden/ui/vue/EcPageHeader.vue'
 | `EcTable` | A `q-table` where the user chooses columns and their widths, with the column names always in view, and rows as cards on a phone | `columns`, `storageKey`, `labels`, `cards`, `testPrefix` | all of `q-table`, `toolbar`, `card-end` (more at the bottom of a card) |
 | `EcUndoRedo` | Undo, redo and history buttons | `canUndo`, `canRedo`, `busy`, `undoTip`, `redoTip`, `labels` | `undo`, `redo`, `history` |
 | `EcFileField` | Choose or drop a file, with a message when it is refused | `v-model`, `labels`, `icon`, `maxSize` | `append`, `after` |
-| `EcColorField` | A colour, typed or picked | `v-model`, `labels`, `presets` | |
+| `EcColorField` | A colour, typed or picked. `presets` are colours, or `{ value, label }` to give one a name | `v-model`, `labels`, `presets` | |
 | `EcColorPicker` | Ready-made colours and a free choice, for a menu or a dialog | `v-model`, `presets`, `clearLabel` | |
 | `EcFilters` | Fields that narrow a list. On a phone they are behind a button | `label`, `active` (how many are in use) | default (the fields) |
 | `EcLabelEditor` | Makes a label: text with fields, codes, logos, pictures, lines, boxes and repeated parts, on any size. A picture from the user becomes a part of the design, at most 300 kB. Several things can be moved and lined up together. What is on it, and the ready-made designs, can be fitted to another size. It checks the labels of all `items`, not only the one that is shown. A `group` on a ready-made design puts it under a heading, such as the ones that users saved. A `group` on a field puts it behind a name, such as the product of a device | `v-model` (the design), `fields`, `fieldsTitle`, `repeats`, `logos`, `items`, `itemName`, `content`, `sizes`, `readyMade`, `readonly`, `labels` | `start`, `actions` (Save, Print) |
@@ -114,6 +114,7 @@ All apps share one light and one dark theme. For text in a brand or status colou
 the light theme. `--ec-primary`, `--ec-warning`, `--ec-danger` and `--ec-info` are for surfaces such as
 buttons and banners, and are the same in both. For less important text, use the class `ec-text-muted`. Quasar's
 `text-grey` and `text-grey-5` to `-8` look the same, so that they can be read in both themes.
+`--ec-border` goes around cards, and `--ec-border-field`, which is clearer, around fields.
 `--ec-tint-success`, `-warning`, `-danger` and `-info` go behind
 text in the same colour.
 
@@ -123,6 +124,23 @@ The main action is a filled button in `primary`, one in each place. The other ac
 `<q-btn outline color="primary">`. Buttons that delete are `negative`, and icon buttons in a row are `flat`. Quasar's
 `secondary` is the same green, so don't use it to set two things apart. Text on `warning`, `orange` and `amber` is dark by itself.
 
+## For everyone
+
+The components aim at WCAG 2.2, level AA. `browser/access.check.js` checks on every change, with every menu, list and dialog open, that
+
+- text can be read, every part has a name, and buttons are at least 24 px
+- all of it works with a keyboard, a ring or a line shows where the focus is, and a dialog gives the focus back
+- nothing goes outside a screen of 320 px, or with text of twice the size
+
+It only sees what is on the demo page, so a new component must be there. What the app has to do:
+
+- Give icon buttons an `aria-label`, and pictures an `alt`.
+- Give the `q-list` in a `q-menu` a `role="group"`. A plain list can't hold buttons.
+- A row of a table that can be pressed (`@row-click`) can't be reached with the keyboard. Put a button that does the same in
+  the row.
+- Give `EcHeader` a `skipLabel`, such as "Go to the content".
+- `--ec-focus` changes the colour of the ring, for something on a background of its own.
+
 ## Change a value
 
 1. Edit `tokens/tokens.json`. It is the only place where values are set by hand. The Tailwind shades
@@ -131,7 +149,7 @@ The main action is a filled button in `primary`, one in each place. The other ac
 3. Run `npm ci` and `npm run check`. It also checks that text can be read on both themes, and tests the
    components. CI runs it too.
 4. `npm run check:browser` opens the demo page in Chromium, in both themes, on a computer and as a phone, and looks for
-   text that is hard to read and parts without a name. The first time, run `npx playwright install chromium`.
+   what is under [For everyone](#for-everyone). The first time, run `npx playwright install chromium`.
 
 For Penpot, see [docs/penpot/IMPORT_GUIDE.md](docs/penpot/IMPORT_GUIDE.md).
 

@@ -18,16 +18,31 @@
         :data-testid="testId('sort')"
       >
         <q-menu>
-          <q-list dense>
+          <q-list
+            dense
+            role="group"
+            :aria-label="labels.sort"
+          >
             <q-item
               v-for="column in visible.filter((one) => one.sortable)"
               :key="column.name"
               v-close-popup
               clickable
+              :active="!!sortedAs(column)"
+              :aria-current="sortedAs(column) ? 'true' : undefined"
               :data-testid="testId(`sort-${column.name}`)"
               @click="table.sort(column.name)"
             >
               <q-item-section>{{ nameOf(column) }}</q-item-section>
+              <q-item-section
+                v-if="sortedAs(column)"
+                side
+              >
+                <q-icon
+                  :name="sortedAs(column) === 'descending' ? 'arrow_downward' : 'arrow_upward'"
+                  size="xs"
+                />
+              </q-item-section>
             </q-item>
           </q-list>
         </q-menu>
@@ -43,6 +58,8 @@
         <q-menu>
           <q-list
             dense
+            role="group"
+            :aria-label="labels.columns"
             class="ec-table__chooser"
           >
             <q-item-label
@@ -51,23 +68,16 @@
             >
               {{ labels.hint }}
             </q-item-label>
-            <q-item
+            <q-checkbox
               v-for="column in choices"
               :key="column.name"
-              tag="label"
+              :model-value="isVisible(column, layout)"
               :disable="column.required"
-            >
-              <q-item-section side>
-                <q-checkbox
-                  :model-value="isVisible(column, layout)"
-                  :disable="column.required"
-                  dense
-                  :data-testid="testId(`col-toggle-${column.name}`)"
-                  @update:model-value="(on) => show(column.name, on)"
-                />
-              </q-item-section>
-              <q-item-section>{{ nameOf(column) }}</q-item-section>
-            </q-item>
+              :label="nameOf(column)"
+              dense
+              :data-testid="testId(`col-toggle-${column.name}`)"
+              @update:model-value="(on) => show(column.name, on)"
+            />
             <q-separator />
             <q-item
               v-close-popup
@@ -108,7 +118,7 @@
               v-model="scope.selected"
               dense
               class="ec-table__card-select"
-              :aria-label="$q.lang.table.selectRow"
+              :aria-label="selectLabel(scope.cols)"
               @click.stop
             />
             <template
@@ -194,11 +204,13 @@
     </q-table>
 
     <!-- A copy of the column names, under the app header while the table's own have scrolled away. It is
-         in <body>, where nothing around the table can cut it off. -->
+         in <body>, where nothing around the table can cut it off. It is for the eye and the mouse: the keyboard and
+         a screen reader use the table's own. -->
     <Teleport to="body">
       <div
         v-if="floating"
         class="ec-table__floating"
+        aria-hidden="true"
         :style="floating.style"
         :data-testid="testId('floating-header')"
       >
@@ -228,6 +240,7 @@
                 />
                 <ec-column-handle
                   v-if="column.resizable"
+                  copy
                   :width="widths[column.name]"
                   :label="labels.resize(nameOf(column))"
                   :data-testid="testId(`fcol-resize-${column.name}`)"
@@ -292,6 +305,18 @@ const choices = computed(() => all.value.filter((column) => !asCards.value || co
 const visible = computed(() => all.value.filter((column) => isVisible(column, layout.value)))
 const titleName = computed(() =>
   (visible.value.find((column) => column.cardTitle) ?? visible.value.find((column) => column.card !== false && column.name !== 'actions'))?.name)
+
+// How the cards are sorted: 'ascending', 'descending' or nothing. Only q-table knows, and it tells the cards.
+let cardColumns = []
+const sortedAs = ({ name }) => {
+  const order = cardColumns.find((column) => column.name === name)?.__ariaSort
+  return order === 'none' ? undefined : order
+}
+function selectLabel(cols) {
+  cardColumns = cols
+  const title = cols.find((column) => column.name === titleName.value)?.value
+  return isEmpty(title) ? $q.lang.table.selectRow : `${$q.lang.table.selectRow}: ${title}`
+}
 
 function save(change) {
   layout.value = { ...layout.value, ...change }

@@ -1,11 +1,7 @@
 <template>
   <span
     class="ec-table__handle"
-    role="separator"
-    aria-orientation="vertical"
-    tabindex="0"
-    :aria-label="label"
-    :aria-valuenow="width"
+    v-bind="copy ? {} : { role: 'separator', 'aria-orientation': 'vertical', 'aria-label': label, 'aria-valuenow': width, tabindex: 0 }"
     @pointerdown.stop.prevent="drag"
     @click.stop
     @dblclick.stop.prevent="emit('resize', null, true)"
@@ -21,6 +17,8 @@
 const props = defineProps({
   width: { type: Number, required: true },
   label: { type: String, required: true },
+  // In the copy of the column names, which only a mouse uses
+  copy: Boolean,
 })
 const emit = defineEmits(['resize'])
 

@@ -3,6 +3,7 @@
     ref="dialogRef"
     :persistent="busy"
     :aria-label="title"
+    :aria-describedby="message ? messageId : undefined"
     @hide="onDialogHide"
   >
     <q-card class="ec-dialog ec-dialog--sm">
@@ -21,6 +22,7 @@
         <div class="ec-dialog__body">
           <div
             v-if="message"
+            :id="messageId"
             class="ec-dialog__message"
           >
             {{ message }}
@@ -75,7 +77,7 @@
 // A question that is answered with a value. Open it from code, with Quasar's Dialog plugin:
 //   $q.dialog({ component: EcPromptDialog, componentProps: { title, label, okLabel, cancelLabel } }).onOk((value) => …)
 import { QBtn, QCard, QDialog, QInput, QOptionGroup, useDialogPluginComponent } from 'quasar'
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, useId } from 'vue'
 import EcNumberField from './EcNumberField.vue'
 import EcPasswordField from './EcPasswordField.vue'
 
@@ -113,6 +115,7 @@ const form = ref(null)
 // What stands in the field. For a number it can still be a sum, or something that is refused.
 const typed = ref(String(props.initial ?? ''))
 const busy = ref(false)
+const messageId = `ec-message-${useId()}` // read out together with the title
 const own = computed(() => (props.type === 'number' ? { live: true, nullable: true, ...props.field } : props.field))
 
 const empty = computed(() => value.value === null || value.value === undefined || value.value.length === 0

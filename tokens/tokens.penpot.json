@@ -205,6 +205,10 @@
         "border": {
           "$type": "color",
           "$value": "#243138"
+        },
+        "border-field": {
+          "$type": "color",
+          "$value": "#8A9D95"
         }
       },
       "light": {
@@ -255,6 +259,10 @@
         "border": {
           "$type": "color",
           "$value": "#DCE6DF"
+        },
+        "border-field": {
+          "$type": "color",
+          "$value": "#73857D"
         }
       }
     }

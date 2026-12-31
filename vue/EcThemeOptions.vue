@@ -6,6 +6,7 @@
     clickable
     :active="modelValue === mode"
     active-class="text-primary"
+    :aria-current="modelValue === mode ? 'true' : undefined"
     @click="emit('update:modelValue', mode)"
   >
     <q-item-section avatar>

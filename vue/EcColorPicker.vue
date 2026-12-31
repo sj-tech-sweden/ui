@@ -5,14 +5,15 @@
       class="ec-color-picker__presets"
     >
       <button
-        v-for="preset in presets"
-        :key="preset"
+        v-for="{ value, label } in named"
+        :key="value"
         type="button"
         class="ec-color-picker__preset"
-        :style="{ background: preset }"
-        :aria-label="preset"
-        :aria-pressed="toHex(preset) === current"
-        @click="emit('update:modelValue', toHex(preset))"
+        :style="{ background: value }"
+        :aria-label="label"
+        :title="label"
+        :aria-pressed="toHex(value) === current"
+        @click="emit('update:modelValue', toHex(value))"
       />
     </div>
     <q-color
@@ -47,13 +48,15 @@ import { toHex } from './hex.js'
 
 const props = defineProps({
   modelValue: { type: String, default: null },
-  // Ready-made colours. Which ones there are is up to the app.
+  // Ready-made colours. Which ones there are is up to the app. { value: '#e53935', label: 'Red' } gives one a name, for
+  // those who can't see it or tell it from another.
   presets: { type: Array, default: () => [] },
   // Shows a button that takes the colour away
   clearLabel: { type: String, default: '' },
 })
 const emit = defineEmits(['update:modelValue'])
 
+const named = computed(() => props.presets.map((preset) => (typeof preset === 'string' ? { value: preset, label: preset } : preset)))
 const current = computed(() => toHex(props.modelValue))
 // What is shown while the user drags
 const draft = ref(null)

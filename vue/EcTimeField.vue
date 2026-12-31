@@ -31,6 +31,8 @@
       <q-popup-proxy
         v-model="popup"
         no-parent-event
+        role="dialog"
+        :aria-label="labels.pick"
         :breakpoint="600"
       >
         <div class="ec-date-field__popup">

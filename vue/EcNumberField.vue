@@ -8,6 +8,7 @@
     inputmode="decimal"
     autocomplete="off"
     :hint="preview || hint || undefined"
+    :aria-description="[preview || hint, labels.help].filter(Boolean).join('. ') || undefined"
     v-bind="$attrs"
     :error="Boolean(problem) || error"
     :error-message="problem || errorMessage"

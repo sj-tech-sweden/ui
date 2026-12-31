@@ -23,6 +23,7 @@ const statusText = (name) => ['brand', 'success', 'warning', 'danger', 'info']
 const theme = (name) => `  --ec-bg: ${v(`theme.${name}`, 'background')};
   --ec-surface: ${v(`theme.${name}`, 'surface')};
   --ec-border: ${v(`theme.${name}`, 'border')};
+  --ec-border-field: ${v(`theme.${name}`, 'border-field')};
   --ec-drawer-bg: ${v(`theme.${name}`, 'drawer-bg')};
   --ec-drawer-text: ${v(`theme.${name}`, 'drawer-text')};
   --ec-text: ${v(`theme.${name}`, 'text')};
@@ -119,6 +120,9 @@ const tailwindCss = `/* ${note}
   --color-slate-900: ${low(v('surface', '700'))};
   --color-slate-950: ${low(v('surface', '900'))};
 
+  /* Lines around fields */
+  --color-field-border: ${low(v('theme.dark', 'border-field'))};
+
   /* Main actions and what is selected */
   --color-brand-300: #7fcf95;
   --color-brand-400: ${low(v('color.brand', 'green-dark'))};
@@ -168,6 +172,8 @@ const tailwindCss = `/* ${note}
   --color-slate-800: #dce6df;
   --color-slate-900: ${low(v('theme.light', 'surface'))};
   --color-slate-950: ${low(v('theme.light', 'page'))};
+
+  --color-field-border: ${low(v('theme.light', 'border-field'))};
 
   --color-brand-300: #1f5829;
   --color-brand-400: ${low(v('theme.light', 'text-brand'))};

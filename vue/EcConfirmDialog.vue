@@ -3,6 +3,7 @@
     ref="dialogRef"
     :persistent="busy"
     :aria-label="title"
+    :aria-describedby="message ? messageId : undefined"
     @hide="onDialogHide"
   >
     <q-card class="ec-dialog ec-dialog--sm">
@@ -12,7 +13,10 @@
             {{ title }}
           </h2>
         </div>
-        <div class="ec-dialog__body ec-dialog__message">
+        <div
+          :id="messageId"
+          class="ec-dialog__body ec-dialog__message"
+        >
           {{ message }}
         </div>
         <div class="ec-dialog__actions">
@@ -41,7 +45,7 @@
 <script setup>
 // Asks before something is done. Open it from code, with Quasar's Dialog plugin:
 //   $q.dialog({ component: EcConfirmDialog, componentProps: { title, message, okLabel, cancelLabel } }).onOk(…)
-import { ref } from 'vue'
+import { ref, useId } from 'vue'
 import { QBtn, QCard, QDialog, useDialogPluginComponent } from 'quasar'
 
 const props = defineProps({
@@ -60,6 +64,7 @@ defineEmits([...useDialogPluginComponent.emits])
 const { dialogRef, onDialogHide, onDialogOK, onDialogCancel } = useDialogPluginComponent()
 
 const busy = ref(false)
+const messageId = `ec-message-${useId()}` // read out together with the title
 
 async function confirm() {
   if (busy.value) return
