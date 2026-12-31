@@ -19,7 +19,7 @@ html:has(> body.body--dark) {
   color-scheme: dark;
 }
 
-body .q-item__label--caption { color: var(--ec-text-secondary); }
+body :is(.q-item__label--caption, .q-item__label--header) { color: var(--ec-text-secondary); }
 
 h1, h2, h3, h4, h5, h6, .text-h1, .text-h2, .text-h3, .text-h4, .text-h5, .text-h6,
 .q-toolbar__title, .q-dialog__title, .q-table__title {
@@ -174,6 +174,36 @@ body .q-drawer.q-drawer--bordered { border-color: var(--ec-border); }
 .q-field--dark.q-field--highlighted:not(.q-field--error) .q-field__label { color: var(--ec-text-brand); }
 
 body .q-field--error .q-field__bottom { color: var(--ec-text-danger); }
+
+/* Quasar's line around a field is too pale to see where the field is. */
+body .q-field:is(.q-field--outlined, .q-field--standard) .q-field__control::before { border-color: var(--ec-border-field); }
+body .q-field:is(.q-field--outlined, .q-field--standard):not(.q-field--disabled) .q-field__control:hover::before { border-color: var(--ec-text); }
+
+/* ── Calendar and clock ── Quasar makes these too pale to read. */
+body :is(.q-date__header-link, .q-time__link) { opacity: 1; }
+body :is(.q-date__header-link, .q-time__link):not(.q-date__header-link--active, .q-time__link--active):hover { text-decoration: underline; }
+body .q-time__link--active { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+body .q-date__calendar-weekdays > div { opacity: 1; color: var(--ec-text-secondary); }
+
+/* ── Keyboard ── What is reached with the keyboard gets a ring. Quasar only makes it a little darker, and takes the
+   browser's outline away with !important. A field shows it with its line. */
+body :where(a, button, summary, .q-tab, [tabindex="0"]):where(:not(input, textarea, .q-field__native)):focus-visible {
+  outline: 2px solid var(--ec-focus, currentColor) !important;
+  outline-offset: 2px;
+}
+/* The text on a filled button has the colour of the page around it, and a box to tick has no text. */
+body .q-btn:is(.q-btn--unelevated, .q-btn--standard, .q-btn--push) { --ec-focus: var(--ec-text); }
+body :is(.q-checkbox, .q-radio, .q-toggle, .q-slider__track-container) { --ec-focus: var(--ec-text-brand); }
+/* A list without a frame, such as the one below a table, has no line that can show it. */
+.q-field--borderless .q-field__control:has(> * .q-select__focus-target:focus-visible) {
+  border-radius: var(--ec-radius-sm);
+  outline: 2px solid var(--ec-text-brand);
+}
+/* With the mouse or the focus on it a green, red or blue button gets darker, not lighter: its white text must stay readable. */
+.q-btn.text-white:is(.q-btn--unelevated, .q-btn--standard, .q-btn--push):not(.bg-warning, .bg-amber, .bg-orange) > .q-focus-helper { color: #000; }
+.q-btn.text-white:is(.q-btn--unelevated, .q-btn--standard, .q-btn--push):not(.bg-warning, .bg-amber, .bg-orange) > .q-focus-helper::after { background: #000; }
+/* These have no room around them: what they stand in cuts it off. */
+body :is(.q-item, .q-tab, th, td, tr):focus-visible { outline-offset: -2px; }
 
 /* ── Touch ── */
 /* Small round buttons get a size that a finger can hit. Colour dots may be smaller. */

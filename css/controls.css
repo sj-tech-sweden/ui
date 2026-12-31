@@ -72,7 +72,7 @@
   width: 100%;
   min-height: 32px;
   padding: 6px 8px;
-  border: 1px solid var(--color-slate-700);
+  border: 1px solid var(--color-field-border);
   border-radius: var(--radius-md);
   background: var(--color-slate-950);
   color: var(--color-slate-200);

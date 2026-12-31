@@ -3,6 +3,14 @@
     elevated
     class="ec-header"
   >
+    <q-btn
+      v-if="skipLabel"
+      outline
+      color="primary"
+      class="ec-header__skip"
+      :label="skipLabel"
+      @click="skip"
+    />
     <q-toolbar>
       <q-btn
         v-if="menuLabel"
@@ -41,6 +49,16 @@ defineProps({
   logo: { type: String, default: '' },
   // Text for screen readers. Without it there is no menu button.
   menuLabel: { type: String, default: '' },
+  // Such as "Go to the content". Gives those who use a keyboard a way past the buttons and the menu. It is seen when
+  // the tab key gets there.
+  skipLabel: { type: String, default: '' },
 })
 const emit = defineEmits(['menu'])
+
+function skip() {
+  const main = document.querySelector('main') // q-page is one
+  if (!main) return
+  main.tabIndex = -1
+  main.focus()
+}
 </script>

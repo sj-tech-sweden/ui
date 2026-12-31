@@ -21,6 +21,7 @@
       spellcheck="false"
       :label="labels.input"
       :hint="labels.hint"
+      :aria-description="labels.hint"
       @keydown.enter.prevent="give(typed)"
     >
       <template #append>
@@ -47,11 +48,24 @@
         playsinline
       />
     </div>
-    <div
-      v-if="filming"
-      class="ec-scan__help"
-    >
-      {{ mode === 'text' ? labels.aimText : labels.aim }}
+    <!-- Always there, so that a screen reader says what changes in it. -->
+    <div role="status">
+      <div
+        v-if="filming"
+        class="ec-scan__help"
+      >
+        {{ mode === 'text' ? labels.aimText : labels.aim }}
+      </div>
+      <div
+        v-if="listening"
+        class="ec-scan__nfc"
+      >
+        <q-icon
+          name="nfc"
+          size="40px"
+        />
+        {{ labels.tap }}
+      </div>
     </div>
     <q-btn
       v-if="filming && mode === 'text'"
@@ -64,6 +78,9 @@
     />
     <q-list
       v-if="found.length"
+      ref="results"
+      role="group"
+      :aria-label="labels.text"
       bordered
       separator
       class="rounded-borders"
@@ -77,16 +94,6 @@
         <q-item-section>{{ text }}</q-item-section>
       </q-item>
     </q-list>
-    <div
-      v-if="listening"
-      class="ec-scan__nfc"
-    >
-      <q-icon
-        name="nfc"
-        size="40px"
-      />
-      {{ labels.tap }}
-    </div>
     <q-btn
       v-if="mode !== 'type' && !filming && !listening && !starting"
       outline
@@ -129,6 +136,7 @@ const emit = defineEmits(['captured'])
 
 const field = ref(null)
 const video = ref(null)
+const results = ref(null)
 const mode = ref('type')
 const typed = ref(props.initial)
 const filming = ref(false)
@@ -234,6 +242,7 @@ async function readPicture() {
     if (signal.aborted) return
     found.value = [...new Set(texts)]
     if (!found.value.length) error.value = 'textNone'
+    else nextTick(() => results.value?.$el.querySelector('.q-item').focus())
   } catch {
     if (!signal.aborted) error.value = 'textFailed'
   }

@@ -1,25 +1,31 @@
 <template>
-  <ec-auth-page
+  <q-layout
     v-if="login"
-    title="My app"
-    subtitle="EcAuthPage: log in to go on"
-    :logo="logo"
+    view="hHh lpR fFf"
   >
-    <q-input
-      v-model="name"
-      dense
-      outlined
-      label="User name"
-      class="q-mb-md"
-    />
-    <q-btn
-      unelevated
-      color="primary"
-      class="full-width"
-      label="Back to the demo"
-      @click="login = false"
-    />
-  </ec-auth-page>
+    <q-page-container>
+      <ec-auth-page
+        title="My app"
+        subtitle="EcAuthPage: log in to go on"
+        :logo="logo"
+      >
+        <q-input
+          v-model="name"
+          dense
+          outlined
+          label="User name"
+          class="q-mb-md"
+        />
+        <q-btn
+          unelevated
+          color="primary"
+          class="full-width"
+          label="Back to the demo"
+          @click="login = false"
+        />
+      </ec-auth-page>
+    </q-page-container>
+  </q-layout>
 
   <q-layout
     v-else
@@ -29,6 +35,7 @@
       title="My app"
       :logo="logo"
       menu-label="Menu"
+      skip-label="Go to the content"
       @menu="$q.screen.lt.md ? menu = !menu : mini = !mini"
     >
       <ec-theme-switch
@@ -147,7 +154,10 @@
             />
             <q-btn label="A menu">
               <q-menu>
-                <q-list separator>
+                <q-list
+                  separator
+                  role="group"
+                >
                   <q-item clickable>
                     <q-item-section>Copy</q-item-section>
                   </q-item>
@@ -710,7 +720,7 @@ const scanLabels = {
 const gear = Array.from({ length: 30 }, (_, i) => ({ id: i + 1, name: `Speaker ${30 - i}`, place: 'Malmö', notes: '' }))
 const gearColumns = [
   { name: 'id', label: 'No', field: 'id', align: 'left', sortable: true, required: true, grow: 0, width: 70 },
-  { name: 'name', label: 'Name', field: 'name', align: 'left', sortable: true, required: true, grow: 3, min: 150 },
+  { name: 'name', label: 'Name', field: 'name', align: 'left', sortable: true, required: true, grow: 3, min: 150, cardTitle: true },
   { name: 'place', label: 'Place', field: 'place', align: 'left' },
   { name: 'notes', label: 'Notes', field: 'notes', align: 'left', defaultVisible: false },
 ]
@@ -747,7 +757,8 @@ const file = ref(null)
 const label = reactive({ design: labelDemo.readyMade[0].design, props: labelDemo })
 
 const color = ref('#3f873f')
-const presets = ['#e53935', '#fb8c00', '#fdd835', '#43a047', '#1e88e5', '#8e24aa']
+const presets = Object.entries({ Red: '#e53935', Orange: '#fb8c00', Yellow: '#fdd835', Green: '#43a047', Blue: '#1e88e5', Purple: '#8e24aa' })
+  .map(([label, value]) => ({ label, value }))
 
 const dialog = ref(false)
 const numbers = ref(false)

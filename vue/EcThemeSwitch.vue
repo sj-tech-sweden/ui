@@ -8,7 +8,11 @@
     :title="label"
   >
     <q-menu>
-      <q-list>
+      <!-- A plain list can't hold buttons, for a screen reader. -->
+      <q-list
+        role="group"
+        :aria-label="label"
+      >
         <ec-theme-options
           :model-value="modelValue"
           :labels="labels"

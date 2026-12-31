@@ -29,6 +29,7 @@ for (const name of ['dark', 'light']) {
     }),
     ['brand green', t.color.brand.green.$value, 'surface', theme.surface.$value, 3],
     ['danger', t.color.semantic.danger.$value, 'surface', theme.surface.$value, 3],
+    ...['surface', 'page'].map((back) => ['line around a field', theme['border-field'].$value, back, theme[back].$value, 3]),
   ]
   for (const [kind, token] of ['success', 'warning', 'danger', 'info'].map((name) => [name, t.color.semantic[name]])) {
     const back = tint(token.$value, theme.surface.$value, 0.16)

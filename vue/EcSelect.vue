@@ -19,6 +19,21 @@
     @filter="filter"
     @keydown="(event) => event.key === 'Enter' && enter(event)"
   >
+    <!-- As q-select has them, but the button says what it removes. -->
+    <template
+      v-if="multiple"
+      #selected-item="{ opt, removeAtIndex, index, tabindex }"
+    >
+      <q-chip
+        dense
+        :removable="!still && !opt.disable"
+        :remove-aria-label="`${$q.lang.label.remove}: ${opt.label}`"
+        :tabindex="tabindex"
+        @remove="removeAtIndex(index)"
+      >
+        <span class="ellipsis">{{ opt.label }}</span>
+      </q-chip>
+    </template>
     <template #option="{ itemProps, opt }">
       <q-item v-bind="itemProps">
         <q-item-section
@@ -52,30 +67,39 @@
     </template>
     <template #no-option>
       <q-item v-if="!canAdd">
-        <q-item-section class="ec-select__none">
+        <q-item-section
+          class="ec-select__none"
+          role="alert"
+        >
           {{ emptyLabel }}
         </q-item-section>
       </q-item>
-      <q-item
+      <div
         v-else
-        clickable
-        class="ec-select__new"
-        @click="add(typed)"
+        role="status"
       >
-        <q-item-section>{{ newLabel(typed) }}</q-item-section>
-      </q-item>
+        <q-item
+          clickable
+          class="ec-select__new"
+          @click="add(typed)"
+        >
+          <q-item-section>{{ newLabel(typed) }}</q-item-section>
+        </q-item>
+      </div>
     </template>
     <template
       v-if="canAdd"
       #after-options
     >
-      <q-item
-        clickable
-        class="ec-select__new"
-        @click="add(typed)"
-      >
-        <q-item-section>{{ newLabel(typed) }}</q-item-section>
-      </q-item>
+      <div role="status">
+        <q-item
+          clickable
+          class="ec-select__new"
+          @click="add(typed)"
+        >
+          <q-item-section>{{ newLabel(typed) }}</q-item-section>
+        </q-item>
+      </div>
     </template>
     <template
       v-for="name in passed"
@@ -91,8 +115,8 @@
 // Choose from a list by typing a part of the name. With `newLabel` the list also offers what was typed, if it
 // is not there yet: with `allowNew` that text becomes the value, and without it the app gets `create`, to make a
 // new customer or venue and then select it. All other q-select props pass through.
-import { computed, ref, useSlots, watch } from 'vue'
-import { QIcon, QItem, QItemLabel, QItemSection, QSelect } from 'quasar'
+import { computed, ref, useAttrs, useSlots, watch } from 'vue'
+import { QChip, QIcon, QItem, QItemLabel, QItemSection, QSelect } from 'quasar'
 import EcStatusChip from './EcStatusChip.vue'
 
 defineOptions({ inheritAttrs: false })
@@ -115,6 +139,8 @@ const props = defineProps({
 const emit = defineEmits(['update:modelValue', 'create', 'search'])
 
 const slots = useSlots()
+const attrs = useAttrs()
+const still = computed(() => ['readonly', 'disable'].some((name) => attrs[name] === '' || attrs[name]))
 const passed = ['prepend', 'append', 'before', 'after'].filter((name) => slots[name])
 
 const field = ref(null)

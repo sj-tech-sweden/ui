@@ -19,6 +19,9 @@
   --color-slate-900: #182228;
   --color-slate-950: #0c1114;
 
+  /* Lines around fields */
+  --color-field-border: #8a9d95;
+
   /* Main actions and what is selected */
   --color-brand-300: #7fcf95;
   --color-brand-400: #35a853;
@@ -68,6 +71,8 @@
   --color-slate-800: #dce6df;
   --color-slate-900: #ffffff;
   --color-slate-950: #f3f9f3;
+
+  --color-field-border: #73857d;
 
   --color-brand-300: #1f5829;
   --color-brand-400: #29713a;

@@ -32,7 +32,10 @@
         :disable="disable"
         :aria-label="labels.pick"
       >
-        <q-popup-proxy>
+        <q-popup-proxy
+          role="dialog"
+          :aria-label="labels.pick"
+        >
           <ec-color-picker
             :model-value="toHex(text)"
             :presets="presets"
