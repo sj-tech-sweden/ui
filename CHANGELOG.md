@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.13.0](https://github.com/sj-tech-sweden/ui/compare/v0.12.1...v0.13.0) (2027-01-01)
+
+
+### Features
+
+* make the components work for everyone, and check it on every change ([#39](https://github.com/sj-tech-sweden/ui/issues/39)) ([a059ae9](https://github.com/sj-tech-sweden/ui/commit/a059ae964fd98867e7d730e487dc3c31a68d15fc))
+
 ## [0.12.1](https://github.com/sj-tech-sweden/ui/compare/v0.12.0...v0.12.1) (2026-12-30)
 
 
